@@ -644,29 +644,18 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
 }
 .comic-stage img{max-width:100%;max-height:76vh;width:auto;height:auto;object-fit:contain;display:block}
 
-/* 左右布局模式：漫画左、文字右、选项下方 */
-.game-shell.layout-side > .comic-stage{
-  width:46%;display:inline-block;vertical-align:top;max-height:none;margin:0;
-}
-.game-shell.layout-side > .card.game-text{
-  width:52%;display:inline-block;vertical-align:top;margin:0;
-}
-.game-shell.layout-side .comic-stage{
-  align-items:flex-start;justify-content:flex-start;padding:0;
+@media (min-width:769px){
+  .game-shell.layout-side{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);align-items:start}
+  .game-shell.layout-side > *{grid-column:1 / -1;min-width:0}
+  .game-shell.layout-side > .comic-stage{grid-column:1;width:100%;margin:0}
+  .game-shell.layout-side > .card.game-text{grid-column:2;width:100%;margin:0;align-self:stretch}
 }
 .game-shell.layout-side .comic-stage img{
-  width:100%;max-height:56vh;height:auto;object-fit:cover;display:block;
+  max-width:100%;max-height:76vh;width:auto;height:auto;object-fit:contain;display:block;
 }
 .game-shell.layout-side .card.game-text .narration{font-size:.92rem;line-height:1.75}
 .game-shell.layout-side .card.game-text .aside{font-size:.8rem}
 .game-shell.layout-side > #gameOptions{width:100%;margin-top:12px}
-@media (max-width:768px){
-  .game-shell.layout-side > .comic-stage,
-  .game-shell.layout-side > .card.game-text{
-    width:100%;display:block;margin:0 0 10px;
-  }
-  .game-shell.layout-side .comic-stage img{max-height:42vh}
-}
 .comic-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(180deg,rgba(26,42,58,.85),rgba(26,42,58,.65));z-index:5;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(212,175,55,.35);box-shadow:0 10px 30px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.12)}
 .comic-loading .gold-spinner{width:52px;height:52px;border-radius:50%;border:4px solid rgba(212,175,55,.22);border-top-color:var(--gold-bright);border-right-color:var(--gold);animation:goldSpin .9s linear infinite;box-shadow:0 0 24px rgba(212,175,55,.55)}
 .comic-loading .comic-loading-txt{font-size:.86rem;color:var(--gold-bright);letter-spacing:.12em;font-weight:600;text-shadow:0 0 10px rgba(212,175,55,.35)}
@@ -1820,7 +1809,7 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
             <button class="icon-btn" id="btnBackHome" title="返回首页">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
             </button>
-            <button class="icon-btn" id="btnLayoutToggle" title="切换剧情布局（上下/左右）">
+            <button class="icon-btn" id="btnLayoutToggle" type="button" title="切换剧情布局（上下/左右）" aria-label="切换剧情布局（上下/左右）" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
             </button>
           </div>
@@ -4995,6 +4984,7 @@ function renderGame(){
     if(state.settings.comicSideLayout) gameShell.classList.add("layout-side");
     else gameShell.classList.remove("layout-side");
   }
+  $("#btnLayoutToggle").setAttribute("aria-pressed",String(!!state.settings.comicSideLayout));
   // 首次进入或动态节点未填充时，沿用内置 NODES 作为种子
   if (!g.nodeText && node) {
     g.nodeText = node.narration;
@@ -7159,8 +7149,9 @@ $("#btnBackHome").addEventListener("click",()=>go("home"));
 $("#btnArchive").addEventListener("click",()=>openDrawer());
 $("#btnLayoutToggle").addEventListener("click",()=>{
   state.settings.comicSideLayout = !state.settings.comicSideLayout;
+  $(".game-shell").classList.toggle("layout-side",state.settings.comicSideLayout);
+  $("#btnLayoutToggle").setAttribute("aria-pressed",String(state.settings.comicSideLayout));
   saveAll();
-  renderGame();
 });
 
 function openDrawer(){
