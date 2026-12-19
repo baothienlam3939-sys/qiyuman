@@ -246,9 +246,44 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
 /* ============ 角色库 ============ */
 .toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px;flex-wrap:wrap}
 .char-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%}
-.char-filter{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.char-filter .chip{padding:8px 13px;border-radius:10px;font-size:.84rem}
-.char-tools{display:grid;grid-template-columns:minmax(180px,1fr) repeat(4,minmax(110px,auto));gap:10px;align-items:center;width:100%}
+.char-filter{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+/* 角色库标签筛选：可爱、紧凑、响应式 */
+.char-filter .chip{
+  padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:500;
+  border:1.5px solid var(--line);background:var(--card);color:var(--ink-soft);
+  transition:all .18s;line-height:1.3;white-space:nowrap;
+}
+.char-filter .chip:hover{border-color:var(--rose);color:var(--rose-deep);background:var(--rose-soft);transform:translateY(-1px)}
+.char-filter .chip.on{
+  background:linear-gradient(135deg,var(--rose),var(--gold));border-color:transparent;color:#fff;
+  font-weight:600;box-shadow:0 4px 12px rgba(212,86,116,.3);
+}
+/* 按身份标签搜索（下拉） */
+.char-tools{display:grid;grid-template-columns:minmax(180px,1fr) auto repeat(4,minmax(110px,auto));gap:10px;align-items:center;width:100%}
+.char-search-group{display:flex;gap:8px;align-items:center;min-width:0;flex-wrap:nowrap}
+.char-search-group .char-search-input{flex:1;min-width:0}
+.char-rolesearch-wrap{position:relative;display:flex;align-items:center;flex:none}
+/* 身份标签搜索入口：小巧、可爱 */
+.char-rolesearch-btn{
+  padding:7px 12px;font-size:.8rem;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink-soft);white-space:nowrap;transition:all .18s;
+}
+.char-rolesearch-btn:hover{border-color:var(--rose);color:var(--rose-deep);background:var(--rose-soft)}
+.char-rolesearch-btn[aria-expanded="true"]{background:linear-gradient(135deg,var(--rose),var(--gold));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(212,86,116,.3)}
+.char-rolesearch-menu{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:60;min-width:230px;max-width:300px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:10px;display:flex;flex-wrap:wrap;gap:8px;
+}
+.char-rolesearch-menu[hidden]{display:none}
+/* 身份标签：小圆角可爱标签 */
+.char-role-opt{
+  padding:5px 11px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft);
+  font-size:.78rem;border:1.5px solid var(--line);cursor:pointer;transition:all .16s;line-height:1.3;
+}
+.char-role-opt:hover{border-color:var(--rose);color:var(--rose-deep);background:var(--rose-soft);transform:translateY(-1px)}
+.char-role-opt.active{background:linear-gradient(135deg,var(--rose),var(--gold));border-color:transparent;color:#fff;font-weight:600}
+.char-role-opt .role-opt-count{display:inline-block;margin-left:5px;font-size:.7rem;opacity:.75}
 .char-tools .field{min-width:0;width:100%!important}
 .char-tools .btn{min-width:0;white-space:nowrap}
 .char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;align-items:stretch}
@@ -979,7 +1014,14 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   .save-thumb{width:100%;height:140px}
   .char-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
   .char-tools #charSearch{grid-column:1/-1}
-  .char-filter .chip{padding:7px 10px;font-size:.78rem}
+  .char-search-group{grid-column:1/-1}
+  .char-filter{gap:5px}
+  .char-filter .chip{padding:4px 9px;font-size:.74rem;border-width:1.5px}
+  .char-search-group{flex-wrap:wrap}
+  .char-search-group .char-search-input{flex:1 1 140px;min-width:0}
+  .char-rolesearch-wrap{flex:none}
+  .char-rolesearch-btn{padding:6px 11px;font-size:.76rem}
+  .char-rolesearch-menu{left:0;right:0;max-width:none;flex-direction:row}
   .char-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
   .char-cover{aspect-ratio:5/4}
   .comic-stage img{height:auto;aspect-ratio:9/16}
@@ -1695,9 +1737,14 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
         <p class="page-sub">自建或导入角色，描述满意后锁定外貌；锁定后 AI 全程不得改动五官与标志特征。</p>
       </div>
       <div class="toolbar char-toolbar">
-        <div class="chip-group char-filter" id="charFilter"></div>
         <div class="char-tools">
-          <input type="text" id="charSearch" class="field" placeholder="按角色名称搜索">
+          <div class="char-search-group">
+            <input type="text" id="charSearch" class="field char-search-input" placeholder="按角色名称搜索">
+            <div class="char-rolesearch-wrap">
+              <button class="btn btn-ghost btn-sm char-rolesearch-btn" id="charRoleSearchBtn" aria-expanded="false">身份 ▾</button>
+              <div class="char-rolesearch-menu" id="charRoleSearchMenu" hidden></div>
+            </div>
+          </div>
           <button class="btn btn-primary btn-sm" id="newChar">+ 新建角色</button>
           <button class="btn btn-ghost btn-sm" id="importChar">导入角色码</button>
           <button class="btn btn-ghost btn-sm" id="batchDelChars" style="background:var(--rose-deep);color:#fff;border:1px solid var(--rose);font-weight:600;display:none">批量删除 <span id="batchDelCount">(0)</span></button>
@@ -2786,7 +2833,7 @@ async function genAllCharPortraits(w){
 /* ================================================================
    角色库
 ==================================================================== */
-let charFilter = "全部";
+let charRoleFilter = "全部";
 let charSearch = "";
 let selectedCharIds = new Set();
 function updateBatchDelUI(){
@@ -2806,16 +2853,52 @@ function updateBatchDelUI(){
   }
 }
 function renderChars(){
-  const filters = ["全部","玩家女主","玩家男主","女主","男主","女配角","男配角","反派 NPC"];
-  $("#charFilter").innerHTML = filters.map(f=>`<button class="chip ${charFilter===f?"on":""}" data-f="${f}">${f}</button>`).join("");
-  $$("#charFilter .chip").forEach(c=>c.addEventListener("click",()=>{charFilter=c.dataset.f;renderChars();}));
+  // 更新按身份标签搜索按钮文字
+  const rsBtn = $("#charRoleSearchBtn");
+  if(rsBtn) rsBtn.textContent = charRoleFilter==="全部" ? "身份 ▾" : `${charRoleFilter} ▾`;
+
+  // 按身份标签搜索（点开按钮后下拉选择身份标签）
+  (function setupCharRoleSearch(){
+    const btn=$("#charRoleSearchBtn"), menu=$("#charRoleSearchMenu");
+    if(!btn||!menu || menu.dataset.ready==="1") return;
+    menu.dataset.ready="1";
+    const roles=["全部","玩家女主","玩家男主","女主","男主","女配角","男配角","反派 NPC"];
+    const renderMenu=()=>{
+      const counts={};
+      (state.chars||[]).forEach(c=>{counts[c.role]=(counts[c.role]||0)+1;});
+      menu.innerHTML = roles.map(r=>{
+        const n = r==="全部" ? (state.chars||[]).length : (counts[r]||0);
+        return `<button type="button" class="char-role-opt ${charRoleFilter===r?"active":""}" data-role="${r}">${r}<span class="role-opt-count">${n}</span></button>`;
+      }).join("");
+      menu.querySelectorAll(".char-role-opt").forEach(o=>{
+        o.addEventListener("click",()=>{
+          charRoleFilter = o.dataset.role;
+          menu.hidden = true;
+          btn.setAttribute("aria-expanded","false");
+          renderChars();
+        });
+      });
+    };
+    renderMenu();
+    btn.addEventListener("click",(e)=>{
+      e.stopPropagation();
+      const open = menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", open?"true":"false");
+    });
+    document.addEventListener("click",(e)=>{
+      if(!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)){
+        menu.hidden = true; btn.setAttribute("aria-expanded","false");
+      }
+    });
+  })();
   const searchInput=$("#charSearch");
   if(searchInput){ searchInput.value=charSearch; searchInput.addEventListener("input",e=>{charSearch=e.target.value;renderChars();}); }
 
   const list = state.chars.filter(c=>{
-    const roleOk = charFilter==="全部" || c.role===charFilter;
+    const roleOk2 = charRoleFilter==="全部" || c.role===charRoleFilter;
     const nameOk = !charSearch || (c.name||"").toLowerCase().includes(charSearch.toLowerCase());
-    return roleOk && nameOk;
+    return roleOk2 && nameOk;
   });
   if(!list.length){
     $("#charGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">
@@ -3099,6 +3182,35 @@ $("#charEditForm").addEventListener("submit",(e)=>{
   closeCharEditModal();
   toast("角色已保存");
 });
+// 通用自定义确认弹窗（替代原生 confirm）：返回 promise，点确认 resolve(true)，取消/关闭 resolve(false)
+function askConfirm(title, body, okText="确认", cancelText="取消"){
+  return new Promise(resolve=>{
+    const modal=$("#confirmModal");
+    if(!modal) return resolve(false);
+    const t=$("#confirmModalTitle"), b=$("#confirmModalBody");
+    const delBtn=$("#confirmDelete"), cancelBtn=$("#confirmCancel");
+    if(t) t.textContent=title;
+    if(b) b.innerHTML=body;
+    if(delBtn) delBtn.textContent=okText;
+    if(cancelBtn) cancelBtn.textContent=cancelText;
+    modal.classList.add("open");
+    let settled=false;
+    const cleanup=()=>{
+      if(modal) modal.classList.remove("open");
+      delBtn?.removeEventListener("click",onOk);
+      cancelBtn?.removeEventListener("click",onCancel);
+      modal?.removeEventListener("click",onBackdrop);
+    };
+    const resolveOnce=v=>{ if(settled) return; settled=true; cleanup(); resolve(v); };
+    const onOk=()=>resolveOnce(true);
+    const onCancel=()=>resolveOnce(false);
+    const onBackdrop=(e)=>{ if(e.target===modal) resolveOnce(false); };
+    delBtn?.addEventListener("click",onOk);
+    cancelBtn?.addEventListener("click",onCancel);
+    modal?.addEventListener("click",onBackdrop);
+  });
+}
+
 $("#confirmCancel").addEventListener("click",()=>{
   $("#confirmModal").classList.remove("open");
 });
@@ -3352,31 +3464,40 @@ async function publishCommunityCharacter(character){
   if(!window.sbUser){$('#sbBtnLogin')?.click();toast('登录后才能上传角色');return;}
   if(!String(character.name||'').trim()){toast('请先填写角色名称');return;}
   if(!character.ref){toast('请先为角色准备立绘');return;}
-  if(!confirm(`确定公开上传角色「${character.name}」及其立绘和完整角色设定？其他玩家可以查看并导入。`)) return;
+  if(!(await askConfirm(`公开上传（分享到故事中心）角色「${character.name}」`,`将角色「${character.name}」及其立绘和完整角色设定上传到故事中心，供其他玩家查看与导入？<br><small>仅此操作会公开分享；本地删除角色与上传无关，删除不会公开任何链接。</small>`,"确认上传","取消"))) return;
   const userId=window.sbUser.id;
   const id=createStoryUuid();
   let path='';
   let insertAttempted=false;
   try{
     toast('正在上传角色和立绘…');
-    let response;
-    try{response=await fetch(character.ref);}catch(_){throw new Error('无法读取立绘，请先将图片保存到本机并重新上传，或使用允许跨域访问的图片');}
-    if(!response.ok) throw new Error('读取立绘失败，请检查图片地址');
-    const blob=await response.blob();
-    const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'})[blob.type];
-    if(!ext) throw new Error('立绘仅支持 PNG、JPEG、WebP 或 GIF 图片');
-    if(blob.size>8*1024*1024) throw new Error('立绘不能超过 8 MB');
-    path=`${userId}/${id}.${ext}`;
-    const bucket=window.supabaseClient.storage.from('community-character-portraits');
-    const {error:uploadError}=await bucket.upload(path,blob,{contentType:blob.type,upsert:false});
-    if(uploadError) throw uploadError;
+    let response=null;
+    try{response=await fetch(character.ref);}catch(_){}
+    let portrait='';
+    if(!response){
+      let url;
+      try{url=new URL(character.ref);}catch(_){}
+      if(!url||!['http:','https:'].includes(url.protocol)||url.username||url.password) throw new Error('无法读取立绘，请在角色编辑器中上传本地图片后重试');
+      if(!(await askConfirm('图片来源不允许跨域读取','图片来源不允许跨域读取。<br>是否使用原图链接直接发布？<br><small>图片本身不会保存到平台；若链接有访问限制、过期或失效，其他玩家可能无法看到；链接中的参数也会公开。如需安全存储，请先在角色编辑器中上传本地图片再发布。</small>',"使用原图链接","取消"))) return;
+      portrait=url.href;
+    }else{
+      if(!response.ok) throw new Error('读取立绘失败：HTTP '+response.status+'，请检查图片地址');
+      const blob=await response.blob();
+      const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'})[blob.type];
+      if(!ext) throw new Error('立绘仅支持 PNG、JPEG、WebP 或 GIF 图片');
+      if(blob.size>8*1024*1024) throw new Error('立绘不能超过 8 MB');
+      path=`${userId}/${id}.${ext}`;
+      const bucket=window.supabaseClient.storage.from('community-character-portraits');
+      const {error:uploadError}=await bucket.upload(path,blob,{contentType:blob.type,upsert:false});
+      if(uploadError) throw uploadError;
+      portrait=bucket.getPublicUrl(path).data?.publicUrl;
+      if(!portrait) throw new Error('无法获取立绘地址');
+    }
     if(window.sbUser?.id!==userId) throw new Error('账号已切换，未发布角色');
-    const portrait=bucket.getPublicUrl(path).data?.publicUrl;
-    if(!portrait) throw new Error('无法获取立绘地址');
     insertAttempted=true;
     const {error}=await window.supabaseClient.from('community_characters').insert({id,author_id:userId,name:String(character.name).trim(),portrait_url:portrait,payload:communityCharacterPackage(character)});
     if(error) throw error;
-    toast('角色已上传到故事中心');
+    toast(path?'角色和立绘已上传到故事中心':'角色已发布，立绘使用原图链接');
   }catch(error){
     if(path&&!insertAttempted&&window.sbUser?.id===userId) await window.supabaseClient.storage.from('community-character-portraits').remove([path]).catch(()=>{});
     toast('角色上传失败：'+(error.message||'请检查角色社区配置'));
@@ -4586,6 +4707,20 @@ function pushConsoleLog(type, msg){
   });
 })();
 function hasTextAPI(){ const s=state.settings; return !!(s.apiText && s.apiTextKey); }
+// 给 AI 调用加超时：防止 API 不可达/挂起导致 generating 卡住
+const API_TIMEOUT_MS = 120000;
+async function fetchWithTimeout(url, opts, ms=API_TIMEOUT_MS){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), ms);
+  try{
+    return await fetch(url, {...opts, signal:ctrl.signal});
+  }catch(err){
+    if(err && err.name === "AbortError") throw new Error("API 请求超时（"+Math.round(ms/1000)+"s），请检查 API 地址/网络后重试");
+    throw err;
+  }finally{
+    clearTimeout(timer);
+  }
+}
 function buildEndpoint(base, suffix){
   let u=(base||"").trim().replace(/\/+$/,"");
   if(!u) return u;
@@ -4602,7 +4737,7 @@ async function callTextAPI(messages, typeLabel){
   const body={ model:s.apiTextModel||"", messages:messages, temperature:0.8 };
   console.log("[TEXT API] url=",url,"body=",JSON.stringify(body));
   try{
-    const resp=await fetch(url,{
+    const resp=await fetchWithTimeout(url,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiTextKey||"")},
       body:JSON.stringify(body)
@@ -4682,7 +4817,7 @@ async function callImageAPI(prompt, size){
   const body={ model:s.apiImgModel||"", prompt:prompt, n:1, size:size||"1024x1024" };
   console.log("[IMAGE API] url=",url,"body=",JSON.stringify(body));
   try{
-    const resp=await fetch(url,{
+    const resp=await fetchWithTimeout(url,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiImgKey||"")},
       body:JSON.stringify(body)
@@ -6059,7 +6194,7 @@ ${aiNotes?`【玩家对 AI 的持续叮嘱】\n${aiNotes}\n`:""}
 - nextDirection：说明接下来主线的剧情逻辑、故事大致发展方向，只给走向提示，严禁剧透结局
 - outlineCheck："正常贴合梗概" / "当前进入分支线（BE/NE/ 隐藏分支），主线暂时搁置"
 规则：剧情推进必须依照【故事梗概】顺序分步推进；进度百分比随剧情推进动态变化；玩家选择分支选项后，进度和阶段描述同步更新。`;
-  const resp = await fetch(url,{
+  const resp = await fetchWithTimeout(url,{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiTextKey||"")},
     body:JSON.stringify({model:s.apiTextModel||"", messages:[
@@ -6122,9 +6257,9 @@ ${w.outline||"（无）"}
   - hints: 该阶段不应出现的OOC行为或情节（字符串）
 - totalEstimate: 整个故事预计总话数（数字）
 
-规则：严格贴合【故事梗概】的走向，不要编造与梗概矛盾的事件；四个阶段递进，每个阶段都要有明确的核心事件。`;
+  规则：严格贴合【故事梗概】的走向，不要编造与梗概矛盾的事件；四个阶段递进，每个阶段都要有明确的核心事件。`;
 
-  const resp = await fetch(url,{
+  const resp = await fetchWithTimeout(url,{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiTextKey||"")},
     body:JSON.stringify({model:s.apiTextModel||"", messages:[
@@ -6551,7 +6686,7 @@ ${typeHint}
 2. 怀疑必须有铺垫：角色对主角或他人的怀疑不能凭空产生，必须基于已发生的具体行为、矛盾或证据，有事前铺垫，不得莫名其妙就开始怀疑。
 3. 感情必须循序渐进：好感、信任、吃醋、喜欢等情感变化必须逐步积累，不能无理由突然吃醋或无理由喜欢玩家，初始关系数值需体现真实的交往基础。`;
 
-  const resp = await fetch(url,{
+  const resp = await fetchWithTimeout(url,{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiTextKey||"")},
     body:JSON.stringify({model:s.apiTextModel||"", messages:[
