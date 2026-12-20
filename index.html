@@ -179,6 +179,8 @@ a{color:inherit;text-decoration:none}
 .btn-gold{background:linear-gradient(135deg,var(--gold-soft),#3a3016);color:var(--gold-bright);border:1px solid rgba(212,175,55,.35)}
 .btn-gold:hover{background:linear-gradient(135deg,#3a3016,var(--gold-soft));box-shadow:0 6px 18px rgba(212,175,55,.25)}
 .btn-sm{padding:8px 14px;font-size:.85rem;border-radius:10px}
+.btn-danger{background:var(--rose-deep);color:#fff;border:1px solid var(--rose);font-weight:600}
+.btn-danger:hover{background:#a34563;transform:translateY(-1px)}
 .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important}
 
 .chip{
@@ -271,15 +273,21 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
 .char-rolesearch-btn:hover{border-color:var(--rose);color:var(--rose-deep);background:var(--rose-soft)}
 .char-rolesearch-btn[aria-expanded="true"]{background:linear-gradient(135deg,var(--rose),var(--gold));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(212,86,116,.3)}
 .char-rolesearch-menu{
-  position:absolute;top:calc(100% + 8px);left:0;z-index:60;min-width:230px;max-width:300px;
+  position:absolute;top:calc(100% + 8px);left:0;z-index:9999;min-width:180px;max-width:min(92vw,420px);
   background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
-  padding:10px;display:flex;flex-wrap:wrap;gap:8px;
+  padding:10px;display:grid;grid-template-columns:1fr;gap:6px;align-content:start;
+  max-height:none;overflow:visible;
 }
 .char-rolesearch-menu[hidden]{display:none}
+.char-menu-group-title{grid-column:1/-1;font-size:.7rem;color:var(--ink-faint);padding:6px 2px 0;letter-spacing:.04em}
+.char-menu-empty{grid-column:1/-1;font-size:.8rem;color:var(--ink-faint);padding:6px 2px}
+@media (min-width:768px){ .char-rolesearch-menu{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px} }
 /* 身份标签：小圆角可爱标签 */
 .char-role-opt{
-  padding:5px 11px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft);
+  padding:5px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft);
   font-size:.78rem;border:1.5px solid var(--line);cursor:pointer;transition:all .16s;line-height:1.3;
+  width:100%;text-align:center;white-space:normal;line-height:1.35;
+  display:flex;align-items:center;justify-content:center;gap:5px;
 }
 .char-role-opt:hover{border-color:var(--rose);color:var(--rose-deep);background:var(--rose-soft);transform:translateY(-1px)}
 .char-role-opt.active{background:linear-gradient(135deg,var(--rose),var(--gold));border-color:transparent;color:#fff;font-weight:600}
@@ -297,6 +305,28 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
 .char-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .char-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .char-actions .btn{flex:none;width:100%;justify-content:center;white-space:normal;line-height:1.35;padding:8px 10px;font-size:.8rem;border-radius:10px;transition:all .18s}
+.char-actions .btn:hover{transform:translateY(-1px)}
+
+/* 批量管理列表：小像 + 名字 + 勾选 */
+.char-grid:has(.batch-char-row){grid-template-columns:1fr}
+.batch-char-row{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+  padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  cursor:pointer;transition:all .15s;min-width:0;
+}
+.batch-char-row:hover{border-color:var(--rose);background:var(--paper-2)}
+.batch-char-row:has(.char-checkbox:checked){border-color:var(--rose);background:var(--rose-soft)}
+.batch-char-row .char-checkbox{width:18px;height:18px;accent-color:var(--rose-deep);flex:none;cursor:pointer}
+.batch-char-thumb{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;background:var(--paper-2);border:1px solid var(--line)}
+.batch-char-thumb img{width:100%;height:100%;object-fit:cover}
+.batch-char-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.batch-char-name{font-size:.95rem;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-char-role{font-size:.75rem;color:var(--ink-faint)}
+.batch-char-state{font-size:.72rem;color:var(--ink-faint);white-space:nowrap;flex:none}
+@media (max-width:480px){
+  .batch-char-row{grid-template-columns:auto 1fr;gap:8px}
+  .batch-char-state{display:none}
+}
 .char-actions .btn:hover{transform:translateY(-1px)}
 
 /* 空态 */
@@ -401,18 +431,57 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
   .import-panel textarea::placeholder{color:var(--ink-faint)}
   .import-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
 
-  /* 角色删除确认模态 */
-  .confirm-modal{position:fixed;inset:0;background:var(--overlay);z-index:70;display:none;align-items:center;justify-content:center}
+  /* 角色删除确认模态（自定义新样式） */
+  .confirm-modal{
+    position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+    background:rgba(10,10,14,.55);backdrop-filter:blur(6px);
+    padding:24px;transition:opacity .18s ease;
+  }
   .confirm-modal.open{display:flex}
-  .confirm-panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;width:420px;max-width:92vw;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px}
-  .confirm-panel h3{font-family:var(--serif);margin-bottom:2px;color:var(--ink)}
-  .confirm-panel p{font-size:.85rem;color:var(--ink-soft);margin-bottom:10px}
-  .confirm-actions{display:flex;gap:10px;margin-top:4px}
-  .confirm-actions button{flex:1;padding:14px;border-radius:12px;font-size:.95rem;font-weight:500}
-  .confirm-actions .btn-cancel{background:var(--card);border:1px solid var(--line);color:var(--ink-soft)}
-  .confirm-actions .btn-cancel:hover{background:var(--card);border-color:var(--line);color:var(--ink)}
-  .confirm-actions .btn-delete{background:var(--rose-deep);border:1px solid var(--rose);color:#fff}
-  .confirm-actions .btn-delete:hover{background:#a34563;border-color:var(--rose-deep)}
+  .confirm-panel{
+    position:relative;width:min(440px,94vw);max-width:94vw;
+    background:var(--card);border:1px solid var(--line);border-radius:22px;
+    padding:30px 28px 24px;display:flex;flex-direction:column;gap:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(212,175,55,.08);
+    animation:confirmIn .22s ease;
+  }
+  .confirm-panel::before{
+    content:"";position:absolute;inset:-1px -1px auto -1px;height:4px;border-radius:22px 22px 0 0;
+    background:linear-gradient(90deg,var(--rose),var(--gold));
+  }
+  .confirm-panel h3{font-family:var(--serif);font-size:1.3rem;color:var(--ink);margin:6px 0 0;display:flex;align-items:center;gap:10px}
+  .confirm-panel h3::before{content:"⚠";color:var(--gold);font-size:1.1rem}
+  .confirm-panel p{font-size:.9rem;color:var(--ink-soft);line-height:1.7;margin:0}
+  .confirm-panel p b{color:var(--ink)}
+  .confirm-actions{display:flex;gap:10px;margin-top:8px}
+  .confirm-actions button{flex:1;padding:13px 18px;border-radius:14px;font-size:.95rem;font-weight:600;transition:all .18s}
+  .confirm-actions .btn-cancel{background:var(--paper-2);border:1px solid var(--line);color:var(--ink-soft)}
+  .confirm-actions .btn-cancel:hover{background:var(--paper);border-color:var(--line);color:var(--ink)}
+  .confirm-actions .btn-delete{
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));border:1px solid var(--rose);color:#fff;
+    box-shadow:0 8px 20px rgba(178,30,46,.28);
+  }
+  .confirm-actions .btn-delete:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 12px 26px rgba(178,30,46,.35)}
+  .confirm-actions .btn-delete:disabled{opacity:.6;cursor:not-allowed;transform:none;filter:none}
+  @keyframes confirmIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+
+  /* 存档选择上传弹窗 */
+  .story-picker-list{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto}
+  .story-picker-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper-2);cursor:pointer;transition:all .15s;min-width:0}
+  .story-picker-item:hover{border-color:var(--rose);background:var(--rose-soft)}
+  .story-picker-item:has(.story-picker-check:checked){border-color:var(--rose);background:var(--rose-soft);box-shadow:0 4px 14px rgba(178,30,46,.12)}
+  .story-picker-item .story-picker-check{width:18px;height:18px;accent-color:var(--rose-deep);flex:none}
+  .story-picker-thumb{width:96px;height:76px;border-radius:12px;overflow:hidden;flex:none;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-faint);font-size:.72rem}
+  .story-picker-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .story-picker-thumb.placeholder{grid-column:1}
+  .story-picker-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+  .story-picker-name{font-size:.92rem;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .story-picker-meta{font-size:.74rem;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .story-picker-empty{font-size:.85rem;color:var(--ink-faint);padding:14px 4px;text-align:center}
+  @media (max-width:480px){
+    .story-picker-item{gap:10px;padding:8px 10px}
+    .story-picker-thumb{width:68px;height:56px;border-radius:10px}
+  }
 
   /* 草恢复确认模态 */
   .draft-confirm-modal{position:fixed;inset:0;background:var(--overlay);z-index:80;display:none;align-items:center;justify-content:center}
@@ -1021,7 +1090,7 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   .char-search-group .char-search-input{flex:1 1 140px;min-width:0}
   .char-rolesearch-wrap{flex:none}
   .char-rolesearch-btn{padding:6px 11px;font-size:.76rem}
-  .char-rolesearch-menu{left:0;right:0;max-width:none;flex-direction:row}
+  .char-rolesearch-menu{left:0;right:auto;width:100%;max-width:calc(100vw - 24px);grid-template-columns:1fr;max-height:none;overflow:visible}
   .char-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
   .char-cover{aspect-ratio:5/4}
   .comic-stage img{height:auto;aspect-ratio:9/16}
@@ -1526,7 +1595,7 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 
 /* 个人中心样式 */
 .profile-card{padding:24px 28px}
-.profile-header{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;margin-bottom:24px}
+.profile-header{display:flex;flex-direction:row;gap:20px;align-items:center;text-align:left;margin-bottom:24px;flex-wrap:wrap}
 .profile-avatar-wrap{position:relative;width:96px;height:96px;margin:0 auto}
 .profile-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--line);background:var(--paper-2)}
 .profile-avatar-btn{
@@ -1544,8 +1613,30 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .profile-divider{border-top:1px solid var(--line);margin:20px 0}
 .profile-section-title{font-family:var(--serif);font-size:1rem;margin:0 0 12px;color:var(--ink)}
 .profile-msg{margin-top:10px;font-size:.85rem;color:#ff6b6b;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);border-radius:10px;padding:10px 14px}
-.profile-footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-faint);text-align:center}
-.profile-stories{max-width:900px;margin:26px auto 0}
+.profile-footer{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-faint);text-align:center}
+
+/* 个人中心：分页标签 + 折叠面板 */
+.profile-shell{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.profile-header-card{padding:24px 22px}
+.profile-header-card .profile-header{margin-bottom:0}
+.profile-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:6px;background:var(--paper-2);border:1px solid var(--line);border-radius:16px}
+.profile-tab{flex:1 1 auto;min-width:96px;padding:10px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink-soft);font-size:.88rem;font-weight:600;cursor:pointer;transition:all .16s;white-space:nowrap}
+.profile-tab:hover{background:var(--card);color:var(--ink)}
+.profile-tab.active{background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff;box-shadow:0 6px 16px rgba(178,30,46,.24)}
+.profile-panel{display:none}
+.profile-panel.active{display:block;animation:fade .2s ease}
+.profile-panel-card{padding:22px}
+.profile-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.profile-panel-head h3{font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin:0}
+.profile-panel-tip{font-size:.82rem;color:var(--ink-faint);margin:12px 0 0;line-height:1.7}
+.profile-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.profile-summary-item{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.profile-summary-item span{font-size:.72rem;color:var(--ink-faint)}
+.profile-summary-item b{font-size:.95rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-header-card .profile-actions{flex-wrap:wrap;justify-content:center}
+.profile-stories{margin:0}
+.profile-stories .profile-story-list{margin-top:0}
+.profile-stories{max-width:none;margin:0}
 .profile-stories-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
 .profile-stories-head h2{font-family:var(--serif);font-size:1.2rem;color:var(--ink)}
 .profile-story-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
@@ -1555,7 +1646,7 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .profile-story-title{font-family:var(--serif);font-size:.98rem;overflow-wrap:anywhere}
 .profile-story-summary{font-size:.78rem;color:var(--ink-soft);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .profile-story-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.72rem;color:var(--ink-faint)}
-.profile-story-actions{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:nowrap}
+.profile-story-actions{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .profile-story-actions .btn{flex:0 0 auto;min-width:88px;padding:8px 12px;font-size:.8rem}
 .profile-story-editor{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--overlay)}
 .profile-story-editor-panel{width:min(620px,96vw);max-height:92vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
@@ -1577,7 +1668,7 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 
 /* 个人中心响应式与美观优化 */
 .profile-card{max-width:720px;margin:0 auto;padding:20px}
-.profile-header{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;margin-bottom:24px}
+.profile-header{display:flex;flex-direction:row;gap:20px;align-items:center;text-align:left;margin-bottom:24px;flex-wrap:wrap}
 @media (min-width:640px){
   .profile-header{flex-direction:row;align-items:flex-start;text-align:left}
   .profile-info{flex:1}
@@ -1598,8 +1689,8 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .profile-divider{border-top:1px solid var(--line);margin:20px 0}
 .profile-section-title{font-family:var(--serif);font-size:1rem;margin:0 0 12px;color:var(--ink)}
 .profile-msg{margin-top:10px;font-size:.85rem;color:#ff6b6b;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);border-radius:10px;padding:10px 14px}
-.profile-footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-faint);text-align:center}
-.profile-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.profile-footer{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink-faint);text-align:center}
+.profile-actions{display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap}
 .profile-actions .btn{width:auto}
 @media(max-width:640px){
   .profile-header{flex-direction:column;align-items:center}
@@ -1745,6 +1836,7 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
               <div class="char-rolesearch-menu" id="charRoleSearchMenu" hidden></div>
             </div>
           </div>
+          <button class="btn btn-ghost btn-sm" id="batchManageChars">批量管理</button>
           <button class="btn btn-primary btn-sm" id="newChar">+ 新建角色</button>
           <button class="btn btn-ghost btn-sm" id="importChar">导入角色码</button>
           <button class="btn btn-ghost btn-sm" id="batchDelChars" style="background:var(--rose-deep);color:#fff;border:1px solid var(--rose);font-weight:600;display:none">批量删除 <span id="batchDelCount">(0)</span></button>
@@ -1800,15 +1892,12 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
         <h1 class="page-title">个人中心</h1>
         <p class="page-sub">管理你的个人资料与头像</p>
       </div>
-        <div class="card profile-card">
+        <div class="profile-shell">
+        <div class="card profile-header-card">
           <div class="profile-header">
             <div class="profile-avatar-wrap">
               <img id="profileAvatar" class="profile-avatar" src="" alt="头像">
-              <label class="profile-avatar-btn" title="更换头像" aria-label="更换头像" style="display:none">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M5 20a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                <input type="file" id="profileAvatarFile" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
-              </label>
-              <span class="profile-avatar-tip" style="display:none">更换头像</span>
+              <input type="file" id="profileAvatarFile" accept="image/*" style="display:none">
             </div>
             <div class="profile-info">
               <h2 id="profileUsername" class="profile-name">用户名</h2>
@@ -1819,6 +1908,7 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
               </div>
             </div>
             <div class="profile-actions" style="display:none">
+              <button class="btn btn-ghost btn-sm" id="btnChangeAvatar" type="button">更换头像</button>
               <button class="btn btn-ghost btn-sm profile-logout" id="btnLogout">退出登录</button>
               <button class="btn btn-ghost btn-sm" id="btnEditProfile">编辑资料</button>
             </div>
@@ -1831,9 +1921,70 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
               <button class="btn btn-gold btn-sm" id="profileBtnRegister">注册</button>
             </div>
           </div>
-          <div class="profile-divider"></div>
-        <div class="profile-footer">
-          <p>注册时间：<span id="profileCreatedAt"></span></p>
+          <div class="profile-footer">
+            <p>注册时间：<span id="profileCreatedAt"></span></p>
+          </div>
+        </div>
+
+        <div class="profile-tabs" role="tablist" aria-label="个人中心分区">
+          <button type="button" class="profile-tab active" data-profile-tab="profile" role="tab" aria-selected="true">资料</button>
+          <button type="button" class="profile-tab" data-profile-tab="stories" role="tab" aria-selected="false">我的故事</button>
+          <button type="button" class="profile-tab" data-profile-tab="reactions" role="tab" aria-selected="false">作品记录</button>
+          <button type="button" class="profile-tab" data-profile-tab="characters" role="tab" aria-selected="false">角色作品</button>
+        </div>
+
+        <div class="profile-panel active" data-profile-panel="profile" role="tabpanel">
+          <div class="card profile-panel-card">
+            <div class="profile-panel-head">
+              <h3>资料</h3>
+              <button class="btn btn-ghost btn-sm" id="btnEditProfile2" type="button">编辑资料</button>
+            </div>
+            <div class="profile-summary">
+              <div class="profile-summary-item"><span>用户名</span><b id="profileSummaryName">—</b></div>
+              <div class="profile-summary-item"><span>邮箱</span><b id="profileSummaryEmail">—</b></div>
+              <div class="profile-summary-item"><span>积分</span><b id="profileSummaryPoints">0</b></div>
+              <div class="profile-summary-item"><span>注册时间</span><b id="profileSummaryCreated">—</b></div>
+            </div>
+            <p class="profile-panel-tip">在这里查看你的账号信息；想修改昵称或简介，点击“编辑资料”。</p>
+          </div>
+        </div>
+
+        <div class="profile-panel" data-profile-panel="stories" role="tabpanel" hidden>
+          <section class="profile-stories" aria-labelledby="profileStoriesTitle">
+            <div class="profile-stories-head">
+              <div>
+                <h2 id="profileStoriesTitle">我上传的故事</h2>
+                <p class="page-sub">管理作品信息，或暂时从故事中心撤下。</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="refreshProfileStories" type="button" title="刷新故事列表" aria-label="刷新故事列表">↻ 刷新</button>
+            </div>
+            <div class="profile-story-list" id="profileStoryList"><div class="story-state">正在读取你的故事…</div></div>
+          </section>
+        </div>
+
+        <div class="profile-panel" data-profile-panel="reactions" role="tabpanel" hidden>
+          <section class="profile-stories" aria-labelledby="profileReactionsTitle">
+            <div class="profile-stories-head">
+              <h2 id="profileReactionsTitle">我的作品记录</h2>
+              <div role="group" aria-label="作品记录类型" style="display:flex;gap:8px">
+                <button type="button" class="btn btn-gold btn-sm" id="profileLikesTab" aria-pressed="true">点赞</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="profileFavoritesTab" aria-pressed="false">收藏</button>
+              </div>
+            </div>
+            <div class="profile-story-list" id="profileReactionsList" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="profile-panel" data-profile-panel="characters" role="tabpanel" hidden>
+          <section class="profile-stories" aria-labelledby="profileCharactersTitle">
+            <div class="profile-stories-head"><h2 id="profileCharactersTitle">我的角色作品</h2>
+              <div role="group" aria-label="角色记录类型" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-gold btn-sm" data-profile-character-tab="own" aria-pressed="true">我上传的</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-profile-character-tab="like" aria-pressed="false">点赞</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-profile-character-tab="favorite" aria-pressed="false">收藏</button>
+              </div></div>
+            <div class="profile-story-list" id="profileCharacterList" aria-live="polite"></div>
+          </section>
         </div>
       </div>
 
@@ -1862,36 +2013,7 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
         </div>
       </div>
 
-      <section class="profile-stories" aria-labelledby="profileStoriesTitle">
-        <div class="profile-stories-head">
-          <div>
-            <h2 id="profileStoriesTitle">我上传的故事</h2>
-            <p class="page-sub">管理作品信息，或暂时从故事中心撤下。</p>
-          </div>
-          <button class="btn btn-ghost btn-sm" id="refreshProfileStories" type="button" title="刷新故事列表" aria-label="刷新故事列表">↻ 刷新</button>
-        </div>
-        <div class="profile-story-list" id="profileStoryList"><div class="story-state">正在读取你的故事…</div></div>
       </section>
-      <section class="profile-stories" aria-labelledby="profileReactionsTitle">
-        <div class="profile-stories-head">
-          <h2 id="profileReactionsTitle">我的作品记录</h2>
-          <div role="group" aria-label="作品记录类型" style="display:flex;gap:8px">
-            <button type="button" class="btn btn-gold btn-sm" id="profileLikesTab" aria-pressed="true">点赞</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="profileFavoritesTab" aria-pressed="false">收藏</button>
-          </div>
-        </div>
-        <div class="profile-story-list" id="profileReactionsList" aria-live="polite"></div>
-      </section>
-      <section class="profile-stories" aria-labelledby="profileCharactersTitle">
-        <div class="profile-stories-head"><h2 id="profileCharactersTitle">我的角色作品</h2>
-          <div role="group" aria-label="角色记录类型" style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-gold btn-sm" data-profile-character-tab="own" aria-pressed="true">我上传的</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-profile-character-tab="like" aria-pressed="false">点赞</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-profile-character-tab="favorite" aria-pressed="false">收藏</button>
-          </div></div>
-        <div class="profile-story-list" id="profileCharacterList" aria-live="polite"></div>
-      </section>
-    </section>
 
     <!-- 游玩 -->
     <section class="view" data-route="game">
@@ -2834,7 +2956,9 @@ async function genAllCharPortraits(w){
    角色库
 ==================================================================== */
 let charRoleFilter = "全部";
+let charArchiveFilter = null;
 let charSearch = "";
+let charBatchMode = false;
 let selectedCharIds = new Set();
 function updateBatchDelUI(){
   const btn = $("#batchDelChars");
@@ -2855,7 +2979,17 @@ function updateBatchDelUI(){
 function renderChars(){
   // 更新按身份标签搜索按钮文字
   const rsBtn = $("#charRoleSearchBtn");
-  if(rsBtn) rsBtn.textContent = charRoleFilter==="全部" ? "身份 ▾" : `${charRoleFilter} ▾`;
+  if(charArchiveFilter && !(state.saves||[]).some(s=>s.id===charArchiveFilter)) charArchiveFilter=null;
+  if(rsBtn){
+    let label = "身份 ▾";
+    if(charArchiveFilter){
+      const save = (state.saves||[]).find(s=>s.id===charArchiveFilter);
+      label = `${save?.title || "存档"} ▾`;
+    }else if(charRoleFilter!=="全部"){
+      label = `${charRoleFilter} ▾`;
+    }
+    rsBtn.textContent = label;
+  }
 
   // 按身份标签搜索（点开按钮后下拉选择身份标签）
   (function setupCharRoleSearch(){
@@ -2866,13 +3000,31 @@ function renderChars(){
     const renderMenu=()=>{
       const counts={};
       (state.chars||[]).forEach(c=>{counts[c.role]=(counts[c.role]||0)+1;});
-      menu.innerHTML = roles.map(r=>{
+      const roleButtons = roles.map(r=>{
         const n = r==="全部" ? (state.chars||[]).length : (counts[r]||0);
-        return `<button type="button" class="char-role-opt ${charRoleFilter===r?"active":""}" data-role="${r}">${r}<span class="role-opt-count">${n}</span></button>`;
+        const active = !charArchiveFilter && charRoleFilter===r;
+        return `<button type="button" class="char-role-opt ${active?"active":""}" data-role="${r}">${r}<span class="role-opt-count">${n}</span></button>`;
       }).join("");
-      menu.querySelectorAll(".char-role-opt").forEach(o=>{
+      const saves = state.saves||[];
+      const archiveButtons = saves.length ? `<div class="char-menu-group-title">按存档</div>` + saves.map(s=>{
+        const n = (s.chars||[]).length;
+        const active = charArchiveFilter===s.id;
+        return `<button type="button" class="char-role-opt ${active?"active":""}" data-archive="${escapeHtml(s.id)}">${escapeHtml(s.title||"未命名存档")}<span class="role-opt-count">${n}</span></button>`;
+      }).join("") : `<div class="char-menu-group-title">按存档</div><div class="char-menu-empty">暂无存档</div>`;
+      menu.innerHTML = `<div class="char-menu-group-title">按身份</div>${roleButtons}${archiveButtons}`;
+      menu.querySelectorAll(".char-role-opt[data-role]").forEach(o=>{
         o.addEventListener("click",()=>{
           charRoleFilter = o.dataset.role;
+          charArchiveFilter = null;
+          menu.hidden = true;
+          btn.setAttribute("aria-expanded","false");
+          renderChars();
+        });
+      });
+      menu.querySelectorAll(".char-role-opt[data-archive]").forEach(o=>{
+        o.addEventListener("click",()=>{
+          charArchiveFilter = o.dataset.archive;
+          charRoleFilter = "全部";
           menu.hidden = true;
           btn.setAttribute("aria-expanded","false");
           renderChars();
@@ -2882,6 +3034,7 @@ function renderChars(){
     renderMenu();
     btn.addEventListener("click",(e)=>{
       e.stopPropagation();
+      renderMenu();
       const open = menu.hidden;
       menu.hidden = !open;
       btn.setAttribute("aria-expanded", open?"true":"false");
@@ -2892,10 +3045,29 @@ function renderChars(){
       }
     });
   })();
+  const manageBtn = $("#batchManageChars");
+  if(manageBtn && !manageBtn.dataset.bound){
+    manageBtn.dataset.bound="1";
+    manageBtn.addEventListener("click",()=>{
+      charBatchMode = !charBatchMode;
+      manageBtn.textContent = charBatchMode ? "退出批量管理" : "批量管理";
+      manageBtn.classList.toggle("btn-primary", charBatchMode);
+      renderChars();
+    });
+  }
   const searchInput=$("#charSearch");
-  if(searchInput){ searchInput.value=charSearch; searchInput.addEventListener("input",e=>{charSearch=e.target.value;renderChars();}); }
+  if(searchInput && !searchInput.dataset.bound){
+    searchInput.dataset.bound="1";
+    searchInput.value=charSearch;
+    searchInput.addEventListener("input",e=>{charSearch=e.target.value;renderChars();});
+  }
 
   const list = state.chars.filter(c=>{
+    if(charArchiveFilter){
+      const save = (state.saves||[]).find(s=>s.id===charArchiveFilter);
+      const ids = new Set(((save?.chars)||[]).map(x=>x.id));
+      if(!ids.has(c.id)) return false;
+    }
     const roleOk2 = charRoleFilter==="全部" || c.role===charRoleFilter;
     const nameOk = !charSearch || (c.name||"").toLowerCase().includes(charSearch.toLowerCase());
     return roleOk2 && nameOk;
@@ -2906,7 +3078,15 @@ function renderChars(){
       <p>这里没有匹配的角色，调整筛选条件或点击右上角「新建角色」开始创建。</p></div>`;
     return;
   }
-  $("#charGrid").innerHTML = list.map(c=>`
+  $("#charGrid").innerHTML = charBatchMode
+    ? list.map(c=>`
+      <label class="batch-char-row">
+        <input type="checkbox" class="char-checkbox" data-id="${c.id}" ${selectedCharIds.has(c.id)?"checked":""}>
+        <span class="batch-char-thumb"><img src="${c.ref}" alt="${c.name}"></span>
+        <span class="batch-char-info"><span class="batch-char-name">${c.name}</span><span class="batch-char-role">${c.role}</span></span>
+        <span class="batch-char-state">${selectedCharIds.has(c.id)?"已选":"选择"}</span>
+      </label>`).join("")
+    : list.map(c=>`
     <div class="card char-card">
       <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 14px 4px;justify-content:space-between">
         <label class="char-select" style="display:flex;align-items:flex-start;cursor:pointer;gap:6px;font-size:.72rem;color:var(--ink-faint);margin:0">
@@ -3504,7 +3684,45 @@ async function publishCommunityCharacter(character){
   }
 }
 
-async function loadCommunityCharacters(){
+let characterPickerSelectedId = null;
+  function openCharacterPicker(){
+    const modal=$("#characterPickerModal");
+    if(!modal) return;
+    const list=$("#characterPickerList");
+    if(!list) return;
+    characterPickerSelectedId=null;
+    const chars=state.chars||[];
+    if(!chars.length){
+      list.innerHTML='<div class="story-picker-empty">角色库里还没有角色，先新建或导入角色。</div>';
+    }else{
+      list.innerHTML=chars.map(c=>`
+        <label class="story-picker-item">
+          <input type="radio" class="story-picker-check" name="characterPickerSave" value="${escapeHtml(c.id)}">
+          ${c.ref?`<span class="story-picker-thumb"><img src="${escapeHtml(c.ref)}" alt="" loading="lazy"></span>`:'<span class="story-picker-thumb placeholder">无图</span>'}
+          <span class="story-picker-info">
+            <span class="story-picker-name">${escapeHtml(c.name||"未命名")}</span>
+            <span class="story-picker-meta">${escapeHtml(c.role||"角色")} · ${Array.isArray(c.outfits)?c.outfits.length:0} 套穿搭${c.locked?" · 已锁定":""}</span>
+          </span>
+        </label>`).join("");
+      list.querySelectorAll('input[name="characterPickerSave"]').forEach(input=>{
+        input.addEventListener("change",()=>{ characterPickerSelectedId=input.value; });
+      });
+    }
+    modal.classList.add("open");
+    if(!modal.dataset.bound){
+      modal.dataset.bound="1";
+      $("#characterPickerCancel")?.addEventListener("click",()=>modal.classList.remove("open"));
+      modal.addEventListener("click",e=>{ if(e.target.id==="characterPickerModal") modal.classList.remove("open"); });
+      $("#characterPickerConfirm")?.addEventListener("click",()=>{
+        if(!characterPickerSelectedId){ toast("请先选择一个角色"); return; }
+        const character=(state.chars||[]).find(c=>c.id===characterPickerSelectedId);
+        modal.classList.remove("open");
+        if(character) publishCommunityCharacter(character);
+      });
+    }
+  }
+
+  async function loadCommunityCharacters(){
   const grid=$('#communityCharacterGrid');
   if(!grid) return;
   try{
@@ -3548,7 +3766,7 @@ function renderCommunityCharacters(){
     <div class="char-grid" id="communityCharacterGrid"><div class="story-state">正在读取角色…</div></div>`;
   root.querySelector('[data-center-tab="stories"]').onclick=()=>{communityCenterTab='stories';renderStoryCenter();};
   root.querySelector('#communityCharacterSearch').oninput=renderCommunityCharacterCards;
-  root.querySelector('#communityCharacterUpload').onclick=()=>go('characters');
+  root.querySelector('#communityCharacterUpload').onclick=()=>openCharacterPicker();
   root.onclick=event=>{const button=event.target.closest('[data-character-view]');if(button) openCommunityCharacter(button.dataset.characterView);};
   if(!window.supabaseClient){root.querySelector('#communityCharacterGrid').textContent='服务尚未就绪，请稍后重试';return;}
   loadCommunityCharacters();
@@ -3667,9 +3885,51 @@ function renderStoryCenter(){
   loadCommunityStories();
 }
 
-async function publishCurrentCommunityStory(){
-  return publishWizardPackageToCommunity(state.wizard||{}, $("#storyCenter [data-story-act='publish']"));
-}
+let storyPickerSelectedId = null;
+  function openStoryPicker(){
+    const modal=$("#storyPickerModal");
+    if(!modal) return;
+    const list=$("#storyPickerList");
+    if(!list) return;
+    storyPickerSelectedId=null;
+    if(!state.saves.length){
+      list.innerHTML='<div class="story-picker-empty">暂无存档，先创作或保存一个存档。</div>';
+    }else{
+      list.innerHTML=state.saves.map(s=>`
+        <label class="story-picker-item">
+          <input type="radio" class="story-picker-check" name="storyPickerSave" value="${escapeHtml(s.id)}">
+          ${s.scene?`<span class="story-picker-thumb"><img src="${escapeHtml(s.scene)}" alt="" loading="lazy"></span>`:'<span class="story-picker-thumb placeholder">无</span>'}
+          <span class="story-picker-info">
+            <span class="story-picker-name">${escapeHtml(s.title||"未命名存档")}</span>
+            <span class="story-picker-meta">${escapeHtml(s.genre||"未选择题材")} · ${escapeHtml(s.progress||"进行中")} · ${escapeHtml(s.time||"")}</span>
+          </span>
+        </label>`).join("");
+      list.querySelectorAll('input[name="storyPickerSave"]').forEach(input=>{
+        input.addEventListener("change",()=>{ storyPickerSelectedId=input.value; });
+      });
+    }
+    modal.classList.add("open");
+    if(!modal.dataset.bound){
+      modal.dataset.bound="1";
+      $("#storyPickerCancel")?.addEventListener("click",closeStoryPicker);
+      modal.addEventListener("click",e=>{ if(e.target.id==="storyPickerModal") closeStoryPicker(); });
+      $("#storyPickerConfirm")?.addEventListener("click",()=>{
+        if(!storyPickerSelectedId){ toast("请先选择一个存档"); return; }
+        const btn=$("#storyCenter [data-story-act='publish']");
+        closeStoryPicker();
+        publishSaveToCommunity(storyPickerSelectedId, btn);
+      });
+    }
+  }
+  function closeStoryPicker(){
+    $("#storyPickerModal")?.classList.remove("open");
+  }
+
+  async function publishCurrentCommunityStory(){
+    if(!window.sbUser){ $("#sbBtnLogin")?.click(); toast("登录后才能上传故事"); return; }
+    if(!state.saves.length){ toast("你的存档里还没有故事，先创作或保存一个存档"); return; }
+    openStoryPicker();
+  }
 
 async function publishSaveToCommunity(saveId,button){
   const save=state.saves.find(item=>item.id===saveId);
@@ -8154,17 +8414,26 @@ if(btnBackTop){
       list.innerHTML=items.length?items.map(item=>item.unavailable?'<div class="story-state">角色已撤下或不可查看</div>':`<article class="card profile-story-card">
         <img class="profile-story-cover" src="${escapeHtml(item.portrait_url||'')}" alt="">
         <div class="profile-story-info"><h3 class="profile-story-title">${escapeHtml(item.name)}</h3><div class="profile-story-meta"><span>${item.is_published?'展示中':'已撤下'}</span><span>点赞 ${Number(item.like_count)||0}</span><span>评论 ${Number(item.comment_count)||0}</span></div></div>
-        <div class="profile-story-actions">${item.is_published?`<button type="button" class="btn btn-ghost btn-sm" data-profile-character-view="${escapeHtml(item.id)}">查看角色</button>`:''}${kind==='own'?`<button type="button" class="btn btn-ghost btn-sm" data-profile-character-toggle="${escapeHtml(item.id)}" data-published="${item.is_published?'true':'false'}">${item.is_published?'从故事中心撤下':'重新发布'}</button>`:''}</div></article>`).join(''):'<div class="story-state">暂无角色记录。</div>';
+        <div class="profile-story-actions">${item.is_published?`<button type="button" class="btn btn-ghost btn-sm" data-profile-character-view="${escapeHtml(item.id)}">查看角色</button>`:''}${kind==='own'?`<button type="button" class="btn btn-ghost btn-sm" data-profile-character-toggle="${escapeHtml(item.id)}" data-published="${item.is_published?'true':'false'}">${item.is_published?'从故事中心撤下':'重新发布'}</button>`:''}${kind==='own'?`<button type="button" class="btn btn-danger btn-sm" data-profile-character-delete="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name)}">删除</button>`:''}</div></article>`).join(''):'<div class="story-state">暂无角色记录。</div>';
     }catch(error){if(request===profileCharacterRequest&&window.sbUser?.id===userId)list.innerHTML=`<div class="story-state error">读取角色记录失败：${escapeHtml(error.message||'请稍后重试')}</div>`;}
   }
   document.querySelectorAll('[data-profile-character-tab]').forEach(button=>button.addEventListener('click',()=>{profileCharacterKind=button.dataset.profileCharacterTab;loadProfileCharacters();}));
   document.getElementById('profileCharacterList').addEventListener('click',async event=>{
     const view=event.target.closest('[data-profile-character-view]');
     if(view){await openCommunityCharacter(view.dataset.profileCharacterView);return;}
-    const toggle=event.target.closest('[data-profile-character-toggle]');if(!toggle||!window.sbUser)return;
-    toggle.disabled=true;
-    try{const {data,error}=await window.supabaseClient.from('community_characters').update({is_published:toggle.dataset.published!=='true'}).eq('id',toggle.dataset.profileCharacterToggle).eq('author_id',window.sbUser.id).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('角色不存在或无权限');await loadProfileCharacters();}
-    catch(error){toast('操作失败：'+(error.message||'请稍后重试'));toggle.disabled=false;}
+    const toggle=event.target.closest('[data-profile-character-toggle]');
+    if(toggle&&window.sbUser){
+      toggle.disabled=true;
+      try{const {data,error}=await window.supabaseClient.from('community_characters').update({is_published:toggle.dataset.published!=='true'}).eq('id',toggle.dataset.profileCharacterToggle).eq('author_id',window.sbUser.id).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('角色不存在或无权限');await loadProfileCharacters();}
+      catch(error){toast('操作失败：'+(error.message||'请稍后重试'));toggle.disabled=false;}
+      return;
+    }
+    const del=event.target.closest('[data-profile-character-delete]');if(!del||!window.sbUser)return;
+    const ok=await askConfirm('删除角色',`确定删除角色「<b>${escapeHtml(del.dataset.name||'')}</b>」吗？<br><span style="font-size:.82rem">此操作不可恢复。</span>`,'删除','取消');
+    if(!ok)return;
+    del.disabled=true;
+    try{const {data,error}=await window.supabaseClient.from('community_characters').delete().eq('id',del.dataset.profileCharacterDelete).eq('author_id',window.sbUser.id).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('角色不存在或无权限');window.dispatchEvent(new CustomEvent('community:characters-changed'));await loadProfileCharacters();toast('角色已删除');}
+    catch(error){toast('删除失败：'+(error.message||'请稍后重试'));del.disabled=false;}
   });
   window.addEventListener('community:characters-changed',()=>{if(currentRoute()==='profile')loadProfileCharacters();});
 
@@ -8538,6 +8807,14 @@ if(btnBackTop){
     profileRoleEl.textContent = data?.role || (data ? '未设置' : '资料未创建');
     const createdAt = data?.created_at || window.sbUser.created_at;
     profileCreatedAtEl.textContent = createdAt ? new Date(createdAt).toLocaleDateString('zh-CN') : '';
+    const summaryName=document.getElementById('profileSummaryName');
+    const summaryEmail=document.getElementById('profileSummaryEmail');
+    const summaryPoints=document.getElementById('profileSummaryPoints');
+    const summaryCreated=document.getElementById('profileSummaryCreated');
+    if(summaryName) summaryName.textContent = username;
+    if(summaryEmail) summaryEmail.textContent = window.sbUser.email || '—';
+    if(summaryPoints) summaryPoints.textContent = String(data?.points ?? 0);
+    if(summaryCreated) summaryCreated.textContent = createdAt ? new Date(createdAt).toLocaleDateString('zh-CN') : '—';
     profileUsernameInput.value = data?.username || metadataUsername;
     profileBioInput.value = data?.bio || '';
     renderProfileAvatar(data?.avatar_url, username);
@@ -8571,6 +8848,8 @@ if(btnBackTop){
     setTimeout(hideProfileMsg, 1500);
     if(window.sbProfile){ window.sbProfile.username = username; window.sbProfile.bio = bio; }
     profileUsernameEl.textContent = username;
+    const summaryName=document.getElementById('profileSummaryName');
+    if(summaryName) summaryName.textContent = username;
   }
 
   async function uploadAvatar(file){
@@ -8607,6 +8886,28 @@ if(btnBackTop){
   }
   window.addEventListener('profile:open', goProfile);
   if(currentRoute()==='profile') goProfile();
+
+  document.querySelectorAll('[data-profile-tab]').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      const name=tab.dataset.profileTab;
+      document.querySelectorAll('[data-profile-tab]').forEach(t=>{
+        const active=t===tab;
+        t.classList.toggle('active',active);
+        t.setAttribute('aria-selected',String(active));
+      });
+      document.querySelectorAll('[data-profile-panel]').forEach(p=>{
+        p.classList.toggle('active',p.dataset.profilePanel===name);
+        p.hidden=p.dataset.profilePanel!==name;
+      });
+    });
+  });
+
+  document.getElementById('btnChangeAvatar')?.addEventListener('click',()=>{
+    document.getElementById('profileAvatarFile')?.click();
+  });
+  document.getElementById('btnEditProfile2')?.addEventListener('click',()=>{
+    document.getElementById('btnEditProfile')?.click();
+  });
 
   btnLogout.addEventListener('click', async ()=>{
     try{
@@ -8667,6 +8968,28 @@ if(btnBackTop){
   }
 })();
 </script>
+
+<div class="confirm-modal" id="storyPickerModal">
+  <div class="confirm-panel">
+    <h3>选择要上传的故事</h3>
+    <div class="story-picker-list" id="storyPickerList"></div>
+    <div class="confirm-actions">
+      <button class="btn btn-cancel" id="storyPickerCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="storyPickerConfirm" type="button">上传所选</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-modal" id="characterPickerModal">
+  <div class="confirm-panel">
+    <h3>选择要上传的角色</h3>
+    <div class="story-picker-list" id="characterPickerList"></div>
+    <div class="confirm-actions">
+      <button class="btn btn-cancel" id="characterPickerCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="characterPickerConfirm" type="button">上传所选</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
