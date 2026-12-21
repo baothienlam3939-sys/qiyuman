@@ -1247,6 +1247,23 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
 .role-avatar{position:relative}
 .avatar-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--surface-glass);backdrop-filter:blur(2px);z-index:2}
 .gold-spinner{width:36px;height:36px;border-radius:50%;border:3px solid rgba(212,175,55,.25);border-top-color:var(--gold-bright);border-right-color:var(--gold);animation:goldSpin .8s linear infinite}
+
+/* AI 生成加载条与重新调用按钮 */
+.story-loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 18px;margin:4px 0 12px;background:rgba(26,42,58,.04);border:1px solid var(--line);border-radius:16px;text-align:center}
+.story-loading strong{font-size:.86rem;color:var(--ink-soft);line-height:1.6}
+.btn-retry-ai{
+  padding:9px 20px;border-radius:999px;font-weight:600;font-size:.82rem;
+  background:linear-gradient(135deg,rgba(212,86,116,.12),rgba(212,175,55,.16));
+  border:1px solid rgba(212,86,116,.45);color:var(--rose-deep);
+  box-shadow:0 6px 16px rgba(212,86,116,.12);
+  transition:all .18s ease;
+}
+.btn-retry-ai:hover{
+  background:linear-gradient(135deg,rgba(212,86,116,.22),rgba(212,175,55,.24));
+  border-color:var(--rose);color:#8f2738;transform:translateY(-1px);
+  box-shadow:0 10px 22px rgba(212,86,116,.2);
+}
+.btn-retry-ai:active{transform:translateY(0)}
 .avatar-loading-txt{font-size:.8rem;color:var(--gold-bright);letter-spacing:.06em}
 @keyframes goldSpin{to{transform:rotate(360deg)}}
 @keyframes shyne{0%{transform:translateX(-100%)}40%,60%{transform:translateX(120%)}100%{transform:translateX(-100%)}}
@@ -4969,6 +4986,8 @@ function pushConsoleLog(type, msg){
 function hasTextAPI(){ const s=state.settings; return !!(s.apiText && s.apiTextKey); }
 // 给 AI 调用加超时：防止 API 不可达/挂起导致 generating 卡住
 const API_TIMEOUT_MS = 120000;
+let genToken = 0;
+const NPC_EVENT_TIMEOUT_MS = 45000;
 async function fetchWithTimeout(url, opts, ms=API_TIMEOUT_MS){
   const ctrl = new AbortController();
   const timer = setTimeout(()=>ctrl.abort(), ms);
@@ -5708,8 +5727,11 @@ function renderGame(){
   const options = g.nodeOptions || [];
   let html = "";
   if (g.generating || drawing) {
-    html += `<div style="margin-bottom:10px"><strong style="font-size:.85rem;color:var(--ink-faint)">${drawing?"AI 正在绘制本段漫画":"AI 正在生成下一段剧情"}，请稍候……</strong></div>
-      <div style="display:flex;justify-content:center;gap:10px;padding:20px 0"><span class="gold-spinner"></span></div>`;
+    html += `<div class="story-loading">
+      <span class="gold-spinner"></span>
+      <strong>${drawing?"AI 正在绘制本段漫画":"AI 正在生成下一段剧情"}，请稍候……</strong>
+      ${g.generating&&!drawing?`<button type="button" class="btn btn-ghost btn-sm btn-retry-ai" id="storyRetryBtn">重新调用 AI</button>`:""}
+    </div>`;
   } else if (options.length) {
     html += `<div style="margin-bottom:10px"><strong style="font-size:.85rem;color:var(--ink-faint)">选择接下来的发展：</strong></div>`;
     html += options.map((o,i)=>{
@@ -5737,7 +5759,7 @@ function renderGame(){
       </div>
       <button class="btn btn-gold btn-sm" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页":"生成本段漫画"}</button>
       <button class="btn btn-ghost btn-sm" id="rollbackBtn">剧情回溯</button>
-      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" ${g.generating||drawing?"disabled":""} title="丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）">重新生成剧情</button>
+      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" ${g.generating&&!drawing?"":"disabled"} title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}>${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
       <button class="btn btn-ghost btn-sm" id="dramaAssistantBtn">剧情AI 助手</button>
       <button class="btn btn-primary btn-sm" id="saveGameBtn">保存存档</button>
       <button class="btn btn-ghost btn-sm" id="thoughtsBtn">AI 查看角色心声</button>
@@ -5813,7 +5835,25 @@ function renderGame(){
   if(rbBtn) rbBtn.addEventListener("click",showRollbackModal);
   const regenBtn = $("#regenStoryBtn");
   if(regenBtn) regenBtn.addEventListener("click",()=>{
+    const g = state.game;
+    const drawing = comicDrawingGame === g;
+    if(g.generating && !drawing){
+      g.generating = false;
+      toast("检测到卡住的生成状态，已重置并重新调用 AI…");
+      renderGame();
+      regenStory();
+      return;
+    }
     if(g.generating || drawing) return;
+    regenStory();
+  });
+  const retryBtn = $("#storyRetryBtn");
+  if(retryBtn) retryBtn.addEventListener("click",()=>{
+    const g = state.game;
+    if(comicDrawingGame === g) return;
+    g.generating = false;
+    toast("已重置生成状态，重新调用 AI…");
+    renderGame();
     regenStory();
   });
   const daBtn = $("#dramaAssistantBtn");
@@ -6180,11 +6220,12 @@ async function regenStory(){
     toast("未配置文本 API，无法重新生成剧情");
     return;
   }
-  if(!(g.nodeText || "").trim()){
+  if(!(g.nodeText || "").trim() && !(g.log||[]).length){
     toast("当前没有可重新生成的剧情");
     return;
   }
   g.generating = true;
+  const token = ++genToken;
   renderGame();
   const snapshot = {
     id:"snap_"+Date.now(), nodeId:g.nodeId,
@@ -6198,7 +6239,7 @@ async function regenStory(){
   dedupHistory();
   try {
     const result = await callDramaAgent("（玩家要求重新生成本段剧情，请根据前文与角色设定换一种发展方式重新写）", "", g, g.aiNotes);
-    if(state.game !== g) return;
+    if(state.game !== g || token !== genToken) return;
     if(!result || !result.text){
       toast("AI 未返回剧情内容，已保持上一段不变");
       return;
@@ -6216,8 +6257,10 @@ async function regenStory(){
     console.error(err);
     toast("重新生成剧情失败："+(err.message||"未知错误"));
   } finally {
-    g.generating = false;
-    if(state.game === g) renderGame();
+    if(token === genToken){
+      g.generating = false;
+      if(state.game === g) renderGame();
+    }
   }
 }
 
@@ -6263,6 +6306,7 @@ async function submitChoice(playerInput, presetOpt){
 
   // 选中后锁定选项并显示加载，防止玩家重复点击
   g.generating = true;
+  const token = ++genToken;
   renderGame();
 
   if (hasTextAPI()) {
@@ -6301,6 +6345,7 @@ async function submitChoice(playerInput, presetOpt){
       toast("剧情已推进，漫画区域待生成");
     } catch(err) {
       console.error(err);
+      if(token !== genToken) return;
       storyFailed = true;
       g.history.pop();
       newText = "（剧情生成失败：" + (err.message || "未知错误") + "，点击下方「重试此选择」可再次尝试）";
@@ -6331,6 +6376,8 @@ async function submitChoice(playerInput, presetOpt){
     newOptions = [{ label: "重试此选择", effect: "" }];
     newBubbles = [];
   }
+
+  if(token !== genToken) return;
 
   const bubbleLines = (newBubbles||[]).map(b=>`${b.who}：「${b.say}」`).join("\n");
   g.nodeText = newText + (bubbleLines ? "\n\n【本段台词】\n" + bubbleLines : "");
@@ -6454,6 +6501,7 @@ ${aiNotes?`【玩家对 AI 的持续叮嘱】\n${aiNotes}\n`:""}
 - nextDirection：说明接下来主线的剧情逻辑、故事大致发展方向，只给走向提示，严禁剧透结局
 - outlineCheck："正常贴合梗概" / "当前进入分支线（BE/NE/ 隐藏分支），主线暂时搁置"
 规则：剧情推进必须依照【故事梗概】顺序分步推进；进度百分比随剧情推进动态变化；玩家选择分支选项后，进度和阶段描述同步更新。`;
+  console.log("[DRAMA API] url=",url,"model=",s.apiTextModel||"");
   const resp = await fetchWithTimeout(url,{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiTextKey||"")},
@@ -6461,7 +6509,7 @@ ${aiNotes?`【玩家对 AI 的持续叮嘱】\n${aiNotes}\n`:""}
       {role:"system",content:"你是互动漫画AVG的剧情主控，严格输出JSON格式的剧情段落，不要输出非JSON内容。所有角色的台词与行为必须严格贴合其预设人设（说话口吻、核心动机、禁忌雷点、立场、AI记忆、情绪状态），禁止OOC（脱离人设）行为。"},
       {role:"user",content:prompt}
     ], temperature:0.8})
-  });
+  }, 60000);
   if(!resp.ok) throw new Error("HTTP "+resp.status);
   const data = await resp.json();
   const raw = (data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
@@ -6868,7 +6916,7 @@ function checkSpontaneousEvent(g){
 }
 
 /* AI 生成 NPC 主动事件剧情 */
-async function callNPCEventAgent(event, g, aiNotes="", playerInput=""){
+async function callNPCEventAgent(event, g, aiNotes="", playerInput="", ms=NPC_EVENT_TIMEOUT_MS){
   const s = state.settings;
   const url = buildEndpoint(s.apiText, "/v1/chat/completions");
   const w = state.wizard;
@@ -6953,7 +7001,7 @@ ${typeHint}
       {role:"system",content:"你是互动漫画AVG的剧情主控，严格输出JSON格式的剧情段落，不要输出非JSON内容。所有角色的台词与行为必须严格贴合其预设人设（说话口吻、核心动机、禁忌雷点、立场、AI记忆、情绪状态），禁止OOC（脱离人设）行为。"},
       {role:"user",content:prompt}
     ], temperature:0.85})
-  });
+  }, ms);
   if(!resp.ok) throw new Error("HTTP "+resp.status);
   const data = await resp.json();
   const raw = (data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
@@ -7877,10 +7925,27 @@ $("#coverModal").addEventListener("click",(e)=>{
 });
 
 /* 游玩按钮 */
-$("#btnRedraw").addEventListener("click",()=>toast("已重绘本页漫画，剧情与台词保持不变"));
-  $("#btnRegen").addEventListener("click",()=>{ renderGame(); toast("本段剧情已重新生成"); });
+$("#btnRedraw").addEventListener("click",()=>{
+    const g = state.game;
+    if(comicDrawingGame === g){ toast("正在绘制本段漫画，请稍候"); return; }
+    if(g.generating){ toast("正在生成剧情，请稍候"); return; }
+    if(!state.settings.apiImg || !state.settings.apiImgKey){ toast("请先在设置中配置绘图 API 地址与密钥"); return; }
+    generateComic();
+  });
+  $("#btnRegen").addEventListener("click",()=>{
+    const g = state.game;
+    if(comicDrawingGame === g){ toast("正在绘制本段漫画，请稍候"); return; }
+    if(g.generating){
+      g.generating = false;
+      toast("检测到卡住的生成状态，已重置并重新调用 AI…");
+      renderGame();
+      regenStory();
+      return;
+    }
+    regenStory();
+  });
   $("#btnRestart")?.addEventListener("click",async()=>{
-    if(!await showConfirm('重新开始','确定要从头开始吗？当前剧情进度将被重置，从故事梗概的「起」重新演绎。')) return;
+    if(!await askConfirm('重新开始','确定要从头开始吗？当前剧情进度将被重置，从故事梗概的「起」重新演绎。')) return;
     // 同步角色到全局角色库
     const w = state.wizard;
     let imported=0;
