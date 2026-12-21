@@ -7370,48 +7370,75 @@ function escapeHtml(str){
 
 function docStyle(){
   return `<style>
-@page { size: 21cm 29.7cm; margin: 2cm; }
-* { box-sizing: border-box; }
+@page{
+  size: A4;
+  margin: 22mm 20mm 24mm 22mm;
+  @top-center{ content:"剧情回溯"; font-size:9pt; color:#9a8a90; }
+  @bottom-center{ content:counter(page); font-size:9pt; color:#9a8a90; }
+}
+@page :first{
+  @top-center{ content:""; }
+  @bottom-center{ content:""; }
+}
+*{ box-sizing:border-box; }
 body{
   margin:0; padding:0;
-  font-family:"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif;
-  font-size:11pt; line-height:1.8; color:#41434c;
+  font-family:"Source Han Serif SC","Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  font-size:11.5pt; line-height:1.95; color:#333;
   background:#f7f3f5; -webkit-text-size-adjust:100%;
 }
-.page{ width:100%; max-width:600px; margin:0 auto; background:#ffffff; }
+.book-cover{
+  min-height:245mm; padding:55mm 20mm 30mm; text-align:center;
+  page-break-after:always; break-after:page; background:#fcf9f6;
+}
+.cover-ornament{ font-size:14pt; color:#c9a6b0; letter-spacing:1em; }
+.cover-kicker{ margin:18mm 0 6mm; font-size:10pt; letter-spacing:.45em; color:#9b7b86; }
+.book-cover h1{ margin:0 0 10mm; font-size:30pt; line-height:1.45; font-weight:700; color:#4a343c; letter-spacing:.12em; }
+.cover-sub{ margin:0 0 12mm; font-size:13pt; line-height:1.9; color:#7b5f6b; }
+.cover-rule{ width:70mm; height:1px; margin:0 auto 10mm; background:#d9c3ca; }
+.cover-intro{ margin:0 auto 18mm; max-width:110mm; font-size:10.5pt; line-height:2; color:#8b747e; }
+.cover-meta{ font-size:9pt; color:#9b8a90; letter-spacing:.05em; }
+.book-body{ max-width:160mm; margin:0 auto; padding:8mm 6mm; }
+.book-foot{ margin:30px auto 0; max-width:600px; padding:18px 16px 28px; border-top:1px solid #e7dadd; text-align:center; font-size:9pt; color:#a0969d; }
 
-/* 页头 */
-.doc-head{ text-align:center; padding:18px 16px 16px; background:#fcf4f6; border-bottom:2px solid #e8bec9; }
-.doc-head h1{ font-size:20pt; line-height:1.4; font-weight:700; color:#754a5c; margin:0 0 8px; }
-.doc-head .sub{ font-size:10pt; color:#8d7882; margin:0; }
-.doc-meta{ text-align:center; font-size:9pt; color:#96919b; padding:12px 8px 18px; }
-
-/* 内容卡片 */
-.card{ border:1px solid #eddee4; padding:18px 20px 20px; margin:0 0 20px; background:#ffffff; }
-.card-head{ width:100%; border-collapse:collapse; }
-.card-head td{ padding:0 0 10px; border-bottom:1px solid #f0e2e7; vertical-align:top; }
-.card-head .idx{ width:40%; font-size:13pt; font-weight:700; color:#a75972; }
-.card-head .time{ font-size:8pt; line-height:1.5; color:#9a939c; text-align:right; word-break:break-word; }
-
-/* 旁白正文 */
-.txt{ font-size:11pt; line-height:2; color:#41434c; margin:16px 0 0; text-align:left; word-wrap:break-word; }
-
-/* 对话气泡 */
-.bubble{ margin:14px 0 0; padding:10px 14px; background:#f6f8f6; border-left:3px solid #a9c5b8; }
-.bubble .who{ font-size:10pt; font-weight:700; color:#688d7b; margin:0 0 4px; }
-.bubble .say{ font-size:11pt; line-height:1.85; color:#46524c; margin:0; text-align:left; word-wrap:break-word; }
-
-/* 漫画图：统一收到舒适尺寸 */
-.pic{ margin:22px 0 8px; text-align:center; }
-.pic img{ width:100%; max-width:480px; height:auto; border:1px solid #eee2e7; }
-.pic .link{ display:block; margin-top:10px; font-size:9pt; color:#9a7b88; word-break:break-all; }
-
+/* 章节：细线 + 小节标题 + 留白 */
+.book-body > .card, .mixed-node{
+  break-before:page; page-break-before:always;
+  margin:0 0 0; padding:0; border:0; background:transparent;
+}
+.book-body > .card:first-child, .mixed-page > .mixed-node:first-child{
+  break-before:auto; page-break-before:auto;
+}
+.card-head{
+  width:100%; border-collapse:collapse;
+  border-top:1px solid #ddccd3; padding-top:14px; margin:0 0 18px;
+}
+.card-head td{ padding:0; border:0; vertical-align:bottom; }
+.card-head .idx{ width:auto; font-size:19pt; line-height:1.5; font-weight:700; color:#8a5a6b; letter-spacing:.08em; }
+.card-head .time{ font-size:8.5pt; line-height:1.7; color:#9a8a90; text-align:right; word-break:break-word; }
 .node-id{ font-size:8pt; color:#9a939c; }
-.empty{ text-align:center; color:#a2abbc; font-size:12.5px; padding:18px 0; }
 
-.doc-foot{ margin-top:24px; padding:16px 8px; border-top:1px solid #eddee4; text-align:center; font-size:9pt; color:#a0969d; }
+/* 正文：书籍排版 */
+.txt{ font-size:11.5pt; line-height:1.95; color:#333; margin:0 0 18px; text-align:justify; text-justify:inter-ideograph; word-wrap:break-word; }
+.txt p{ margin:0 0 1em; text-indent:2em; }
+.txt p:first-child{ text-indent:2em; }
+
+/* 对话：书籍对白格式 */
+.bubble{ margin:14px 0 0; padding:0; background:transparent; border:0; }
+.bubble .who{ font-size:11pt; font-weight:700; color:#7b5f6b; margin:0 0 4px; }
+.bubble .say{ font-size:11pt; line-height:1.95; color:#3d3a40; margin:0; text-align:left; word-wrap:break-word; }
+.bubble .say p{ margin:0; text-indent:0; }
+
+/* 漫画：居中、版心、纸质边框/阴影、图注、不跨页 */
+.pic{ margin:24px 0 18px; text-align:center; page-break-inside:avoid; break-inside:avoid; }
+.pic img{ width:100%; max-width:420px; height:auto; border:1px solid #e8dde2; background:#fff; }
+.pic-caption{ margin-top:8px; font-size:9pt; line-height:1.7; color:#8b747e; text-align:center; }
+.pic .link{ display:block; margin-top:8px; font-size:8.5pt; color:#9a7b88; word-break:break-all; }
+
+.empty{ text-align:center; color:#a2abbc; font-size:12pt; padding:18px 0; }
+
 .mixed-page{ width:100%; max-width:680px; margin:0 auto; background:#fff; }
-.mixed-node{ margin:0; padding:16px 0 20px; }
+.mixed-node{ margin:0; padding:0; }
 .mixed-node-next{ page-break-before:always; break-before:page; }
 .mixed-layout{ width:100%; table-layout:fixed; border-collapse:collapse; }
 .mixed-layout td{ vertical-align:top; }
@@ -7421,23 +7448,18 @@ body{
 .mixed-image .pic img{ width:100%; max-width:300px; height:auto; }
 .mixed-original{ margin:18px 0 4px; padding:10px 12px; background:#faf5f7; color:#896d7a; font-size:9pt; line-height:1.6; overflow-wrap:anywhere; word-break:break-all; }
 .mixed-text .txt{ margin-top:12px; }
-.mixed-wrap{ width:100%; }
-.mixed-wrap::after{ content:""; display:block; clear:both; }
-.wrap-img{ float:left; margin:0 14px 10px 0; width:240px; max-width:45%; height:auto; border:1px solid #eee2e7; }
-.mixed-wrap .txt{ margin:12px 0 0; }
-.mixed-wrap .bubble{ margin:12px 0 0; }
-.mixed-original{ clear:both; margin:18px 0 4px; padding:10px 12px; background:#faf5f7; color:#896d7a; font-size:9pt; line-height:1.6; overflow-wrap:anywhere; word-break:break-all; }
-.mixed-node .card-head .idx{ color:#a75972; }
+.mixed-node .card-head .idx{ color:#8a5a6b; }
 
-/* 电脑端页面底色，手机端纯白贴边 */
+/* 电脑/Word 印刷版；手机/WPS 单栏自适应 */
 @media screen and (max-width:640px){
-  .page{ width:100%; }
-  .doc-head h1{ font-size:18pt; }
-  .card{ padding:15px 14px 18px; margin-bottom:16px; }
+  .book-cover{ min-height:0; padding:35mm 16mm 24mm; }
+  .book-cover h1{ font-size:24pt; }
+  .book-body{ padding:4mm 2mm; }
+  .book-foot{ margin:20px auto 0; padding:14px 10px 22px; }
   .mixed-page{ padding:0 16px; }
   .mixed-layout,.mixed-layout tbody,.mixed-layout tr,.mixed-layout td{ display:block; width:100%; }
   .mixed-image{ padding:16px 0 0; }
-  .mixed-text{ padding:0; border-left:0; }
+  .mixed-text{ padding:16px 0 0; border-left:0; }
   .mixed-image .pic img{ max-width:100%; }
   .mixed-node{ padding:16px 0 24px; }
 }
@@ -7449,22 +7471,30 @@ function docShell(opts){
   const sub = opts.sub || "";
   const meta = opts.meta || "";
   const body = opts.body || "";
-  const openPage = opts.mixed ? `<div class="mixed-page">` : `<table class="page" width="600" align="center" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td>`;
-  const closePage = opts.mixed ? `</div>` : `</td></tr></table>`;
   return `<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
     + `<title>${escapeHtml(title)}</title>`
     + docStyle()
-    + `</head><body>${openPage}`
-    + `<div class="doc-head"><h1>${escapeHtml(title)}</h1><p class="sub">${escapeHtml(sub)}</p></div>`
-    + `<div class="doc-meta">${meta}</div>`
-    + body
-    + `<div class="doc-foot">由互动漫画存档工具导出 · ${escapeHtml(new Date().toLocaleDateString("zh-CN"))}</div>`
-    + `${closePage}</body></html>`;
+    + `</head><body>`
+    + `<section class="book-cover">`
+    + `<div class="cover-ornament">✦</div>`
+    + `<p class="cover-kicker">互动漫画 · 剧情回溯</p>`
+    + `<h1>${escapeHtml(title)}</h1>`
+    + `<p class="cover-sub">${escapeHtml(sub)}</p>`
+    + `<div class="cover-rule"></div>`
+    + `<p class="cover-intro">一页页故事，留作回味。</p>`
+    + `<p class="cover-meta">${escapeHtml(meta)}</p>`
+    + `</section>`
+    + `<div class="book-body">${body}</div>`
+    + `<div class="book-foot">由互动漫画存档工具导出 · ${escapeHtml(new Date().toLocaleDateString("zh-CN"))}</div>`
+    + `</body></html>`;
 }
 
-/* 文本转义 + 换行（Word 不认 pre-wrap，统一换 <br>） */
+/* 文本转义 + 换行（Word 不认 pre-wrap，统一成段落） */
 function docEscapeLines(v){
-  return escapeHtml(String(v == null ? "" : v)).replace(/\n/g, "<br>");
+  return escapeHtml(String(v == null ? "" : v))
+    .split(/\n/)
+    .map(function(line){ return `<p>${line}</p>`; })
+    .join("");
 }
 
 /* 卡片顶部一行：左编号，右时间 */
@@ -7481,7 +7511,10 @@ function docBubbles(list){
   return list.map(function(b){
     return `<div class="bubble">`
       + `<div class="who">${escapeHtml(String((b && b.who) || "旁白"))}</div>`
-      + `<div class="say">${docEscapeLines(b && b.say)}</div>`
+      return `<div class="bubble">`
+      + `<div class="who">${escapeHtml(String((b && b.who) || "旁白"))}</div>`
+      + `<div class="say">${String((b && b.say) || "").split(/\n/).map(function(line){ return `“${escapeHtml(line)}”`; }).join("<br>")}</div>`
+      + `</div>`;
       + `</div>`;
   }).join("");
 }
@@ -7501,7 +7534,7 @@ function docImage(snap, width=480, includeLink=true){
   const link = (includeLink && !hasB64 && snap.comicUrl)
     ? `<span class="link">漫画原图：${escapeHtml(snap.comicUrl)}</span>`
     : "";
-  return `<div class="pic"><img src="${src}" width="${width}" style="width:100%;max-width:${width}px;height:auto" alt="剧情漫画">${link}</div>`;
+  return `<div class="pic"><img src="${src}" width="${width}" style="width:100%;max-width:${width}px;height:auto" alt="剧情漫画"><div class="pic-caption">漫画插图</div>${link}</div>`;
 }
 
 /* 仅图片（用于文字环绕） */
@@ -7600,16 +7633,16 @@ async function exportMixedDoc(){
 
   const body = items.map(function(snap, i){
     const right = (snap.time || "") + (snap.nodeId ? " · " + String(snap.nodeId).slice(-6) : "");
-    const image = docImageFloat(snap, 240);
+    const image = docImage(snap, 420, false);
     let inner = "";
-    if(image) inner += image;
     if(snap.nodeText) inner += `<div class="txt">${docEscapeLines(snap.nodeText)}</div>`;
+    if(image) inner += image;
     inner += docBubbles(snap.nodeBubbles);
     if(!snap.comicBase64 && snap.comicUrl) inner += `<div class="mixed-original">漫画原图：${escapeHtml(snap.comicUrl)}</div>`;
     if(!inner) inner = `<div class="empty">（本节暂无内容）</div>`;
     return `<div class="card mixed-node${i ? " mixed-node-next" : ""}"${i ? ' style="page-break-before:always"' : ""}>`
       + docCardHead("第 " + (i + 1) + " 节剧情", right)
-      + `<div class="mixed-wrap">${inner}</div></div>`;
+      + `<div class="mixed-node-body">${inner}</div></div>`;
   }).join("");
 
   const html = docShell({
