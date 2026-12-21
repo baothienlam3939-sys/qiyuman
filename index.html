@@ -7992,13 +7992,13 @@ $("#btnLayoutToggle").addEventListener("click",()=>{
   if(!g){ toast("还没有进行中的故事"); return; }
   const narrow = window.matchMedia("(max-width: 768px)").matches;
   state.settings.comicSideLayout = !state.settings.comicSideLayout;
-  $(".game-shell").classList.toggle("layout-side", state.settings.comicSideLayout);
+  renderGame();
   $("#btnLayoutToggle").setAttribute("aria-pressed", String(state.settings.comicSideLayout));
   try{ saveAll(); }catch(e){ console.warn("保存布局偏好失败", e); }
   if(narrow){
-    toast(state.settings.comicSideLayout ? "已切换（当前窗口较窄，改为上下顺序）" : "已恢复上下布局");
+    toast(state.settings.comicSideLayout ? "已切换（当前窗口较窄，保持上下布局）" : "已恢复上下布局");
   }else{
-    toast(state.settings.comicSideLayout ? "已切换为左右布局：左漫画 / 右文字，选项在下" : "已切换为上下布局");
+    toast(state.settings.comicSideLayout ? "已切换为左右布局：漫画左、文字环绕右，选项在下" : "已切换为上下布局：漫画上，文字/选项下");
   }
 });
 
