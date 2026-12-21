@@ -2452,10 +2452,10 @@ let state = {
   chars: store.read("mzj_chars", []),
   saves: store.read("mzj_saves", []),
   settings: store.read("mzj_settings", {
-    autoPlay:false, autoSpeed:3, secretAlert:true, npcSecretAlert:true, showLog:true, floatRelLog:true, consoleLogCollapsed:true, showBubbles:true,
+    autoPlay:false, secretAlert:true, showLog:true, consoleLogCollapsed:true, showBubbles:true,
     apiText:"", apiTextKey:"", apiTextModel:"",
     apiImg:"", apiImgKey:"", apiImgModel:"", retry:2, rateLimit:20, comicWidth:42, comicHeight:80,
-    personaGuard:true, worldGuard:true, cache:true, theme:"dark"
+    personaGuard:true, worldGuard:true, cache:true, volume:70, theme:"dark"
   }),
   wizard:store.read("mzj_wizard", { step:1, title:"", genre:[], background:"", reference:"", style:"", styleCustom:"", outline:"", chars:[] }),
   game:store.read("mzj_game", { nodeId:"intro", rel:{好感:20, 信任:8, 亲密度:10, 了解度:15, 声望:10, 影响力:5, 资源:8, 人脉:12}, log:[], secrets:[], aiNotes:"" }),
@@ -2500,7 +2500,7 @@ function emptyCloudGameData(){
 }
 function readLocalCloudGameData(){
   const preferences={};
-  ["autoPlay","autoSpeed","secretAlert","npcSecretAlert","showLog","floatRelLog","showBubbles","theme"].forEach(key=>{if(state.settings[key]!==undefined) preferences[key]=state.settings[key];});
+  ["autoPlay","secretAlert","showLog","showBubbles","theme"].forEach(key=>{if(state.settings[key]!==undefined) preferences[key]=state.settings[key];});
   return {chars:state.chars,saves:state.saves,wizardDrafts:store.read("mzj_wizard_drafts",[]),currentSaveId:state.currentSaveId,game:state.game,wizard:state.wizard,preferences,updatedAt:store.read("mzj_data_updated_at","1970-01-01T00:00:00.000Z")};
 }
 function writeLocalCloudGameData(data,ownerId){
@@ -2515,7 +2515,7 @@ function writeLocalCloudGameData(data,ownerId){
   store.write("mzj_currentSaveId",state.currentSaveId);
   store.write("mzj_game",state.game);
   store.write("mzj_wizard",state.wizard);
-  Object.entries(data.preferences||{}).forEach(([key,value])=>{if(["autoPlay","autoSpeed","secretAlert","npcSecretAlert","showLog","floatRelLog","showBubbles","theme"].includes(key)) state.settings[key]=value;});
+  Object.entries(data.preferences||{}).forEach(([key,value])=>{if(["autoPlay","secretAlert","showLog","showBubbles","theme"].includes(key)) state.settings[key]=value;});
   store.write("mzj_settings",state.settings);
   store.write("mzj_data_updated_at",data.updatedAt||new Date().toISOString());
   store.write(DATA_OWNER_KEY,ownerId||"guest");
@@ -2982,6 +2982,7 @@ async function genAllCharPortraits(w){
       const url = await callImageAPI(prompt, "1024x1024");
       if(url){
         c.ref = url;
+        delete c.portraitStoragePath;
         done++;
       } else {
         fail++;
@@ -3127,7 +3128,7 @@ function renderChars(){
     ? list.map(c=>`
       <label class="batch-char-row">
         <input type="checkbox" class="char-checkbox" data-id="${c.id}" ${selectedCharIds.has(c.id)?"checked":""}>
-        <span class="batch-char-thumb"><img src="${c.ref}" alt="${c.name}"></span>
+        <span class="batch-char-thumb"><img ${communityPortraitAttributes(c.ref,c.portraitStoragePath)} alt="${escapeHtml(c.name)}"></span>
         <span class="batch-char-info"><span class="batch-char-name">${c.name}</span><span class="batch-char-role">${c.role}</span></span>
         <span class="batch-char-state">${selectedCharIds.has(c.id)?"已选":"选择"}</span>
       </label>`).join("")
@@ -3140,7 +3141,7 @@ function renderChars(){
         </label>
       </div>
       <div class="char-cover" style="cursor:pointer" data-id="${c.id}" title="点击查看详情">
-        <img src="${c.ref}" alt="${c.name}">
+        <img ${communityPortraitAttributes(c.ref,c.portraitStoragePath)} alt="${escapeHtml(c.name)}">
         <span class="badge ${c.locked?"badge-lock":"badge-open"}">${c.locked?"已锁定":"待编辑"}</span>
       </div>
       <div class="char-body">
@@ -3303,7 +3304,11 @@ function openCharEditModal(charId){
   if(c.locked) sw.classList.add("on"); else sw.classList.remove("on");
   // 头像
   const avatarImg = $("#charEditAvatar");
-  if(avatarImg) avatarImg.src = c.ref||IMG.girl;
+  if(avatarImg){
+    avatarImg.dataset.portraitFallback=c.ref?communityPortraitStorageUrl(c.portraitStoragePath):'';
+    avatarImg.onerror=()=>communityPortraitFallback(avatarImg);
+    avatarImg.src=c.ref||communityPortraitStorageUrl(c.portraitStoragePath)||IMG.girl;
+  }
   modal.classList.add("open");
 }
 function closeCharEditModal(){ $("#charEditModal").classList.remove("open"); }
@@ -3348,6 +3353,7 @@ $("#charEditForm").addEventListener("click",(e)=>{
       callImageAPI(prompt, "1024x1024").then(url=>{
         if(url){
           c.ref = url;
+          delete c.portraitStoragePath;
           const avatarImg = $("#charEditAvatar");
           if(avatarImg) avatarImg.src = url;
           saveAll(); renderChars();
@@ -3380,7 +3386,7 @@ $("#charEditForm").addEventListener("submit",(e)=>{
   const c = state.chars.find(x=>x.id===charId);
   if(!c){ closeCharEditModal(); return; }
   const form = $("#charEditForm");
-  if(pendingCharPortrait) c.ref=pendingCharPortrait;
+  if(pendingCharPortrait){c.ref=pendingCharPortrait;delete c.portraitStoragePath;}
   c.name = form.querySelector('[data-f="name"]').value.trim()||c.name;
   c.role = form.querySelector('[data-f="role"]').value;
   // 性别从隐藏 input 获取
@@ -3684,45 +3690,74 @@ function communityCharacterPackage(character){
   return JSON.parse(JSON.stringify(result));
 }
 
+function communityPortraitStorageUrl(path){
+  if(typeof path!=='string'||!path||!window.supabaseClient) return '';
+  return window.supabaseClient.storage.from('community-character-portraits').getPublicUrl(path).data?.publicUrl||'';
+}
+function communityPortraitAttributes(url,path){
+  const fallback=communityPortraitStorageUrl(path);
+  return `src="${escapeHtml(url||fallback)}" data-portrait-fallback="${escapeHtml(url?fallback:'')}" onerror="communityPortraitFallback(this)"`;
+}
+function communityPortraitFallback(image){
+  const fallback=image.dataset.portraitFallback;
+  image.onerror=null;
+  if(fallback){image.dataset.portraitFallback='';image.src=fallback;}
+}
+
+async function compressCommunityPortrait(source){
+  let response;
+  try{response=await fetch(source);}catch(_){throw new Error('浏览器无法读取此图片，图片服务器可能禁止跨域；请保存图片后在角色编辑器上传，再选择保存到平台');}
+  if(!response.ok) throw new Error('读取立绘失败：HTTP '+response.status);
+  const blob=await response.blob();
+  if(!blob.type.startsWith('image/')) throw new Error('立绘不是有效的图片');
+  const objectUrl=URL.createObjectURL(blob);
+  try{
+    const image=new Image();
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('无法解码立绘'));image.src=objectUrl;});
+    const width=image.naturalWidth,height=image.naturalHeight;
+    if(!width||!height) throw new Error('立绘尺寸无效');
+    const scale=Math.min(1,1400/Math.max(width,height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(width*scale));
+    canvas.height=Math.max(1,Math.round(height*scale));
+    const context=canvas.getContext('2d');
+    if(!context) throw new Error('当前浏览器无法处理立绘');
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.75));
+    if(!compressed||compressed.type!=='image/webp') throw new Error('当前浏览器不支持 WebP 压缩，请更换浏览器重试');
+    return compressed;
+  }finally{URL.revokeObjectURL(objectUrl);}
+}
+
 async function publishCommunityCharacter(character){
   if(!character) return;
   if(!window.sbUser){$('#sbBtnLogin')?.click();toast('登录后才能上传角色');return;}
   if(!String(character.name||'').trim()){toast('请先填写角色名称');return;}
   if(!character.ref){toast('请先为角色准备立绘');return;}
-  if(!(await askConfirm(`公开上传（分享到故事中心）角色「${character.name}」`,`将角色「${character.name}」及其立绘和完整角色设定上传到故事中心，供其他玩家查看与导入？<br><small>仅此操作会公开分享；本地删除角色与上传无关，删除不会公开任何链接。</small>`,"确认上传","取消"))) return;
+  if(!(await askConfirm('公开分享角色',`将角色「${escapeHtml(character.name)}」及其立绘、完整角色设定公开到故事中心？<br><small>外部图片地址及其参数会公开；原图链接失效时图片可能无法显示。</small>`,"确认分享","取消"))) return;
+  let external='';
+  try{const url=new URL(character.ref);if(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password) external=url.href;}catch(_){}
+  const savePortrait=await askConfirm('立绘保存方式',external?'默认仅使用外部图片链接，不占用平台图片存储。是否另外保存一份压缩立绘到平台作为备用？':'当前立绘没有可公开的外链。是否将立绘压缩后保存到平台，供其他玩家查看？','保存到平台',external?'仅使用外链':'取消发布');
+  if(!external&&!savePortrait) return;
   const userId=window.sbUser.id;
   const id=createStoryUuid();
   let path='';
   let insertAttempted=false;
   try{
-    toast('正在上传角色和立绘…');
-    let response=null;
-    try{response=await fetch(character.ref);}catch(_){}
-    let portrait='';
-    if(!response){
-      let url;
-      try{url=new URL(character.ref);}catch(_){}
-      if(!url||!['http:','https:'].includes(url.protocol)||url.username||url.password) throw new Error('无法读取立绘，请在角色编辑器中上传本地图片后重试');
-      if(!(await askConfirm('图片来源不允许跨域读取','图片来源不允许跨域读取。<br>是否使用原图链接直接发布？<br><small>图片本身不会保存到平台；若链接有访问限制、过期或失效，其他玩家可能无法看到；链接中的参数也会公开。如需安全存储，请先在角色编辑器中上传本地图片再发布。</small>',"使用原图链接","取消"))) return;
-      portrait=url.href;
-    }else{
-      if(!response.ok) throw new Error('读取立绘失败：HTTP '+response.status+'，请检查图片地址');
-      const blob=await response.blob();
-      const ext=({'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'})[blob.type];
-      if(!ext) throw new Error('立绘仅支持 PNG、JPEG、WebP 或 GIF 图片');
-      if(blob.size>8*1024*1024) throw new Error('立绘不能超过 8 MB');
-      path=`${userId}/${id}.${ext}`;
+    toast(savePortrait?'正在压缩并保存立绘…':'正在发布角色…');
+    if(savePortrait){
+      const blob=await compressCommunityPortrait(character.ref);
+      if(blob.size>8*1024*1024) throw new Error('压缩后的立绘超过 8 MB');
+      path=`${userId}/${id}.webp`;
       const bucket=window.supabaseClient.storage.from('community-character-portraits');
-      const {error:uploadError}=await bucket.upload(path,blob,{contentType:blob.type,upsert:false});
+      const {error:uploadError}=await bucket.upload(path,blob,{contentType:'image/webp',upsert:false});
       if(uploadError) throw uploadError;
-      portrait=bucket.getPublicUrl(path).data?.publicUrl;
-      if(!portrait) throw new Error('无法获取立绘地址');
     }
     if(window.sbUser?.id!==userId) throw new Error('账号已切换，未发布角色');
     insertAttempted=true;
-    const {error}=await window.supabaseClient.from('community_characters').insert({id,author_id:userId,name:String(character.name).trim(),portrait_url:portrait,payload:communityCharacterPackage(character)});
+    const {error}=await window.supabaseClient.from('community_characters').insert({id,author_id:userId,name:String(character.name).trim(),portrait_url:external||null,storage_path:path||null,payload:communityCharacterPackage(character)});
     if(error) throw error;
-    toast(path?'角色和立绘已上传到故事中心':'角色已发布，立绘使用原图链接');
+    toast(path?'角色已发布，压缩立绘已保存':'角色已发布，立绘使用外链');
   }catch(error){
     if(path&&!insertAttempted&&window.sbUser?.id===userId) await window.supabaseClient.storage.from('community-character-portraits').remove([path]).catch(()=>{});
     toast('角色上传失败：'+(error.message||'请检查角色社区配置'));
@@ -3771,7 +3806,7 @@ let characterPickerSelectedId = null;
   const grid=$('#communityCharacterGrid');
   if(!grid) return;
   try{
-    const {data,error}=await window.supabaseClient.from('community_characters').select('id,author_id,name,portrait_url,payload,like_count,favorite_count,comment_count,created_at').eq('is_published',true).order('created_at',{ascending:false});
+    const {data,error}=await window.supabaseClient.from('community_characters').select('id,author_id,name,portrait_url,storage_path,payload,like_count,favorite_count,comment_count,created_at').eq('is_published',true).order('created_at',{ascending:false});
     if(error) throw error;
     if(!grid.isConnected) return;
     communityCharacters=data||[];
@@ -3796,7 +3831,7 @@ function renderCommunityCharacterCards(){
   const search=($('#communityCharacterSearch')?.value||'').trim().toLowerCase();
   const items=communityCharacters.filter(item=>`${item.name} ${item.payload?.role||''} ${item.payload?.appearance||''}`.toLowerCase().includes(search));
   grid.innerHTML=items.length?items.map(item=>`<article class="card char-card">
-    <div class="char-cover"><img src="${escapeHtml(item.portrait_url||'')}" alt="${escapeHtml(item.name)}" loading="lazy"></div>
+    <div class="char-cover"><img ${communityPortraitAttributes(item.portrait_url,item.storage_path)} alt="${escapeHtml(item.name)}" loading="lazy"></div>
     <div class="char-body"><div class="char-name">${escapeHtml(item.name)}</div><div class="char-role">${escapeHtml(item.payload?.role||'角色')}</div>
       <div class="story-card-meta"><span>点赞 ${Number(item.like_count)||0}</span><span>收藏 ${Number(item.favorite_count)||0}</span><span>评论 ${Number(item.comment_count)||0}</span></div>
       <div class="char-actions"><button class="btn btn-primary btn-sm" type="button" data-character-view="${escapeHtml(item.id)}">查看角色</button></div></div></article>`).join(''):'<div class="story-state">暂无符合条件的角色。</div>';
@@ -3831,7 +3866,7 @@ async function toggleCharacterReaction(id,kind){
 
 async function openCommunityCharacter(id){
   try{
-    const {data:item,error}=await window.supabaseClient.from('community_characters').select('id,author_id,name,portrait_url,payload,like_count,favorite_count,comment_count').eq('id',id).eq('is_published',true).maybeSingle();
+    const {data:item,error}=await window.supabaseClient.from('community_characters').select('id,author_id,name,portrait_url,storage_path,payload,like_count,favorite_count,comment_count').eq('id',id).eq('is_published',true).maybeSingle();
     if(error) throw error;
     if(!item) throw new Error('角色已下架或不存在');
     const {data:comments,error:commentError}=await window.supabaseClient.from('community_character_comments').select('id,user_id,body,created_at').eq('character_id',id).order('created_at',{ascending:false}).limit(100);
@@ -3853,7 +3888,7 @@ async function openCommunityCharacter(id){
     const fields=[['身份',item.payload?.role],['性别',item.payload?.gender],['外貌',item.payload?.appearance],['人物背景',item.payload?.imageDesc],['标志',item.payload?.mark],['穿搭',(item.payload?.outfits||[]).join('、')],['性格',item.payload?.personaDesc],['动机',item.payload?.motive],['口吻',item.payload?.tone],['禁忌',item.payload?.taboo],['记忆',item.payload?.memory]];
     const modal=document.createElement('div');modal.className='story-detail-modal open';
     modal.innerHTML=`<section class="story-detail-panel" role="dialog" aria-modal="true" aria-label="角色详情"><header class="story-detail-head"><h2>${escapeHtml(item.name)}</h2><button class="icon-btn" type="button" data-act="close" aria-label="关闭">×</button></header>
-      <div class="story-detail-body"><img src="${escapeHtml(item.portrait_url||'')}" alt="${escapeHtml(item.name)}" style="max-height:520px;max-width:100%;width:auto;object-fit:contain;align-self:center">
+      <div class="story-detail-body"><img ${communityPortraitAttributes(item.portrait_url,item.storage_path)} alt="${escapeHtml(item.name)}" style="max-height:520px;max-width:100%;width:auto;object-fit:contain;align-self:center">
       <div class="story-detail-text">${fields.filter(([,value])=>value).map(([label,value])=>`<strong>${escapeHtml(label)}：</strong>${escapeHtml(value)}`).join('\n\n')}</div>
       <div class="story-card-actions"><button class="btn btn-primary btn-sm" type="button" data-act="import">下载到角色库</button><button class="btn btn-ghost btn-sm" type="button" data-act="like" aria-pressed="${liked}">${liked?'已点赞':'点赞'} ${Number(item.like_count)||0}</button><button class="btn btn-ghost btn-sm" type="button" data-act="favorite" aria-pressed="${favorited}">${favorited?'已收藏':'收藏'} ${Number(item.favorite_count)||0}</button></div>
       <section><strong>评论（${Number(item.comment_count)||0}）</strong><div class="story-comment-list">${(comments||[]).map(comment=>`<article class="story-comment"><div class="story-comment-meta">${escapeHtml(names[comment.user_id]||'玩家')}</div><div class="story-comment-body">${escapeHtml(comment.body)}</div></article>`).join('')||'<div class="story-state">暂无评论</div>'}</div>
@@ -3865,7 +3900,7 @@ async function openCommunityCharacter(id){
       const act=button.dataset.act;
       if(act==='close'){modal.remove();return;}
       if(act==='import'){
-        const character={...communityCharacterPackage(item.payload||{}),id:'community_'+Date.now()+'_'+createStoryUuid(),name:item.name,ref:item.portrait_url,outfits:Array.isArray(item.payload?.outfits)?item.payload.outfits:[]};
+        const character={...communityCharacterPackage(item.payload||{}),id:'community_'+Date.now()+'_'+createStoryUuid(),name:item.name,ref:item.portrait_url||communityPortraitStorageUrl(item.storage_path),portraitStoragePath:item.storage_path||'',outfits:Array.isArray(item.payload?.outfits)?item.payload.outfits:[]};
         state.chars.push(character);saveAll();toast('角色已下载到角色库');return;
       }
       button.disabled=true;
@@ -4391,12 +4426,10 @@ function renderSettings(){
   $("#settingsGrid").innerHTML = `
     <div class="card setting-card">
       <h3>游玩偏好</h3>
-      ${toggle("autoPlay","叙事节点自动播放","线性节点可自动推进；含选择的节点需人工选择")}
-      ${num("autoSpeed","自动播放速度","每段自动推进间隔（秒）",1,10)}
-      ${toggle("secretAlert","秘密弹窗提醒","解锁秘密时自动提示")}
-      ${toggle("npcSecretAlert","NPC 隐藏心事提示","生成/查看角色心声后提示已解锁")}
-      ${toggle("showLog","数值日志显示","在侧边显示关系数值变化日志")}
-      ${toggle("floatRelLog","侧边悬浮数值","关系变化时右侧悬浮提示")}
+      ${toggle("autoPlay","自动翻页","叙事节点自动播放，可在游玩时调整速度")}
+      ${toggle("secretAlert","秘密弹窗提醒","解锁 NPC 隐藏心事时自动提示")}
+      ${toggle("showLog","数值日志显示","侧边悬浮展示好感、信任、声望等关系数值变化")}
+      ${num("volume","音频音量","BGM 与音效总体音量",0,100)}
       <div class="setting-row">
         <div class="txt"><strong>界面主题</strong><span>黑色 / 白蓝两套界面色调</span></div>
         <button class="switch ${s.theme==="light"?"on":""}" data-key="theme"></button>
@@ -5542,7 +5575,7 @@ function bindWizard(){
           w.chars[i]._loading=true; renderWizard();
           const prompt=buildCharPrompt(w.chars[i], w, act);
           callImageAPI(prompt).then(url=>{
-            if(url){ w.chars[i].ref=url; }
+            if(url){ w.chars[i].ref=url; delete w.chars[i].portraitStoragePath; }
             w.chars[i]._loading=false; renderWizard();
             toast(url?(act==="gen"?"立绘已生成，不满意可继续微调":"已微调重绘一版"):"AI 未返回图片，保留原立绘");
           }).catch(err=>{
@@ -5553,6 +5586,7 @@ function bindWizard(){
         } else {
           // 未连接绘图 API：保留原型模拟切换
           w.chars[i].ref = w.chars[i].ref===IMG.girl?IMG.boy:IMG.girl;
+          delete w.chars[i].portraitStoragePath;
           renderWizard(); toast(act==="gen"?"立绘已生成（原型模拟）":"已微调重绘一版（原型模拟）");
         }
       }
@@ -5574,15 +5608,7 @@ function bindWizard(){
 /* ================================================================
    游玩界面
 ================================================================ */
-function requireLogin(action){
-  if(window.sbUser) return true;
-  toast("请先登录后再"+action);
-  $("#sbBtnLogin")?.click();
-  return false;
-}
-
 async function startGame(title){
-  if(!requireLogin("开始游戏")) return;
   clearWizardDrafts();
   const charDynamics = {};
   state.wizard.chars.forEach((c, ci)=>{
@@ -5935,16 +5961,6 @@ function renderGame(){
   }
 
   renderMeta();
-
-  // 叙事节点自动播放：仅对无分支/单选项的线性节点自动推进，速度见设置
-  if(state.settings.autoPlay && options.length === 1 && !g.generating && !drawing){
-    const delay = Math.max(800, (Number(state.settings.autoSpeed) || 3) * 1000);
-    setTimeout(()=>{
-      if(state.game !== g || g.generating || comicDrawingGame === g) return;
-      const b = opts.querySelector("[data-i]");
-      if(b) b.click();
-    }, delay);
-  }
 }
 
 async function generateCharacterThoughts(){
@@ -6047,7 +6063,6 @@ ${lines}
       });
       voiceModal.addEventListener("click",(e)=>{ if(e.target===voiceModal) cleanup(); });
       requestAnimationFrame(()=>voiceModal.classList.add("open"));
-      if(state.settings.npcSecretAlert) toast("已解锁 NPC 隐藏心事");
     } else {
       toast("AI 未返回心声内容");
     }
@@ -6493,7 +6508,6 @@ ${isPrologue
 - drama: {emotions:{角色名:情绪标签}, relChanges:{关系名:增量 或 {角色名:{关系名:增量}}}, traitsUpdate:{角色名:[新长期特质]}, memoryUpdate:{角色名:新增记忆文本}, stanceUpdate:{角色名:新立场}}
 - draft: 分镜描述草稿（仅供后续生成漫画参考，不直接画图）
 - outfit: {角色名: 该角色本段应穿的衣服详细描述}，必须包含本段登场的每个说话角色，每个角色的衣服描述要具体到上衣、下装、鞋履、配饰等可见部位，根据剧情语境与场景决定（如打工时穿打工服、上学时穿校服、约会时穿约会服），必须与剧情场景和角色身份贴合，不可凭空换成其他服装，供漫画生成直接参照。
-- secret: 如本段揭示某个 NPC 的隐藏心事/秘密，用字符串输出；没有则输出 ""。
 
 强制：所有角色口头台词必须写入 bubbles 字段供漫画气泡使用，同时也要在 text 中以小说形式写出对话与人物反应，使文本可像小说一样连贯阅读；bubbles 必须非空且完整保留本段所有台词，台词文字必须完整、中文、可直接放进对话气泡，缺一不可。
 
@@ -6802,41 +6816,8 @@ function showStageReview(idx, snap){
   modal.classList.add("open");
 }
 
-let relFloatEl=null, relSideEl=null, relFloatTimer=null;
-  function ensureRelLogUI(){
-    if(relFloatEl && relSideEl && document.body.contains(relFloatEl) && document.body.contains(relSideEl)) return;
-    if(!relFloatEl){
-      relFloatEl = document.createElement("div");
-      relFloatEl.id = "relFloatLog";
-      relFloatEl.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:9999;display:none;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none;max-width:300px";
-      document.body.appendChild(relFloatEl);
-    }
-    if(!relSideEl){
-      relSideEl = document.createElement("div");
-      relSideEl.id = "relSideLog";
-      relSideEl.style.cssText = "position:fixed;right:18px;top:84px;z-index:9998;width:250px;max-height:42vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;font-size:.78rem;line-height:1.6;color:var(--ink-soft);display:none";
-      document.body.appendChild(relSideEl);
-    }
-  }
-  function notifyRelLog(changes){
-    if(!changes || !changes.length) return;
-    ensureRelLogUI();
-    if(state.settings.showLog){
-      relSideEl.style.display = "block";
-      const items = changes.slice(-8).map(c=>`<div>${escapeHtml(c.label)} <b style="color:${c.delta>0?"var(--rose-deep)":"var(--teal)"}">${c.delta>0?"+":""}${c.delta}</b></div>`).join("");
-      relSideEl.innerHTML = items + relSideEl.innerHTML;
-    }
-    if(state.settings.floatRelLog){
-      relFloatEl.innerHTML = changes.slice(-4).map(c=>`<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.76rem;color:var(--ink-soft);box-shadow:var(--shadow-sm)">${escapeHtml(c.label)} <b style="color:${c.delta>0?"var(--rose-deep)":"var(--teal)"}">${c.delta>0?"+":""}${c.delta}</b></div>`).join("") + relFloatEl.innerHTML;
-      relFloatEl.style.display = "flex";
-      clearTimeout(relFloatTimer);
-      relFloatTimer = setTimeout(()=>{ if(relFloatEl) relFloatEl.style.display = "none"; }, 4500);
-    }
-  }
-
-  function applyDramaDraft(g, result){
+function applyDramaDraft(g, result){
   const drama = result.drama || {};
-  const relLog = [];
   if (drama.emotions) {
     Object.entries(drama.emotions).forEach(([name, emotion])=>{
       const c = state.chars.find(x=>x.name===name);
@@ -6854,14 +6835,12 @@ let relFloatEl=null, relSideEl=null, relFloatTimer=null;
             Object.entries(relMap).forEach(([rk,rv])=>{
               g.charDynamics[c.id].relationships[rk] = (g.charDynamics[c.id].relationships[rk]||0) + (rv||0);
               g.charDynamics[c.id].affection = g.charDynamics[c.id].relationships.好感||20;
-              relLog.push({label:`${c.name}·${rk}`, delta:(rv||0)});
             });
           }
         });
       } else {
         // 全局应用到 g.rel 和所有角色
         g.rel[k] = (g.rel[k]||0) + (v||0);
-        relLog.push({label:k, delta:(v||0)});
         Object.values(g.charDynamics||{}).forEach(d=>{
           if(d.relationships){
             d.relationships[k] = (d.relationships[k]||0) + (v||0);
@@ -6870,13 +6849,6 @@ let relFloatEl=null, relSideEl=null, relFloatTimer=null;
         });
       }
     });
-    if(relLog.length) notifyRelLog(relLog);
-  }
-  const secretText = drama.secret || drama.hiddenThought || "";
-  if(secretText){
-    const txt = String(secretText);
-    g.secrets.push(txt);
-    if(state.settings.secretAlert) toast("秘密解锁：" + (txt.length>80 ? txt.slice(0,80)+"……" : txt));
   }
   if (drama.memoryUpdate) {
     Object.entries(drama.memoryUpdate).forEach(([charName, newMemory])=>{
@@ -7889,7 +7861,6 @@ function saveCurrent(showToast=true){
 }
 
 async function loadSave(id){
-  if(!requireLogin("加载存档")) return;
   const save = state.saves.find(s=>s.id===id);
   if(!save){ toast("存档不存在"); return; }
   state.currentSaveId = id;
@@ -8614,17 +8585,17 @@ if(btnBackTop){
     try{
       let items=[];
       if(kind==='own'){
-        const {data,error}=await window.supabaseClient.from('community_characters').select('id,name,portrait_url,is_published,like_count,comment_count').eq('author_id',userId).order('created_at',{ascending:false});
+        const {data,error}=await window.supabaseClient.from('community_characters').select('id,name,portrait_url,storage_path,is_published,like_count,comment_count').eq('author_id',userId).order('created_at',{ascending:false});
         if(error) throw error;items=data||[];
       }else{
         const {data,error}=await window.supabaseClient.from(kind==='like'?'community_character_likes':'community_character_favorites').select('character_id').eq('user_id',userId);
         if(error) throw error;
         const ids=[...new Set((data||[]).map(row=>row.character_id))];
-        if(ids.length){const response=await window.supabaseClient.from('community_characters').select('id,name,portrait_url,is_published,like_count,comment_count').in('id',ids).eq('is_published',true);if(response.error) throw response.error;const byId=new Map((response.data||[]).map(item=>[item.id,item]));items=ids.map(id=>byId.get(id)||{id,unavailable:true});}
+        if(ids.length){const response=await window.supabaseClient.from('community_characters').select('id,name,portrait_url,storage_path,is_published,like_count,comment_count').in('id',ids).eq('is_published',true);if(response.error) throw response.error;const byId=new Map((response.data||[]).map(item=>[item.id,item]));items=ids.map(id=>byId.get(id)||{id,unavailable:true});}
       }
       if(request!==profileCharacterRequest||window.sbUser?.id!==userId)return;
       list.innerHTML=items.length?items.map(item=>item.unavailable?'<div class="story-state">角色已撤下或不可查看</div>':`<article class="card profile-story-card">
-        <img class="profile-story-cover" src="${escapeHtml(item.portrait_url||'')}" alt="">
+        <img class="profile-story-cover" ${communityPortraitAttributes(item.portrait_url,item.storage_path)} alt="">
         <div class="profile-story-info"><h3 class="profile-story-title">${escapeHtml(item.name)}</h3><div class="profile-story-meta"><span>${item.is_published?'展示中':'已撤下'}</span><span>点赞 ${Number(item.like_count)||0}</span><span>评论 ${Number(item.comment_count)||0}</span></div></div>
         <div class="profile-story-actions">${item.is_published?`<button type="button" class="btn btn-ghost btn-sm" data-profile-character-view="${escapeHtml(item.id)}">查看角色</button>`:''}${kind==='own'?`<button type="button" class="btn btn-ghost btn-sm" data-profile-character-toggle="${escapeHtml(item.id)}" data-published="${item.is_published?'true':'false'}">${item.is_published?'从故事中心撤下':'重新发布'}</button>`:''}${kind==='own'?`<button type="button" class="btn btn-danger btn-sm" data-profile-character-delete="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name)}">删除</button>`:''}</div></article>`).join(''):'<div class="story-state">暂无角色记录。</div>';
     }catch(error){if(request===profileCharacterRequest&&window.sbUser?.id===userId)list.innerHTML=`<div class="story-state error">读取角色记录失败：${escapeHtml(error.message||'请稍后重试')}</div>`;}
