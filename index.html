@@ -6561,9 +6561,16 @@ ${aiNotes?`【玩家对 AI 的持续叮嘱】\n${aiNotes}\n`:""}
   return parsed;
 }
 
-/* ============ 故事梗概各阶段详情 ============ */
+/* ============ 故事开场（前言）生成 ============ */
+  async function callPrologueAgent(w){
+    const g = state.game;
+    if(!g) throw new Error("当前没有进行中的故事");
+    return await callDramaAgent("（故事开场）", "", g, "");
+  }
 
-async function callOutlineStagesAgent(w){
+  /* ============ 故事梗概各阶段详情 ============ */
+
+  async function callOutlineStagesAgent(w){
   const s = state.settings;
   if(!s.apiText || !s.apiTextKey){
     throw new Error("未配置文本 API");
