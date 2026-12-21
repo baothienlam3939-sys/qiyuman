@@ -6424,8 +6424,9 @@ async function submitChoice(playerInput, presetOpt){
   if(!storyFailed && state.settings.comicAutoGenerate === true) await generateComic();
 }
 
-async function callDramaAgent(choiceText, choiceEffect, g, aiNotes=""){
+async function callDramaAgent(choiceText, choiceEffect, g, aiNotes="", mode="normal"){
   const s = state.settings;
+  const isPrologue = mode === "prologue";
   const url = buildEndpoint(s.apiText, "/v1/chat/completions");
   const w = state.wizard;
   const charsInfo = (w.chars||[]).map(c=>{
@@ -6443,7 +6444,7 @@ async function callDramaAgent(choiceText, choiceEffect, g, aiNotes=""){
     stagesInfo = `\n【故事梗概】\n${w.outline||"（未填写）"}\n\n注意：未生成详细阶段拆解，请依据梗概整体走向推进，遵循起→承→转→合的自然节奏。`;
   }
   
-  const prompt = `你是互动漫画AVG的剧情主控。请依据下方【世界观设定】与【当前状态】，为玩家的选择生成下一段连贯、有张力的剧情，仅输出JSON，不要任何非JSON内容.
+  const prompt = `你是互动漫画AVG的剧情主控。请依据下方【世界观设定】与【当前状态】，${isPrologue ? "为故事开场生成第一段连贯、有张力的剧情（前言/开场场景）" : "为玩家的选择生成下一段连贯、有张力的剧情"}，仅输出JSON，不要任何非JSON内容.
 
 【世界观设定】
 题材：${(w.genre||[]).join(" / ")||"未指定"}
@@ -6461,9 +6462,9 @@ ${JSON.stringify(g.rel)}
 ${recentLog||"（无）"}
 ${aiNotes?`【玩家对 AI 的持续叮嘱】\n${aiNotes}\n`:""}
 
-玩家刚做了选择：“${choiceText}”${choiceEffect?("（效果："+choiceEffect+"）"):""}。
-
-请输出下一段剧情，仅输出JSON，不要任何非JSON内容：
+${isPrologue
+    ? "【开场】这是一个全新的故事，请直接生成第一个场景/前言，不需要玩家选择，不要提到“玩家选择”。\n\n请输出开场剧情，仅输出JSON，不要任何非JSON内容："
+    : `玩家刚做了选择：“${choiceText}”${choiceEffect?("（效果："+choiceEffect+"）"):""}。\n\n请输出下一段剧情，仅输出JSON，不要任何非JSON内容：`}
 字段：
 - text: 旁白与画面描写，并将本段所有对话以小说形式自然写入文本中间，同时写出每个说话角色的反应（表情、动作、肢体语言、心理变化等），让台词与旁白、人物反应、画面融合成连贯的小说体段落，像章节小说一样阅读；不要只写纯描写，对话要嵌进情节里，人物反应也要细致描写，使文本可直接作为故事正文阅读
 - bubbles: [{who, say}] 所有口头台词（who: 说话角色名，say: 完整台词）。只要本段有对话，bubbles 就不能为空，且必须包含每句台词；每个出场说话角色都要有一条，say 必须是完整中文台词。
@@ -6565,7 +6566,7 @@ ${aiNotes?`【玩家对 AI 的持续叮嘱】\n${aiNotes}\n`:""}
   async function callPrologueAgent(w){
     const g = state.game;
     if(!g) throw new Error("当前没有进行中的故事");
-    return await callDramaAgent("（故事开场）", "", g, "");
+    return await callDramaAgent("（故事开场）", "", g, "", "prologue");
   }
 
   /* ============ 故事梗概各阶段详情 ============ */
