@@ -5574,7 +5574,15 @@ function bindWizard(){
 /* ================================================================
    游玩界面
 ================================================================ */
+function requireLogin(action){
+  if(window.sbUser) return true;
+  toast("请先登录后再"+action);
+  $("#sbBtnLogin")?.click();
+  return false;
+}
+
 async function startGame(title){
+  if(!requireLogin("开始游戏")) return;
   clearWizardDrafts();
   const charDynamics = {};
   state.wizard.chars.forEach((c, ci)=>{
@@ -7881,6 +7889,7 @@ function saveCurrent(showToast=true){
 }
 
 async function loadSave(id){
+  if(!requireLogin("加载存档")) return;
   const save = state.saves.find(s=>s.id===id);
   if(!save){ toast("存档不存在"); return; }
   state.currentSaveId = id;
