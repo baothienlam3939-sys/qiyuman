@@ -7421,6 +7421,12 @@ body{
 .mixed-image .pic img{ width:100%; max-width:300px; height:auto; }
 .mixed-original{ margin:18px 0 4px; padding:10px 12px; background:#faf5f7; color:#896d7a; font-size:9pt; line-height:1.6; overflow-wrap:anywhere; word-break:break-all; }
 .mixed-text .txt{ margin-top:12px; }
+.mixed-wrap{ width:100%; }
+.mixed-wrap::after{ content:""; display:block; clear:both; }
+.wrap-img{ float:left; margin:0 14px 10px 0; width:240px; max-width:45%; height:auto; border:1px solid #eee2e7; }
+.mixed-wrap .txt{ margin:12px 0 0; }
+.mixed-wrap .bubble{ margin:12px 0 0; }
+.mixed-original{ clear:both; margin:18px 0 4px; padding:10px 12px; background:#faf5f7; color:#896d7a; font-size:9pt; line-height:1.6; overflow-wrap:anywhere; word-break:break-all; }
 .mixed-node .card-head .idx{ color:#a75972; }
 
 /* 电脑端页面底色，手机端纯白贴边 */
@@ -7496,6 +7502,21 @@ function docImage(snap, width=480, includeLink=true){
     ? `<span class="link">漫画原图：${escapeHtml(snap.comicUrl)}</span>`
     : "";
   return `<div class="pic"><img src="${src}" width="${width}" style="width:100%;max-width:${width}px;height:auto" alt="剧情漫画">${link}</div>`;
+}
+
+/* 仅图片（用于文字环绕） */
+function docImageFloat(snap, width=240){
+  const hasB64 = !!snap.comicBase64;
+  let src = "";
+  if(hasB64){
+    src = String(snap.comicBase64).startsWith("data:")
+      ? snap.comicBase64
+      : ("data:image/png;base64," + snap.comicBase64);
+  } else if(snap.comicUrl){
+    src = snap.comicUrl;
+  }
+  if(!src) return "";
+  return `<img class="wrap-img" src="${src}" width="${width}" style="width:100%;max-width:${width}px;height:auto" alt="剧情漫画">`;
 }
 
 /* 下载 */
@@ -7579,17 +7600,16 @@ async function exportMixedDoc(){
 
   const body = items.map(function(snap, i){
     const right = (snap.time || "") + (snap.nodeId ? " · " + String(snap.nodeId).slice(-6) : "");
+    const image = docImageFloat(snap, 240);
     let inner = "";
+    if(image) inner += image;
     if(snap.nodeText) inner += `<div class="txt">${docEscapeLines(snap.nodeText)}</div>`;
     inner += docBubbles(snap.nodeBubbles);
-    const image = docImage(snap, 300, false);
     if(!snap.comicBase64 && snap.comicUrl) inner += `<div class="mixed-original">漫画原图：${escapeHtml(snap.comicUrl)}</div>`;
-    if(!inner && !image) inner = `<div class="empty">（本节暂无内容）</div>`;
+    if(!inner) inner = `<div class="empty">（本节暂无内容）</div>`;
     return `<div class="card mixed-node${i ? " mixed-node-next" : ""}"${i ? ' style="page-break-before:always"' : ""}>`
       + docCardHead("第 " + (i + 1) + " 节剧情", right)
-      + `<table class="mixed-layout" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>`
-      + `<td class="mixed-image" width="48%">${image}</td><td class="mixed-text" width="52%">${inner}</td>`
-      + `</tr></table></div>`;
+      + `<div class="mixed-wrap">${inner}</div></div>`;
   }).join("");
 
   const html = docShell({
