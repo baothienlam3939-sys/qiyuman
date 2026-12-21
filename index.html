@@ -796,13 +796,13 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
 .game-shell{ --comic-w:42%; --comic-h:80vh; }
 .game-shell.layout-side{ display:block; }
 .game-shell.layout-side > .comic-stage{ float:left; width:min(var(--comic-w,42%), 420px); margin:0 18px 14px 0; }
-.game-shell.layout-side > .card.game-text{ overflow:hidden; }
+.game-shell.layout-side > .card.game-text{ overflow:hidden; background:transparent; border:0; box-shadow:none; padding:0; }
 .game-shell.layout-side > #gameOptions,
 .game-shell.layout-side > .game-meta{ clear:both; width:100%; }
 @media (max-width: 768px){
   .game-shell.layout-side{ display:flex; flex-direction:column; }
   .game-shell.layout-side > .comic-stage{ float:none; width:100%; max-width:none; margin:0 0 12px 0; }
-  .game-shell.layout-side > .card.game-text{ overflow:visible; }
+  .game-shell.layout-side > .card.game-text{ overflow:visible; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-sm); padding:20px 22px; }
 }
 .comic-stage img{ max-height:var(--comic-h,80vh); }
 .comic-size-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;font-size:.75rem;color:var(--ink-soft)}
