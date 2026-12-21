@@ -788,16 +788,26 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   .game-shell.layout-side > .card.game-text{grid-column:2;width:100%;margin:0;align-self:stretch}
 }
 .game-shell.layout-side .comic-stage img{
-  max-width:100%;max-height:76vh;width:auto;height:auto;object-fit:contain;display:block;
+  max-width:100%;max-height:var(--comic-h,80vh);width:auto;height:auto;object-fit:contain;display:block;
 }
 .game-shell.layout-side .card.game-text .narration{font-size:.92rem;line-height:1.75}
 .game-shell.layout-side .card.game-text .aside{font-size:.8rem}
 .game-shell.layout-side > #gameOptions{width:100%;margin-top:12px}
-.comic-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(180deg,rgba(26,42,58,.85),rgba(26,42,58,.65));z-index:5;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(212,175,55,.35);box-shadow:0 10px 30px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.12)}
-.comic-loading .gold-spinner{width:52px;height:52px;border-radius:50%;border:4px solid rgba(212,175,55,.22);border-top-color:var(--gold-bright);border-right-color:var(--gold);animation:goldSpin .9s linear infinite;box-shadow:0 0 24px rgba(212,175,55,.55)}
-.comic-loading .comic-loading-txt{font-size:.86rem;color:var(--gold-bright);letter-spacing:.12em;font-weight:600;text-shadow:0 0 10px rgba(212,175,55,.35)}
-.comic-loading::after{content:"";position:absolute;inset:-6px;-6px;border-radius:calc(var(--radius)+6px);background:linear-gradient(90deg,transparent,rgba(212,175,55,.45),transparent);animation:shyne 2s linear infinite;opacity:0;transition:opacity .4s}
+.game-shell{ --comic-col:55%; --comic-h:80vh; }
+.game-shell.layout-side{ grid-template-columns:var(--comic-col) calc(100% - var(--comic-col)); }
+.comic-stage img{ max-height:var(--comic-h,80vh); }
+.comic-size-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;font-size:.75rem;color:var(--ink-soft)}
+.comic-size-bar input[type="range"]{width:120px;accent-color:var(--rose)}
+.comic-size-bar span{min-width:42px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.comic-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,rgba(255,249,243,.97),rgba(255,240,244,.95) 48%,rgba(255,247,231,.97));z-index:5;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(212,86,116,.28);box-shadow:0 18px 44px rgba(120,60,80,.18),inset 0 1px 0 #fff;backdrop-filter:blur(6px)}
+.comic-loading .gold-spinner{width:64px;height:64px;border-radius:50%;border:4px solid rgba(212,86,116,.22);border-top-color:var(--rose-deep);border-right-color:var(--gold);animation:goldSpin .9s linear infinite;box-shadow:0 0 34px rgba(212,86,116,.28),0 0 70px rgba(212,175,55,.25)}
+.comic-loading .comic-loading-txt{font-size:1rem;color:var(--rose-deep);letter-spacing:.18em;font-weight:700;text-shadow:0 0 12px rgba(212,86,116,.18)}
+.comic-loading .comic-loading-sub{font-size:.76rem;color:#7a5a60;letter-spacing:.06em}
+.comic-loading::before{content:"";position:absolute;z-index:0;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,196,.55),rgba(255,214,153,.35) 55%,transparent 72%);animation:comicBreathe 2.6s ease-in-out infinite;pointer-events:none}
+.comic-loading > *{position:relative;z-index:1}
+.comic-loading::after{content:"";position:absolute;inset:-6px;-6px;border-radius:calc(var(--radius)+6px);background:linear-gradient(90deg,transparent,rgba(212,86,116,.4),transparent);animation:shyne 2s linear infinite;opacity:0;transition:opacity .4s}
 .comic-loading.show-ring::after{opacity:.8}
+@keyframes comicBreathe{0%,100%{transform:scale(.85);opacity:.5}50%{transform:scale(1.15);opacity:.85}}
 .comic-bubbles{position:absolute;inset:0;pointer-events:none;padding:14px;display:flex;flex-direction:column;justify-content:flex-start;gap:8px}
 .comic-bubbles.hidden{display:none}
 .comic-controls{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:10;pointer-events:auto}
@@ -2088,6 +2098,15 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
         <div class="options" id="gameOptions"></div>
 
         <div class="game-meta" id="gameMeta"></div>
+
+        <div class="comic-size-bar" id="comicSizeBar">
+          <label for="comicWidth">漫画列宽</label>
+          <input type="range" id="comicWidth" min="35" max="75" step="1" value="55">
+          <span id="comicWidthVal">55%</span>
+          <label for="comicHeight">漫画高度</label>
+          <input type="range" id="comicHeight" min="40" max="95" step="1" value="80">
+          <span id="comicHeightVal">80vh</span>
+        </div>
       </div>
     </section>
 
@@ -2426,7 +2445,7 @@ let state = {
   settings: store.read("mzj_settings", {
     autoPlay:false, secretAlert:true, showLog:true, consoleLogCollapsed:true, showBubbles:true,
     apiText:"", apiTextKey:"", apiTextModel:"",
-    apiImg:"", apiImgKey:"", apiImgModel:"", retry:2, rateLimit:20,
+    apiImg:"", apiImgKey:"", apiImgModel:"", retry:2, rateLimit:20, comicWidth:55, comicHeight:80,
     personaGuard:true, worldGuard:true, cache:true, volume:70, theme:"dark"
   }),
   wizard:store.read("mzj_wizard", { step:1, title:"", genre:[], background:"", reference:"", style:"", styleCustom:"", outline:"", chars:[] }),
@@ -7037,7 +7056,7 @@ async function generateComic(){
   const comicImg = $("#comicImg");
   const loading = document.createElement("div");
   loading.className = "comic-loading show-ring";
-  loading.innerHTML = `<span class="gold-spinner"></span><span class="comic-loading-txt">AI 绘制本段漫画…</span>`;
+  loading.innerHTML = `<span class="gold-spinner"></span><span class="comic-loading-txt">AI 绘制本段漫画</span><span class="comic-loading-sub">正在融合角色与场景，请稍候</span>`;
   stage.appendChild(loading);
   comicImg.style.display = "none";
   try {
@@ -7973,6 +7992,36 @@ $("#btnLayoutToggle").addEventListener("click",()=>{
     toast(state.settings.comicSideLayout ? "已切换为左右布局：左漫画 / 右文字，选项在下" : "已切换为上下布局");
   }
 });
+
+  /* 漫画大小自定义：左右布局调列宽，上下布局调漫画高度 */
+  const comicWidthInput = $("#comicWidth");
+  const comicHeightInput = $("#comicHeight");
+  const comicWidthVal = $("#comicWidthVal");
+  const comicHeightVal = $("#comicHeightVal");
+  function applyComicSize(){
+    const w = Number(state.settings.comicWidth ?? 55);
+    const h = Number(state.settings.comicHeight ?? 80);
+    const shell = $(".game-shell");
+    if(shell){
+      shell.style.setProperty("--comic-col", w + "%");
+      shell.style.setProperty("--comic-h", h + "vh");
+    }
+    if(comicWidthInput) comicWidthInput.value = String(w);
+    if(comicHeightInput) comicHeightInput.value = String(h);
+    if(comicWidthVal) comicWidthVal.textContent = w + "%";
+    if(comicHeightVal) comicHeightVal.textContent = h + "vh";
+  }
+  comicWidthInput?.addEventListener("input", ()=>{
+    state.settings.comicWidth = Number(comicWidthInput.value) || 55;
+    applyComicSize();
+    saveAll();
+  });
+  comicHeightInput?.addEventListener("input", ()=>{
+    state.settings.comicHeight = Number(comicHeightInput.value) || 80;
+    applyComicSize();
+    saveAll();
+  });
+  applyComicSize();
 
 function openDrawer(){
   const g=state.game;
