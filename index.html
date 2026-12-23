@@ -6189,9 +6189,9 @@ function renderGame(){
     renderGame();
     regenStory();
   });
-  /* 剧情AI助手按钮：不在这里绑定（renderGame 会重建 DOM），交给文档级委托统一处理 */
+  /* 剧情AI助手按钮：备用直接绑定（委托已捕获则跳过，防重复打开） */
   const daBtn = $("#dramaAssistantBtn");
-  if(daBtn) daBtn.disabled = false;
+  if(daBtn) daBtn.addEventListener("click", (e)=>{ if(e.__daHandled) return; openDramaAssistant(); });
   const sgBtn = $("#saveGameBtn");
   if(sgBtn) sgBtn.addEventListener("click",saveCurrent);
   const tbBtn = $("#btnToggleBubbles");
@@ -6565,7 +6565,8 @@ document.addEventListener("click", (e)=>{
   const t = e.target;
   const btn = t && t.closest ? t.closest("#dramaAssistantBtn") : null;
   if(btn){
-    console.log("[dramaAssistant] delegation click caught");
+    e.__daHandled = true; // 标记已由委托处理，避免与直接绑定重复打开
+    console.log("[dramaAssistant] delegation click caught, disabled=", btn.disabled);
     if(btn.disabled){ btn.disabled = false; }
     openDramaAssistant();
   }
