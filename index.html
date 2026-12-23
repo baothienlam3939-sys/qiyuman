@@ -6154,10 +6154,12 @@ function renderGame(){
     saveAll();
     renderGame();
   };
-  $("#comicManualMode").addEventListener("click",()=>{
+  const comicManualMode = $("#comicManualMode");
+  if(comicManualMode) comicManualMode.addEventListener("click",()=>{
     if(state.settings.comicAutoGenerate !== false) setComicMode(false);
   });
-  $("#comicAutoMode").addEventListener("click",()=>{
+  const comicAutoMode = $("#comicAutoMode");
+  if(comicAutoMode) comicAutoMode.addEventListener("click",()=>{
     const changed = state.settings.comicAutoGenerate !== true;
     setComicMode(true);
     if(changed && !g.comicGenerated && g.nodeText) generateComic();
@@ -6188,7 +6190,7 @@ function renderGame(){
     regenStory();
   });
   const daBtn = $("#dramaAssistantBtn");
-  if(daBtn) daBtn.addEventListener("click",openDramaAssistant);
+  if(daBtn) daBtn.addEventListener("click",()=>{ console.log("[dramaAssistant] open clicked"); });
   const sgBtn = $("#saveGameBtn");
   if(sgBtn) sgBtn.addEventListener("click",saveCurrent);
   const tbBtn = $("#btnToggleBubbles");
@@ -6424,6 +6426,7 @@ async function openDramaAssistant(){
   const s = state.settings;
   const w = state.wizard;
   const apiReady = hasTextAPI();
+  console.log("[dramaAssistant] openDramaAssistant called, apiReady=", apiReady);
 
   const modal = $("#dramaAssistantModal");
   const msgsEl = $("#dramaAssistantMessages");
@@ -6533,8 +6536,10 @@ ${fullContext}
   };
 
   const open = ()=>{
+    console.log("[dramaAssistant] open, apiReady=", apiReady);
+    if(!modal){ console.error("[dramaAssistant] modal element not found"); return; }
     modal.style.display = "flex";
-    inputEl.focus();
+    inputEl && inputEl.focus();
     renderMsg();
     if(!apiReady){
       messages = [{role:"ai",text:"（未配置文本 API：请先到「设置」填写文本 API 地址与密钥，保存后再问我关于本剧情的问题）"}];
@@ -6553,6 +6558,12 @@ ${fullContext}
 
   open();
 }
+
+/* 剧情AI助手：文档级委托，保证按钮在任何渲染/重挂载下都能点开 */
+document.addEventListener("click", (e)=>{
+  const btn = e.target && e.target.closest ? e.target.closest("#dramaAssistantBtn") : null;
+  if(btn){ openDramaAssistant(); }
+}, true);
 
 /* 重新生成剧情：丢弃当前节点的 AI 文本，重新调用 AI 生成下一段（不改动存档快照/历史） */
 async function regenStory(){
