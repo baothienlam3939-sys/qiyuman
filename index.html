@@ -6561,6 +6561,7 @@ ${fullContext}
 }
 
 /* 剧情AI助手：文档级委托（不在 renderGame 里绑定，DOM 重建/重挂载都不受影响） */
+console.log("[app] dramaAssistant build c069e10 loaded");
 document.addEventListener("click", (e)=>{
   const t = e.target;
   const btn = t && t.closest ? t.closest("#dramaAssistantBtn") : null;
