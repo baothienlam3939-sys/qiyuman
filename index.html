@@ -7816,140 +7816,496 @@ function docFileName(prefix){
 }
 
 
-/* ============================== 导出：全部漫画 ============================== */
-async function exportComicsDoc(){
-  const g = state.game;
-  const comics = (g.history || []).filter(function(s){ return s.comicUrl || s.comicBase64; });
-  if(!comics.length){ toast("暂无漫画可导出"); return; }
+/* ======================================================================
+   剧情回溯 · 三份导出（HTML 精装版，Word 直接打开）
+   ----------------------------------------------------------------------
+   ▸ 输出 = 「Word 兼容网页」，文件名给 .docx
+   ▸ 图为什么一定能预览：图片写成 <img src>，由 Word / 浏览器自己加载。
+     只要数据里有 comicBase64 或 comicUrl 就能显示，不做 fetch、不受跨域限制
+   ▸ 图文并排用 <table> 承托：Word 对表格支持最稳，float 常被丢掉
+   ▸ 每张图先预加载拿真实宽高，再写死尺寸，避免被压扁 / 拉长
+   ▸ 少女粉精装：封面页、色带标题、圆角描边、台词便签、页码
+   ====================================================================== */
 
-  const body = comics.map(function(snap, i){
-    const pic = docImage(snap);
-    return `<div class="card">`
-      + docCardHead("第 " + (i + 1) + " 幕漫画", snap.time || "", snap.nodeId || "")
-      + (pic || `<div class="empty">（本节无漫画）</div>`)
-      + `</div>`;
-  }).join("");
+const QYM_DOC = {
+  /* 后缀：docx = 现代后缀，Word 打开会弹一次「格式与扩展名不一致」，点"是"即可
+           doc  = 传统后缀，多数情况不弹窗，内容和 docx 完全一样 */
+  ext: "docx",
+  imgW: 8.6,           /* 混合文档里图片宽度（cm） */
+  albumImgW: 15.2,     /* 画册页图片宽度（cm） */
+  maxImgH: 19.0,       /* 单图最高（cm），竖图自动收宽 */
+  oneSectionPerPage: true
+};
 
-  const html = docShell({
-    title: "剧情回溯 · 全部漫画",
-    sub: "存档封面与剧情漫画导出",
-    meta: "导出时间：" + escapeHtml(new Date().toLocaleString("zh-CN")) + " · 共 " + comics.length + " 页漫画",
-    body: body
+/* ---------- 小工具 ---------- */
+function qEsc(v){
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function qNorm(s){
+  return String(s == null ? "" : s)
+    .replace(/[\s\u3000]/g, "")
+    .replace(/[“”"'‘’「」『』《》，,。.、：:；;！!？?…—－\-·*【】\[\]()（）]/g, "");
+}
+function qNear(a, b){
+  if(!a || !b) return false;
+  if(a === b) return true;
+  if(b.length < 4) return false;
+  let hit = 0, total = 0;
+  for(let i = 0; i < b.length - 1; i++){
+    total++;
+    if(a.indexOf(b.substr(i, 2)) >= 0) hit++;
+  }
+  return total ? (hit / total >= 0.8) : false;
+}
+/* 图片地址：base64 优先（这种 100% 显示），否则用外链 */
+function qSrc(snap){
+  if(!snap) return "";
+  if(snap.comicBase64){
+    const b = String(snap.comicBase64);
+    return b.indexOf("data:") === 0 ? b : "data:image/png;base64," + b;
+  }
+  return snap.comicUrl || "";
+}
+/* 预加载只为拿真实宽高：img 加载不受跨域限制，拿到尺寸 = 这张图确实能显示 */
+function qImgSize(src){
+  return new Promise(function(resolve){
+    if(!src){ resolve({ w:0, h:0 }); return; }
+    const im = new Image();
+    let done = false;
+    const fin = function(w, h){ if(!done){ done = true; resolve({ w:w || 0, h:h || 0 }); } };
+    im.onload = function(){ fin(im.naturalWidth, im.naturalHeight); };
+    im.onerror = function(){ fin(0, 0); };
+    im.src = src;
+    setTimeout(function(){ fin(0, 0); }, 9000);
   });
+}
+async function qImg(snap, wcm){
+  const src = qSrc(snap);
+  if(!src) return "";
+  const s = await qImgSize(src);
+  if(!s.w || !s.h) return "";
+  let w = wcm, h = wcm * s.h / s.w;
+  if(h > QYM_DOC.maxImgH){
+    h = QYM_DOC.maxImgH;
+    w = h * s.w / s.h;
+  }
+  return '<img src="' + qEsc(src) + '" '
+    + 'width="' + Math.round(w * 37.795) + '" height="' + Math.round(h * 37.795) + '" '
+    + 'style="width:' + w.toFixed(2) + 'cm;height:' + h.toFixed(2) + 'cm;display:block;margin:0 auto;'
+    + 'border:1pt solid #F2D7E2;border-radius:12px;" alt="剧情漫画">';
+}
+/* 台词：去重，只留一份 */
+function qBubbles(snap){
+  const raw = (snap && (snap.nodeBubbles || snap.bubbles || snap.dialogues || snap.dialog)) || [];
+  const seen = {}, out = [];
+  raw.forEach(function(b){
+    if(!b) return;
+    const who = String(b.who || b.name || b.role || b.speaker || "").trim();
+    const say = String(b.say || b.text || b.content || b.line || "").trim();
+    if(!say) return;
+    const key = who + "\u0001" + qNorm(say);
+    if(seen[key]) return;
+    seen[key] = 1;
+    out.push({ who: who || "旁白", say: say });
+  });
+  return out;
+}
+/* 旁白：剥掉已由台词负责的句子，以及【本段台词】这类结构标记 */
+function qNarr(text, bubbles){
+  const says = bubbles.map(function(b){ return qNorm(b.say); }).filter(function(s){ return s.length >= 2; });
+  const keeps = [];
+  String(text || "").split(/\r?\n/).forEach(function(raw){
+    const line = raw.trim();
+    if(!line) return;
+    if(/^[【\[][^】\]]{0,12}[】\]]$/.test(line)) return;
+    const n = qNorm(line);
+    if(!n) return;
+    if(says.some(function(s){ return qNear(n, s); })) return;
+    const m = line.match(/^\s*[【\[（(]?([^：:\s]{1,10})[】\]）)]?\s*[：:]\s*(.+)$/);
+    if(m && says.some(function(s){ return qNear(qNorm(m[2]), s); })) return;
+    if(says.some(function(s){ return s.length >= 10 && n.indexOf(s) >= 0; })) return;
+    if(keeps.some(function(k){ return qNorm(k) === n; })) return;
+    keeps.push(line);
+  });
+  return keeps;
+}
+/* 正文段：首字放大 */
+function qParas(lines){
+  if(!lines.length) return '<p class="none">（本节暂无旁白）</p>';
+  return lines.map(function(line, i){
+    if(i === 0 && line.length > 1){
+      return '<p class="tx"><span class="first">' + qEsc(line.charAt(0)) + '</span>'
+        + qEsc(line.slice(1)) + '</p>';
+    }
+    return '<p class="tx">' + qEsc(line) + '</p>';
+  }).join("");
+}
+/* 台词便签：用 <p> 承载，Word / WPS / LibreOffice 都不会拆框 */
+function qBubbleList(list){
+  if(!list.length) return "";
+  return list.map(function(x){
+    const isNarr = x.who === "旁白";
+    return '<p class="bb"><span class="who">' + qEsc(isNarr ? "旁 白" : x.who) + '</span><br>'
+      + '<span class="say">“' + qEsc(String(x.say).replace(/^[“"]|[”"]$/g, "")) + '”</span></p>';
+  }).join("");
+}
+function qHead(left, right, breakBefore){
+  return '<p class="hd"' + (breakBefore ? ' style="page-break-before:always"' : '') + '>'
+    + '<span class="hl">' + qEsc(left) + '</span>'
+    + (right ? '<span class="hr">' + qEsc(right) + '</span>' : '')
+    + '</p>';
+}
+function qMeta(snap){
+  return [snap.time || "", snap.nodeId ? String(snap.nodeId).slice(-6) : ""]
+    .filter(Boolean).join("   ·   ");
+}
+/* 封面 */
+function qCover(o){
+  return '<div class="cov"><div style="height:2.2cm"></div>'
+    + '<p class="co1">✿　　✦　　✿</p>'
+    + '<p class="cob">QIYU MAN　·　起 遇 漫</p>'
+    + '<p class="cot">' + qEsc(o.title) + '</p>'
+    + '<p class="cos">' + qEsc(o.sub) + '</p>'
+    + '<p class="coe">' + qEsc(o.en) + '</p>'
+    + '<div class="cor"></div>'
+    + '<p class="cog">故事 · ' + qEsc(o.story) + '</p>'
+    + '<p class="com">' + qEsc(o.meta) + '</p>'
+    + '<p class="coseal">珍　藏　版</p>'
+    + '</div>'
+    + '<br style="page-break-before:always" clear="all">';
+}
+/* 文档外壳（Word 兼容网页） */
+function qShell(o){
+  const css =
+    '@page WordSection1{size:21.0cm 29.7cm;margin:1.6cm 1.5cm 1.3cm 1.5cm;mso-page-orientation:portrait;mso-footer:f1;}\n'
+  + 'div.WordSection1{page:WordSection1;}\n'
+  + 'body{font-family:"微软雅黑","Microsoft YaHei",SimSun,sans-serif;font-size:10.5pt;'
+  +   'line-height:1.78;color:#443338;background:#FFFCFD;margin:0;}\n'
+  + 'p{margin:0 0 6pt 0;}\n'
+  /* 封面 */
+  + '.cov{text-align:center;}\n'
+  + '.co1{font-family:Georgia,serif;color:#E9B7C9;font-size:11pt;letter-spacing:6pt;margin-bottom:24pt;}\n'
+  + '.cob{font-family:Georgia,serif;color:#D89DB6;font-size:9pt;letter-spacing:2pt;margin-bottom:26pt;}\n'
+  + '.cot{font-size:28pt;color:#8C3F5C;letter-spacing:11pt;font-weight:bold;margin:0 0 12pt 0;}\n'
+  + '.cos{font-size:12pt;color:#C2708A;letter-spacing:5pt;margin-bottom:6pt;}\n'
+  + '.coe{font-family:Georgia,serif;font-size:8.5pt;color:#D89DB6;letter-spacing:1.5pt;margin-bottom:30pt;}\n'
+  + '.cor{width:10.5cm;margin:0 auto 22pt auto;height:0;border-top:1pt solid #F2D7E2;'
+  +   'border-bottom:3pt double #E9B7C9;padding-top:4pt;}\n'
+  + '.cog{font-size:10pt;color:#997785;letter-spacing:2pt;margin-bottom:10pt;}\n'
+  + '.com{font-family:Georgia,serif;font-size:9pt;color:#B99BA8;margin-bottom:36pt;}\n'
+  + '.coseal{border-top:1pt solid #F2D7E2;border-bottom:1pt solid #F2D7E2;background:#FFF0F6;'
+  +   'padding:6pt 16pt;color:#B86890;font-size:9pt;letter-spacing:4pt;}\n'
+  /* 节 */
+  + '.hd{background:#FFF0F6;border-left:4pt solid #C2708A;border-top:1pt solid #F2D7E2;'
+  +   'border-bottom:1pt solid #F2D7E2;padding:5pt 9pt;margin:0 0 10pt 0;}\n'
+  + '.hl{font-size:12pt;font-weight:bold;color:#B86890;letter-spacing:1.5pt;}\n'
+  + '.hr{font-family:Georgia,serif;font-size:8pt;color:#B99BA8;margin-left:10pt;}\n'
+  /* 图文两栏 */
+  + '.lay{width:100%;border-collapse:collapse;}\n'
+  + '.lay td{padding:0;vertical-align:top;}\n'
+  + '.tx{font-size:10.5pt;text-align:justify;text-indent:2em;margin-bottom:8pt;}\n'
+  + '.first{font-size:15pt;font-weight:bold;color:#8C3F5C;}\n'
+  + '.none{color:#B99BA8;font-style:italic;}\n'
+  /* 台词便签 */
+  + '.bb{background:#FFF8FB;border-left:2.5pt solid #F2D7E2;border-top:1pt solid #F7E7EE;'
+  +   'border-bottom:1pt solid #F7E7EE;padding:5pt 9pt;margin:5pt 0 8pt 0;}\n'
+  + '.who{font-size:8.5pt;font-weight:bold;color:#B86890;letter-spacing:1.5pt;}\n'
+  + '.say{font-size:10.2pt;color:#4C3A40;line-height:1.7;}\n'
+  + '.orn{text-align:center;font-family:Georgia,serif;font-size:9pt;color:#E9B7C9;'
+  +   'letter-spacing:8pt;border-top:1pt solid #F7E7EE;padding-top:6pt;margin-top:12pt;}\n'
+  + '.ph{text-align:center;border-top:1pt dashed #E9B7C9;border-bottom:1pt dashed #E9B7C9;'
+  +   'padding:14pt 0;color:#C2708A;font-size:10pt;letter-spacing:3pt;margin-top:10pt;}\n'
+  + '.ph2{font-size:8pt;color:#B99BA8;letter-spacing:1pt;margin-top:5pt;}\n'
+  /* 画册 */
+  + '.alb{text-align:center;}\n'
+  + '.albno{text-align:center;font-size:10pt;color:#B86890;letter-spacing:7pt;margin-bottom:12pt;}\n'
+  + '.albn{font-size:9pt;color:#997785;margin-top:10pt;border-top:1pt solid #F2D7E2;padding-top:8pt;}\n'
+  + '.albq{font-size:9.5pt;color:#C2708A;font-style:italic;margin-top:4pt;}\n'
+  + '.albm{font-family:Georgia,serif;font-size:7.5pt;color:#B99BA8;margin-top:4pt;}\n'
+  + '.foot{text-align:center;font-family:Georgia,serif;font-size:8pt;color:#D89DB6;letter-spacing:2pt;}\n';
 
-  docDownload(html, docFileName("剧情回溯_全部漫画"));
-  toast("已导出全部漫画 DOC");
+  const footer =
+      '<div style="mso-element:footer" id="f1">'
+    + '<p class="MsoFooter foot">— ✿　<span style="mso-field-code: PAGE ">1</span>　✿ —</p>'
+    + '</div>';
+
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office"'
+    + ' xmlns:w="urn:schemas-microsoft-com:office:word"'
+    + ' xmlns="http://www.w3.org/TR/REC-html40">'
+    + '<head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">'
+    + '<title>' + qEsc(o.title) + '</title>'
+    + '<!--[if gte mso 9]><xml><w:WordDocument>'
+    +   '<w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/>'
+    + '</w:WordDocument></xml><![endif]-->'
+    + '<style>' + css + '</style></head>'
+    + '<body lang="ZH-CN"><div class="WordSection1">' + o.body + '</div>' + footer + '</body></html>';
+}
+/* 下载：HTML 内容 + Word 后缀 */
+function qDownload(html, base){
+  const d = new Date();
+  const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")
+    + "-" + String(d.getDate()).padStart(2, "0") + "_"
+    + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+  const ext = QYM_DOC.ext || "docx";
+  const name = base + "_" + stamp + "." + ext;
+  const blob = new Blob(["\ufeff" + html], { type: "application/msword;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  return name;
+}
+function qStoryTitle(){
+  const el = document.getElementById("gameTitle");
+  return (el && el.textContent.trim()) || "未命名故事";
+}
+/* 存档具体名字：当前存档的 title（未打开存档则退回故事名） */
+function qSaveTitle(){
+  let t = "";
+  try{
+    const save = state.saves && state.saves.find(s => s.id === state.currentSaveId);
+    if(save && save.title) t = String(save.title).trim();
+  }catch(e){}
+  if(!t) t = qStoryTitle();
+  // 文件名里去掉不安全字符，避免 Windows 无法保存
+  return String(t).replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, "_").replace(/^_+|_+$/g, "") || "未命名存档";
 }
 
-
-/* ============================== 导出：全部剧情文本 ============================== */
+/* ====================== ① 全部漫画（画册 · 一页一幅） ====================== */
+async function exportComicsDoc(){
+  const g = state.game;
+  const comics = (g.history || []).filter(function(s){ return s && (s.comicUrl || s.comicBase64); });
+  if(!comics.length){ toast("暂无漫画可导出"); return; }
+  const now = new Date().toLocaleString("zh-CN");
+  let body = qCover({
+    title: "剧 情 画 册",
+    sub: "插 画 合 集",
+    en: "ILLUSTRATION   ·   ALBUM",
+    story: qStoryTitle(),
+    meta: "全 " + comics.length + " 幅　·　导出于 " + now
+  });
+  for(let i = 0; i < comics.length; i++){
+    const snap = comics[i];
+    const no = i + 1;
+    const bubbles = qBubbles(snap);
+    let brief = qNarr(snap.nodeText, bubbles).join(" ").replace(/\s+/g, " ");
+    if(brief.length > 96) brief = brief.slice(0, 96) + "…";
+    let line = bubbles.length ? String(bubbles[0].say).replace(/^[“"]|[”"]$/g, "") : "";
+    if(line.length > 32) line = line.slice(0, 32) + "…";
+    const pic = await qImg(snap, QYM_DOC.albumImgW);
+    body += '<div class="alb">'
+      + '<p class="albno"' + (i ? ' style="page-break-before:always"' : '') + '>第 '
+        + no + ' 幕　　✿</p>'
+      + (pic ? '<p style="text-align:center;margin:0 0 4pt 0;">' + pic + '</p>'
+             : '<p class="none">（本节漫画待补）</p>')
+      + (brief ? '<p class="albn">' + qEsc(brief) + '</p>' : '')
+      + (line ? '<p class="albq">“' + qEsc(line) + '”</p>' : '')
+      + '<p class="albm">' + qEsc(qMeta(snap)) + '</p>'
+      + '</div>';
+  }
+  const html = qShell({
+    title: "剧情回溯 · 全部漫画",
+    body: body + '<p class="orn">✦　✦　✦</p>'
+  });
+  const name = qDownload(html, qSaveTitle() + "_漫画");
+  toast("已导出画册（" + name + "）");
+}
+/* ====================== ② 全部剧情文本 ====================== */
 async function exportTextsDoc(){
   const g = state.game;
   const list = g.history || [];
   if(!list.length){ toast("暂无剧情文本可导出"); return; }
-
-  const body = list.map(function(snap, i){
-    const right = (snap.time || "") + (snap.nodeId ? " · " + String(snap.nodeId).slice(-6) : "");
-    return `<div class="card">`
-      + docCardHead("第 " + (i + 1) + " 节剧情", right)
-      + `<div class="txt">${docEscapeLines(snap.nodeText || "（无旁白）")}</div>`
-      + docBubbles(snap.nodeBubbles)
-      + `</div>`;
-  }).join("");
-
-  const html = docShell({
-    title: "剧情回溯 · 全部剧情文本",
-    sub: "旁白与对话完整导出",
-    meta: "导出时间：" + escapeHtml(new Date().toLocaleString("zh-CN")) + " · 共 " + list.length + " 节剧情",
-    body: body
+  const now = new Date().toLocaleString("zh-CN");
+  let body = qCover({
+    title: "剧 情 文 本",
+    sub: "旁 白 · 对 白",
+    en: "STORY   ·   SCRIPT",
+    story: qStoryTitle(),
+    meta: "全 " + list.length + " 节　·　导出于 " + now
   });
-
-  docDownload(html, docFileName("剧情回溯_全部剧情文本"));
-  toast("已导出全部剧情文本 DOC");
+  for(let i = 0; i < list.length; i++){
+    const snap = list[i];
+    const bubbles = qBubbles(snap);
+    const narr = qNarr(snap.nodeText, bubbles);
+    body += '<div>'
+      + qHead("第 " + (i + 1) + " 节 · 剧 情", qMeta(snap), i > 0)
+      + '<div style="padding:0 0.2cm;">' + qParas(narr) + qBubbleList(bubbles) + '</div>'
+      + '<p class="orn">✿　✦　✿</p>'
+      + '</div>';
+  }
+  const html = qShell({ title: "剧情回溯 · 全部剧情文本", body: body });
+  const name = qDownload(html, qSaveTitle() + "_文本");
+  toast("已导出剧情文本（" + name + "）");
 }
 
-
+/* ====================== ③ 文本 + 漫画（图文环绕，左右交替，解决图片下方空白） ====================== */
 async function exportMixedDoc(){
   const g = state.game;
   const items = (g.history || []).filter(function(s){
-    return s.comicUrl || s.comicBase64 || s.nodeText;
+    return s && (s.comicUrl || s.comicBase64 || s.nodeText);
+  });
+  if(!items.length){ toast("暂无内容可导出"); return; }
+  const now = new Date().toLocaleString("zh-CN");
+  let body = qCover({
+    title: "剧 情 回 溯",
+    sub: "文 本 · 漫 画 合 刊",
+    en: "STORY RECAP   ·   TEXT & COMIC",
+    story: qStoryTitle(),
+    meta: "全 " + items.length + " 节　·　导出于 " + now
+  });
+
+  for(let i = 0; i < items.length; i++){
+    const snap = items[i];
+    const no = i + 1;
+    const bubbles = qBubbles(snap);
+    const narr = qNarr(snap.nodeText, bubbles);
+    const pic = await qImg(snap, QYM_DOC.imgW);
+    const side = (i % 2 === 0) ? "left" : "right";
+
+    let wrapContent = "";
+    if(pic) {
+      // 浮动图片，设置外边距，文字环绕；Word/WPS 兼容
+      const floatStyle = side === "left"
+        ? "float:left; margin:0 0.6cm 0.4cm 0;"
+        : "float:right; margin:0 0 0.4cm 0.6cm;";
+      wrapContent += `<div style="${floatStyle}">${pic}</div>`;
+    }
+    // 正文 + 台词（通栏，自动环绕图片）
+    wrapContent += qParas(narr) + qBubbleList(bubbles);
+    // 清除浮动，防止下一节串位
+    wrapContent += `<div style="clear:both;"></div>`;
+
+    const ph = pic ? ''
+      : '<p class="ph">✿　本节漫画待补　✿'
+        + '<span class="ph2"><br>原图未取到，可回到应用内查看这一节的画面</span></p>';
+
+    body += '<div' + (i && !QYM_DOC.oneSectionPerPage ? ' style="margin-top:16pt"' : '') + '>'
+      + qHead("第 " + no + " 节 · 剧 情", qMeta(snap), i > 0 && QYM_DOC.oneSectionPerPage)
+      + '<div style="padding:0 0.2cm;">' + wrapContent + ph + '</div>'
+      + '<p class="orn">✦　✦　✦</p>'
+      + '</div>';
+  }
+
+  const html = qShell({ title: "剧情回溯 · 文本与漫画", body: body });
+  const name = qDownload(html, qSaveTitle() + "_文字/漫画");
+  toast("已导出图文合刊（" + name + "）");
+}
+/* ---------- 新增三个小工具，粘在 qImg 后面 ---------- */
+function qImgWH(src){
+  return new Promise(function(resolve){
+    if(!src){ resolve({ w:0, h:0 }); return; }
+    const im = new Image();
+    let done = false;
+    const fin = function(w, h){ if(!done){ done = true; resolve({ w:w || 0, h:h || 0 }); } };
+    im.onload = function(){ fin(im.naturalWidth, im.naturalHeight); };
+    im.onerror = function(){ fin(0, 0); };
+    im.src = src;
+    setTimeout(function(){ fin(0, 0); }, 9000);
+  });
+}
+/* 估算旁白在这个列宽下会排多高（行数 × 行高） */
+function qEstNarrH(narr, textWcm){
+  const chars = narr.join("").length;
+  const perLine = Math.max(8, Math.floor((textWcm - 0.2) / 0.372));
+  const lines = Math.ceil(chars / perLine);
+  return lines * 0.66 + 0.2;
+}
+/* 并排时定图宽：先 9.6cm，竖图按 13.8cm 高封顶，保证图不比文字矮太多 */
+function qSideW(ratio){
+  let w = 9.6;
+  if(w * ratio > 13.8) w = 13.8 / ratio;
+  return Math.max(7.6, w);
+}
+
+/* ---------- 替换 exportMixedDoc ---------- */
+async function exportMixedDoc(){
+  const g = state.game;
+  const items = (g.history || []).filter(function(s){
+    return s && (s.comicUrl || s.comicBase64 || s.nodeText);
   });
   if(!items.length){ toast("暂无内容可导出"); return; }
 
-  const body = items.map(function(snap, i){
-    const right = (snap.time || "") + (snap.nodeId ? " · " + String(snap.nodeId).slice(-6) : "");
-    let inner = "";
-    if(snap.nodeText) inner += `<div class="txt">${docEscapeLines(snap.nodeText)}</div>`;
-    inner += docBubbles(snap.nodeBubbles);
-    const image = docImage(snap, 320, false);
-    if(!snap.comicBase64 && snap.comicUrl) inner += `<div class="mixed-original">漫画原图：${escapeHtml(snap.comicUrl)}</div>`;
-    if(!inner && !image) inner = `<div class="empty">（本节暂无内容）</div>`;
+  const now = new Date().toLocaleString("zh-CN");
+  let body = qCover({
+    title: "剧 情 回 溯",
+    sub: "文 本 · 漫 画 合 刊",
+    en: "STORY RECAP   ·   TEXT & COMIC",
+    story: qStoryTitle(),
+    meta: "全 " + items.length + " 节　·　导出于 " + now
+  });
 
-    // 浮动图片 + 文字环绕，不再用 table
-    let floatImgBlock = "";
-    if (image) {
-      floatImgBlock = `<div class="float-comic">${image}</div>`;
+  const PAGE_W = 18.0;   /* A4 版心宽 cm */
+
+  for(let i = 0; i < items.length; i++){
+    const snap = items[i];
+    const no = i + 1;
+    const bubbles = qBubbles(snap);
+    const narr = qNarr(snap.nodeText, bubbles);
+
+    /* 先量图，再决定排版 */
+    const src = qSrc(snap);
+    const sz = src ? await qImgWH(src) : { w:0, h:0 };
+    const hasPic = !!(sz.w && sz.h);
+    const ratio = hasPic ? sz.h / sz.w : 1;
+
+    let mode = "stack";
+    let w = 0;
+    if(hasPic){
+      w = qSideW(ratio);
+      const textW = PAGE_W - w - 0.55;
+      const textH = qEstNarrH(narr, textW);
+      const imgH = w * ratio;
+      const rr = textH > 0 ? imgH / textH : 9;
+      /* 图高和文字高差得不多才并排，其余改成图上文下，两边都不留空 */
+      if(rr >= 0.85 && rr <= 1.22 && narr.join("").length >= 90) mode = "side";
     }
 
-    return `<div class="card mixed-node${i ? " mixed-node-next" : ""}" ${i ? 'style="page-break-before:always"' : ""}>
-      ${docCardHead("第 " + (i + 1) + " 节剧情", right)}
-      <div class="wrap-content">
-        ${floatImgBlock}
-        <div class="text-wrap">${inner}</div>
-        <div style="clear:both;"></div>
-      </div>
-    </div>`;
-  }).join("");
+    let inner = "";
 
-  // 把这套精装少女风 CSS 放进 docShell，给 Word 识别
-  const customStyle = `
-    <style>
-      *{box-sizing:border-box;}
-      body{font-family:"Microsoft YaHei",SimSun,sans-serif; line-height:1.75; color:#443338; background:#fff; margin:0; padding:18px;}
-      .card{background:#fff8fb; border:1px solid #f2d7e2; border-radius:14px; padding:20px; margin-bottom:16px; box-shadow: 0 2px 8px #f8e2ec;}
-      .mixed-node-next{margin-top:18px;}
-      .card-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #f6dce8; padding-bottom:8px;}
-      .card-head h3{margin:0; font-size:16px; color:#b86890; font-weight:600;}
-      .card-head .meta-right{font-size:12px; color:#997785;}
-      .wrap-content{overflow:hidden;}
-      .float-comic{float:left; margin:0 16px 10px 0; border-radius:10px; overflow:hidden; border:1px solid #f2d7e2;}
-      .float-comic img{display:block; max-width:320px; height:auto;}
-      .text-wrap{font-size:14px;}
-      .txt{margin-bottom:10px; text-indent:2em;}
-      .bubble{background:#fff; border-radius:10px; padding:8px 12px; margin:6px 0; border:1px solid #f6dce8; font-size:13.5px;}
-      .mixed-original{font-size:12px; color:#886674; margin-top:8px;}
-      .empty{color:#b0939f; font-style:italic;}
-      @media (max-width:720px){
-        .float-comic{float:none; margin:0 auto 12px auto; text-align:center;}
-        .float-comic img{max-width:100%;}
-        .card{padding:14px; border-radius:10px;}
-      }
-    </style>
-  `;
+    if(!hasPic){
+      inner = '<p class="ph">✿　本节漫画待补　✿'
+        + '<span class="ph2"><br>原图未取到，可回到应用内查看这一节的画面</span></p>'
+        + '<div style="padding:0 0.2cm;">' + qParas(narr) + qBubbleList(bubbles) + '</div>';
+      body += '<div' + (i && !QYM_DOC.oneSectionPerPage ? ' style="margin-top:16pt"' : '') + '>'
+        + qHead("第 " + no + " 节 · 剧 情", qMeta(snap), i > 0 && QYM_DOC.oneSectionPerPage)
+        + inner + '<p class="orn">✦　✦　✦</p></div>';
+      continue;
+    }
 
-  const html = `
-    <html>
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        ${customStyle}
-        ${docShell({
-          title: "剧情回溯 · 全部剧情（文本 + 漫画）",
-          sub: "旁白、对话与分镜漫画混合导出",
-          meta: "导出时间：" + escapeHtml(new Date().toLocaleString("zh-CN")) + " · 共 " + items.length + " 节内容",
-          mixed: true,
-          body: body
-        }).replace(/<body>/, "<body>").replace(/<\/body>/, "")}
-      </head>
-      <body>
-        ${body}
-      </body>
-    </html>
-  `;
+    const pic = await qImg(snap, mode === "side" ? w : 13.6);
 
-  docDownload(html, docFileName("剧情回溯_混合_文本+漫画_环绕版"));
-  toast("已导出混合 DOC（文字环绕图片 · 少女精装版）");
+    if(mode === "side"){
+      const left = (i % 2 === 0);
+      const picCell = '<td style="vertical-align:top;width:' + (w + 0.55).toFixed(2) + 'cm;'
+        + 'padding:0 ' + (left ? '0.55cm' : '0') + ' 0 ' + (left ? '0' : '0.55cm') + ';">' + pic + '</td>';
+      const textCol = '<td style="vertical-align:top;">' + qParas(narr) + '</td>';
+      inner = '<table class="lay"><tr>'
+        + (left ? picCell + textCol : textCol + picCell)
+        + '</tr></table>'
+        + '<div style="padding:0 0.2cm;">' + qBubbleList(bubbles) + '</div>';
+    }else{
+      inner = '<p style="text-align:center;margin:0 0 10pt 0;">' + pic + '</p>'
+        + '<div style="padding:0 0.2cm;">' + qParas(narr) + qBubbleList(bubbles) + '</div>';
+    }
+
+    body += '<div' + (i && !QYM_DOC.oneSectionPerPage ? ' style="margin-top:16pt"' : '') + '>'
+      + qHead("第 " + no + " 节 · 剧 情", qMeta(snap), i > 0 && QYM_DOC.oneSectionPerPage)
+      + inner
+      + '<p class="orn">✦　✦　✦</p>'
+      + '</div>';
+  }
+
+  const html = qShell({ title: "剧情回溯 · 文本与漫画", body: body });
+  const name = qDownload(html, qSaveTitle() + "_文字/漫画");
+  toast("已导出图文合刊（" + name + "）");
 }
+
 
 /* ============ 剧情回溯预览功能 ============ */
 
