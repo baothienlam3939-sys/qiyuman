@@ -951,7 +951,10 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
 @media (max-width: 768px){
   .game-shell.layout-side{ display:flex; flex-direction:column; }
   .game-shell.layout-side > .comic-stage{ float:none; width:100%; max-width:none; margin:0 0 12px 0; }
-  .game-shell.layout-side > .card.game-text{ overflow:visible; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-sm); padding:20px 22px; }
+  .game-shell.layout-side > .card.game-text{ overflow:visible; background:transparent; border:0; box-shadow:none; padding:8px 2px; }
+  /* 窄屏：漫画自然宽高、无固定高度/比例锁死，消除上下死空白；与无边框文字卡保持一致，贴近内容区两侧 */
+  .game-shell > .comic-stage{ width:100%; max-width:none; margin:0 0 10px 0; }
+  .game-shell > .comic-stage img{ width:auto; height:auto; max-width:100%; max-height:var(--comic-h,80vh); object-fit:contain; }
 }
 .comic-stage img{ max-height:var(--comic-h,80vh); }
 .comic-size-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;font-size:.75rem;color:var(--ink-soft)}
@@ -1256,7 +1259,7 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   .char-rolesearch-menu{left:0;right:auto;width:100%;max-width:calc(100vw - 24px);grid-template-columns:1fr;max-height:none;overflow:visible}
   .char-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
   .char-cover{aspect-ratio:5/4}
-  .comic-stage img{height:auto;aspect-ratio:9/16}
+  .comic-stage img{height:auto;width:auto;max-width:100%;max-height:var(--comic-h,80vh);object-fit:contain;aspect-ratio:auto}
   .bubble{max-width:85%}
   .role-preview{flex-direction:column}
   .role-avatar{width:130px}
