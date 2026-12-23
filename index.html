@@ -6189,8 +6189,9 @@ function renderGame(){
     renderGame();
     regenStory();
   });
+  /* 剧情AI助手按钮：不在这里绑定（renderGame 会重建 DOM），交给文档级委托统一处理 */
   const daBtn = $("#dramaAssistantBtn");
-  if(daBtn) daBtn.addEventListener("click",()=>{ console.log("[dramaAssistant] open clicked"); });
+  if(daBtn) daBtn.disabled = false;
   const sgBtn = $("#saveGameBtn");
   if(sgBtn) sgBtn.addEventListener("click",saveCurrent);
   const tbBtn = $("#btnToggleBubbles");
@@ -6559,10 +6560,15 @@ ${fullContext}
   open();
 }
 
-/* 剧情AI助手：文档级委托，保证按钮在任何渲染/重挂载下都能点开 */
+/* 剧情AI助手：文档级委托（不在 renderGame 里绑定，DOM 重建/重挂载都不受影响） */
 document.addEventListener("click", (e)=>{
-  const btn = e.target && e.target.closest ? e.target.closest("#dramaAssistantBtn") : null;
-  if(btn){ openDramaAssistant(); }
+  const t = e.target;
+  const btn = t && t.closest ? t.closest("#dramaAssistantBtn") : null;
+  if(btn){
+    console.log("[dramaAssistant] delegation click caught");
+    if(btn.disabled){ btn.disabled = false; }
+    openDramaAssistant();
+  }
 }, true);
 
 /* 重新生成剧情：丢弃当前节点的 AI 文本，重新调用 AI 生成下一段（不改动存档快照/历史） */
