@@ -6423,7 +6423,7 @@ async function openDramaAssistant(){
   const g = state.game;
   const s = state.settings;
   const w = state.wizard;
-  if(!hasTextAPI()){ toast("请先在设置中配置文本 API 地址与密钥"); return; }
+  const apiReady = hasTextAPI();
 
   const modal = $("#dramaAssistantModal");
   const msgsEl = $("#dramaAssistantMessages");
@@ -6449,6 +6449,10 @@ async function openDramaAssistant(){
 
   const sendQuestion = async (question)=>{
     if(!question.trim()) return;
+    if(!apiReady){
+      appendAI("（未配置文本 API：请先到「设置」填写文本 API 地址与密钥后再提问）");
+      return;
+    }
     appendUser(question);
     sendBtn.disabled = true;
     const old = sendBtn.textContent; sendBtn.textContent = "AI 思考中…";
@@ -6532,6 +6536,13 @@ ${fullContext}
     modal.style.display = "flex";
     inputEl.focus();
     renderMsg();
+    if(!apiReady){
+      messages = [{role:"ai",text:"（未配置文本 API：请先到「设置」填写文本 API 地址与密钥，保存后再问我关于本剧情的问题）"}];
+      renderMsg();
+      sendBtn.disabled = true;
+    } else {
+      sendBtn.disabled = false;
+    }
   };
   const close = ()=>{ modal.style.display = "none"; };
 
