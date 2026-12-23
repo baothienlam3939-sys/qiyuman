@@ -1141,6 +1141,11 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   .game-action-row #dramaAssistantBtn{
     grid-column:auto;
   }
+  .game-action-row #dramaAssistantBtn{
+    opacity:1;
+    cursor:pointer;
+    pointer-events:auto;
+  }
   .story-progress-wrap{padding:10px;border-radius:12px}
   .story-progress-wrap .btn{width:100%;margin-top:6px}
   .ai-notes-wrap{padding:10px;border-radius:12px}
@@ -6090,8 +6095,9 @@ function renderGame(){
       </div>
       <button class="btn btn-gold btn-sm" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页":"生成本段漫画"}</button>
       <button class="btn btn-ghost btn-sm" id="rollbackBtn">剧情回溯</button>
-      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" ${g.generating&&!drawing?"":"disabled"} title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}>${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
-      <button class="btn btn-ghost btn-sm" id="dramaAssistantBtn">剧情AI 助手</button>
+      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" ${g.generating?"disabled":""} title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}>${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
+    <button class="btn btn-ghost btn-sm" id="dramaAssistantBtn" type="button" aria-label="剧情AI 助手">剧情AI 助手</button>
+
       <button class="btn btn-primary btn-sm" id="saveGameBtn">保存存档</button>
       <button class="btn btn-ghost btn-sm" id="thoughtsBtn">AI 查看角色心声</button>
     </div>
@@ -6189,7 +6195,7 @@ function renderGame(){
     renderGame();
     regenStory();
   });
-  /* 剧情AI助手按钮：备用直接绑定（委托已捕获则跳过，防重复打开） */
+  /* 剧情AI助手按钮：仅保留备用直接绑定；主路径是按钮上的 onclick="openDramaAssistant()" */
   const daBtn = $("#dramaAssistantBtn");
   if(daBtn) daBtn.addEventListener("click", (e)=>{ if(e.__daHandled) return; openDramaAssistant(); });
   const sgBtn = $("#saveGameBtn");
@@ -6560,17 +6566,15 @@ ${fullContext}
   open();
 }
 
-/* 剧情AI助手：文档级委托（不在 renderGame 里绑定，DOM 重建/重挂载都不受影响） */
 document.addEventListener("click", (e)=>{
   const t = e.target;
   const btn = t && t.closest ? t.closest("#dramaAssistantBtn") : null;
   if(btn){
-    e.__daHandled = true; // 标记已由委托处理，避免与直接绑定重复打开
-    console.log("[dramaAssistant] delegation click caught, disabled=", btn.disabled);
-    if(btn.disabled){ btn.disabled = false; }
+    e.__daHandled = true;
     openDramaAssistant();
   }
 }, true);
+
 
 /* 重新生成剧情：丢弃当前节点的 AI 文本，重新调用 AI 生成下一段（不改动存档快照/历史） */
 async function regenStory(){
@@ -9026,7 +9030,7 @@ if(btnBackTop){
     </div>
     <div class="drama-assistant-body">
       <div class="drama-assistant-hint">
-        我可以基于本局全部剧情、世界观、人物关系、存档设定回答你关于故事的任何问题。例如："五十岚虎为什么拒绝公开细则？""拓海现在的好感度是多少？""下一阶段可能会发生什么？"
+        我可以基于本局全部剧情、世界观、人物关系、存档设定回答你关于故事的任何问题。
       </div>
       <div class="drama-assistant-messages" id="dramaAssistantMessages"></div>
       <div class="drama-assistant-input-wrap">
