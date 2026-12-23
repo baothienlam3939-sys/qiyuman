@@ -8084,8 +8084,8 @@ async function exportComicsDoc(){
   if(!comics.length){ toast("暂无漫画可导出"); return; }
   const now = new Date().toLocaleString("zh-CN");
   let body = qCover({
-    title: "剧 情 画 册",
-    sub: "插 画 合 集",
+    title: qSaveTitle(),
+    sub: "剧情回溯",
     en: "ILLUSTRATION   ·   ALBUM",
     story: qStoryTitle(),
     meta: "全 " + comics.length + " 幅　·　导出于 " + now
@@ -8123,8 +8123,8 @@ async function exportTextsDoc(){
   if(!list.length){ toast("暂无剧情文本可导出"); return; }
   const now = new Date().toLocaleString("zh-CN");
   let body = qCover({
-    title: "剧 情 文 本",
-    sub: "旁 白 · 对 白",
+    title: qSaveTitle(),
+    sub: "剧情回溯",
     en: "STORY   ·   SCRIPT",
     story: qStoryTitle(),
     meta: "全 " + list.length + " 节　·　导出于 " + now
@@ -8153,8 +8153,8 @@ async function exportMixedDoc(){
   if(!items.length){ toast("暂无内容可导出"); return; }
   const now = new Date().toLocaleString("zh-CN");
   let body = qCover({
-    title: "剧 情 回 溯",
-    sub: "文 本 · 漫 画 合 刊",
+    title: qSaveTitle(),
+    sub: "剧情回溯",
     en: "STORY RECAP   ·   TEXT & COMIC",
     story: qStoryTitle(),
     meta: "全 " + items.length + " 节　·　导出于 " + now
@@ -8233,8 +8233,8 @@ async function exportMixedDoc(){
 
   const now = new Date().toLocaleString("zh-CN");
   let body = qCover({
-    title: "剧 情 回 溯",
-    sub: "文 本 · 漫 画 合 刊",
+    title: qSaveTitle(),
+    sub: "剧情回溯",
     en: "STORY RECAP   ·   TEXT & COMIC",
     story: qStoryTitle(),
     meta: "全 " + items.length + " 节　·　导出于 " + now
