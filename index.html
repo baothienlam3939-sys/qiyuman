@@ -1826,6 +1826,25 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
   .option-btn .opt-corner.dot.top-left{left:11px;top:11px;}
   .option-btn .opt-corner.dot.bottom-right{right:11px;bottom:11px;}
 }
+/* 选项区内人物名字高亮样式 */
+.option-btn .opt-label .char-name,
+.option-btn .opt-effect .char-name{
+  padding:1px 6px;
+  border-radius:7px;
+  background:color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow:0 0 0 1px currentColor inset, 0 0 14px currentColor;
+}
+.option-btn .opt-label .char-name::after,
+.option-btn .opt-effect .char-name::after{
+  display:none;
+}
+[data-theme="light"] .option-btn .opt-label .char-name,
+body.theme-white-blue .option-btn .opt-label .char-name,
+[data-theme="light"] .option-btn .opt-effect .char-name,
+body.theme-white-blue .option-btn .opt-effect .char-name{
+  background:color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow:0 0 0 1px currentColor inset;
+}
 </style>
 
 
