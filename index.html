@@ -7192,6 +7192,7 @@ ${isPrologue
     {role:"user",content:prompt}
   ], temperature:0.7};
   const requestText = JSON.stringify(payload, null, 2);
+  console.log("[DRAMA API] body=", JSON.stringify(payload, null, 2));
   const resp = await fetchWithTimeout(url,{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiTextKey||"")},
@@ -7200,6 +7201,7 @@ ${isPrologue
   if(!resp.ok) throw new Error("HTTP "+resp.status);
   const data = await resp.json();
   const raw = (data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+  console.log("[DRAMA API] response=", raw);
   let parsed = {};
   try { parsed = JSON.parse(raw); } catch {
     const m = raw.match(/\{[\s\S]*\}/);
@@ -7272,6 +7274,7 @@ ${w.outline||"（无）"}
   if(!resp.ok) throw new Error("HTTP "+resp.status);
   const data = await resp.json();
   const raw = (data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+  console.log("[DRAMA API] response=", raw);
   let parsed = {};
   try { parsed = JSON.parse(raw); } catch {
     const m = raw.match(/\{[\s\S]*\}/);
@@ -7699,6 +7702,7 @@ ${typeHint}
   if(!resp.ok) throw new Error("HTTP "+resp.status);
   const data = await resp.json();
   const raw = (data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+  console.log("[DRAMA API] response=", raw);
   let parsed = {};
   try { parsed = JSON.parse(raw); } catch {
     const m = raw.match(/\{[\s\S]*\}/);
