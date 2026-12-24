@@ -1830,11 +1830,12 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .option-btn .opt-label .char-name,
 .option-btn .opt-effect .char-name{
   padding:1px 6px;
-  border-radius:7px;
-  background:color-mix(in srgb, currentColor 12%, transparent);
+  border-radius:6px;
+  background:color-mix(in srgb, currentColor 10%, transparent);
   -webkit-text-fill-color: currentColor;
   color: currentColor;
-  box-shadow:0 0 0 1px currentColor inset, 0 0 14px currentColor;
+  border:1px solid color-mix(in srgb, currentColor 45%, transparent);
+  box-shadow:0 1px 4px color-mix(in srgb, currentColor 18%, transparent);
 }
 .option-btn .opt-label .char-name::after,
 .option-btn .opt-effect .char-name::after{
@@ -1845,7 +1846,7 @@ body.theme-white-blue .option-btn .opt-label .char-name,
 [data-theme="light"] .option-btn .opt-effect .char-name,
 body.theme-white-blue .option-btn .opt-effect .char-name{
   background:color-mix(in srgb, currentColor 10%, transparent);
-  box-shadow:0 0 0 1px currentColor inset;
+  box-shadow:0 1px 4px color-mix(in srgb, currentColor 18%, transparent);
 }
 </style>
 
@@ -10196,4 +10197,6 @@ if(btnBackTop){
 
 </body>
 </html>
+
+
 
