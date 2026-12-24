@@ -6160,6 +6160,7 @@ async function startGame(title){
 }
 
 function renderGame(){
+  applyComicSize();
   const g = state.game;
   const node = NODES[g.nodeId];
   // 应用剧情布局（上下默认 / 左右）
