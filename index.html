@@ -1585,6 +1585,61 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .drama-assistant-input-wrap button{padding:11px 20px;border-radius:10px;border:none;background:var(--gold);color:#3a2e00;font-weight:600;font-size:.9rem;cursor:pointer}
 .drama-assistant-input-wrap button:hover{opacity:.92}
 .drama-assistant-input-wrap button:disabled{opacity:.6;cursor:not-allowed}
+
+/* ===== 选项按钮：少女风渐变卡片 + 名字高亮 ===== */
+.option-btn{
+  position:relative;overflow:hidden;text-align:left;
+  padding:16px 18px 16px 22px;border-radius:18px;
+  border:1px solid rgba(212,175,55,.28);
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(251,233,236,.95), rgba(255,255,255,0) 55%),
+    linear-gradient(135deg, var(--card), var(--paper));
+  box-shadow:0 6px 18px rgba(184,86,116,.12), inset 0 0 0 1px rgba(255,255,255,.35);
+  transition:all .22s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;gap:6px;align-items:flex-start;
+}
+.option-btn::before{
+  content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 6px 6px 0;
+  background:linear-gradient(180deg,var(--rose),var(--gold));opacity:.9;
+  transition:opacity .2s;
+}
+.option-btn::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%);
+  transform:translateX(-120%) skewX(-16deg);opacity:0;transition:transform .5s ease;pointer-events:none;
+}
+.option-btn:hover{
+  transform:translateY(-2px) translateX(2px);
+  border-color:var(--gold);
+  background:
+    radial-gradient(120% 120% at 0% 0%, var(--rose-soft), rgba(255,255,255,0) 60%),
+    linear-gradient(135deg, var(--card), var(--paper));
+  box-shadow:0 12px 28px rgba(184,86,116,.22), 0 0 0 1px rgba(212,175,55,.35), inset 0 0 0 1px rgba(255,255,255,.4);
+}
+.option-btn:hover::before{opacity:1}
+.option-btn:hover::after{transform:translateX(120%) skewX(-16deg);opacity:.9}
+.option-btn .opt-label{
+  font-family:var(--serif);font-size:1rem;font-weight:600;line-height:1.45;color:var(--ink);
+  letter-spacing:.01em;position:relative;z-index:1;transition:color .2s;
+}
+.option-btn .opt-effect{
+  font-size:.76rem;font-weight:500;color:var(--rose-deep);
+  background:var(--rose-soft);border:1px solid rgba(184,86,116,.18);
+  padding:3px 10px;border-radius:999px;position:relative;z-index:1;transition:all .2s;
+}
+.option-btn:hover .opt-label{color:var(--rose-deep)}
+.option-btn:hover .opt-effect{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.4);color:#7a5a12}
+[data-theme="light"] .option-btn .opt-effect{color:#b9425b}
+[data-theme="light"] .option-btn:hover .opt-effect{color:#7a5a12}
+
+/* 人物名字高亮（各角色稳定颜色） */
+.char-name{font-family:var(--serif);font-weight:700;position:relative;text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
+
+@media (max-width:768px){
+  .option-btn{padding:12px 14px 12px 18px;border-radius:15px}
+  .option-btn .opt-label{font-size:.92rem}
+  .option-btn .opt-effect{font-size:.72rem}
+}
 </style>
 <!-- ===== Supabase 客户端 ===== -->
 <script id="supabase-js" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -6055,16 +6110,28 @@ function renderGame(){
   const bubbles = g.nodeBubbles || [];
   const charNames = (state.chars||[]).map(c=>c.name).filter(Boolean);
   const escapeHtml = (s)=>s.replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const isLightTheme = document.documentElement.dataset.theme==="light" || document.body.classList.contains("theme-white-blue");
+  const namePalette = isLightTheme
+    ? ["#d6336c","#7c3aed","#c2410c","#0f766e","#1d4ed8","#b91c1c","#a16207"]
+    : ["#f28bb0","#b49cff","#f0b35e","#6fd8c9","#8ab4ff","#ff8a80","#c3b1ff"];
+  const colorFor = (name)=>{
+    let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
+    return namePalette[h % namePalette.length];
+  };
   const highlightNames = (txt)=>{
     let out = escapeHtml(txt);
-    charNames.forEach(name=>{
-      if(name) out = out.replace(new RegExp(`(${escapeHtml(name)})`,'g'), `<span class="char-name">$1</span>`);
+    const names = charNames.slice().sort((a,b)=>b.length-a.length);
+    names.forEach(name=>{
+      if(!name) return;
+      const esc = escapeHtml(name);
+      const escReg = esc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      out = out.replace(new RegExp(`(${escReg})`,'g'), `<span class="char-name" style="color:${colorFor(name)}">$1</span>`);
     });
     return out.replace(/\n/g, "<br>");
   };
   $("#gameNarration").innerHTML = highlightNames(text);
   $("#comicBubbles").innerHTML = bubbles.map((b,i)=>
-    `<div class="bubble ${i%2?"right":"left"}"><div class="who"><span class="char-name">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`
+    `<div class="bubble ${i%2?"right":"left"}"><div class="who"><span class="char-name" style="color:${colorFor(b.who)}">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`
   ).join("");
   const comicBubbles = $("#comicBubbles");
   if(comicBubbles){
@@ -6093,7 +6160,7 @@ function renderGame(){
       // 兼容 AI 返回格式异常的情况：确保有 label/effect
       const label = (o && typeof o === "object" && o.label) ? o.label : (typeof o === "string" ? o : "选项 " + (i+1));
       const effect = (o && typeof o === "object" && o.effect) ? o.effect : "";
-      return `<button class="option-btn" data-i="${i}"><span class="opt-label">${label}</span><span class="opt-effect">${effect}</span></button>`;
+      return `<button class="option-btn" data-i="${i}"><span class="opt-label">${highlightNames(label)}</span><span class="opt-effect">${highlightNames(effect)}</span></button>`;
     }).join("");
   }
   html += `
