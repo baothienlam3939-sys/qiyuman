@@ -1699,6 +1699,10 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 [data-theme="light"] .option-btn .opt-effect, body.theme-white-blue .option-btn .opt-effect{color:var(--ink);background:color-mix(in srgb, var(--lav) 10%, var(--card));border-color:color-mix(in srgb, var(--lav) 22%, transparent)}
 [data-theme="light"] .option-btn:hover .opt-effect, body.theme-white-blue .option-btn:hover .opt-effect{color:var(--ink)}
 
+/* 本段台词头像 */
+.bubble-avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;border:1px solid var(--line);display:inline-block}
+.bubble .who{display:flex;align-items:center;gap:4px}
+
 /* 人物名字高亮（各角色稳定颜色，药丸徽章 + 光晕） */
 .char-name{
   font-family:var(--serif);font-weight:700;position:relative;
@@ -6243,9 +6247,11 @@ function renderGame(){
     return out.replace(/\n/g, "<br>");
   };
   $("#gameNarration").innerHTML = highlightNames(text);
-  $("#comicBubbles").innerHTML = bubbles.map((b,i)=>
-    `<div class="bubble ${i%2?"right":"left"}"><div class="who"><span class="char-name" style="color:${colorFor(b.who)}">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`
-  ).join("");
+  $("#comicBubbles").innerHTML = bubbles.map((b,i)=>{
+    const c = (state.chars||[]).find(x=>x.name===b.who);
+    const avatar = c && c.ref ? `<img src="${c.ref}" class="bubble-avatar" alt="${escapeHtml(b.who)}" onerror="this.style.display='none'">` : "";
+    return `<div class="bubble ${i%2?"right":"left"}"><div class="who">${avatar}<span class="char-name" style="color:${colorFor(b.who)}">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`;
+  }).join("");
   const comicBubbles = $("#comicBubbles");
   if(comicBubbles){
     if(state.settings.showBubbles===false){
