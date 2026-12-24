@@ -1586,59 +1586,80 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .drama-assistant-input-wrap button:hover{opacity:.92}
 .drama-assistant-input-wrap button:disabled{opacity:.6;cursor:not-allowed}
 
-/* ===== 选项按钮：少女风渐变卡片 + 名字高亮 ===== */
+/* ===== 选项按钮：华丽少女风卡片（装饰金线 + 拐角饰边 + 波光）===== */
 .option-btn{
   position:relative;overflow:hidden;text-align:left;
-  padding:16px 18px 16px 22px;border-radius:18px;
-  border:1px solid rgba(212,175,55,.28);
+  padding:18px 22px 18px 26px;border-radius:20px;
+  border:1px solid rgba(212,175,55,.32);
   background:
-    radial-gradient(120% 120% at 0% 0%, rgba(251,233,236,.95), rgba(255,255,255,0) 55%),
+    radial-gradient(140% 140% at 0% 0%, rgba(251,233,236,.78), rgba(255,255,255,0) 55%),
     linear-gradient(135deg, var(--card), var(--paper));
-  box-shadow:0 6px 18px rgba(184,86,116,.12), inset 0 0 0 1px rgba(255,255,255,.35);
-  transition:all .22s cubic-bezier(.4,0,.2,1);
-  display:flex;flex-direction:column;gap:6px;align-items:flex-start;
+  box-shadow:
+    0 8px 24px rgba(184,86,116,.14),
+    inset 0 0 0 1px rgba(255,255,255,.42),
+    inset 0 0 30px rgba(255,245,225,.15);
+  transition:all .28s cubic-bezier(.34,1.56,.64,1);
+  display:flex;flex-direction:column;gap:7px;align-items:flex-start;
+  cursor:pointer;
 }
 .option-btn::before{
-  content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 6px 6px 0;
-  background:linear-gradient(180deg,var(--rose),var(--gold));opacity:.9;
-  transition:opacity .2s;
+  content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 7px 7px 0;
+  background:linear-gradient(180deg,var(--rose),var(--gold));opacity:.95;
+  transition:opacity .2s,width .28s;
 }
 .option-btn::after{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(120deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%);
-  transform:translateX(-120%) skewX(-16deg);opacity:0;transition:transform .5s ease;pointer-events:none;
+  background:linear-gradient(120deg, transparent 18%, rgba(255,255,255,.72) 50%, transparent 82%);
+  transform:translateX(-120%) skewX(-20deg);opacity:0;transition:transform .6s ease;pointer-events:none;
+}
+/* 装饰拐角（右上 / 左下 金小点环） */
+.option-btn .opt-corner{
+  position:absolute;right:12px;top:12px;width:16px;height:16px;
+  border:2px solid rgba(212,175,55,.55);border-radius:50%;
+  box-shadow:0 0 10px rgba(212,175,55,.35);pointer-events:none;opacity:.9;
+  transition:transform .2s,opacity .2s;
 }
 .option-btn:hover{
-  transform:translateY(-2px) translateX(2px);
+  transform:translateY(-3px) translateX(3px) scale(1.006);
   border-color:var(--gold);
   background:
-    radial-gradient(120% 120% at 0% 0%, var(--rose-soft), rgba(255,255,255,0) 60%),
+    radial-gradient(140% 140% at 0% 0%, var(--rose-soft), rgba(255,255,255,0) 60%),
     linear-gradient(135deg, var(--card), var(--paper));
-  box-shadow:0 12px 28px rgba(184,86,116,.22), 0 0 0 1px rgba(212,175,55,.35), inset 0 0 0 1px rgba(255,255,255,.4);
+  box-shadow:
+    0 14px 34px rgba(184,86,116,.26),
+    0 0 0 1px rgba(212,175,55,.45),
+    inset 0 0 0 1px rgba(255,255,255,.5),
+    inset 0 0 40px rgba(255,245,225,.22);
 }
-.option-btn:hover::before{opacity:1}
-.option-btn:hover::after{transform:translateX(120%) skewX(-16deg);opacity:.9}
+.option-btn:hover::before{width:7px;opacity:1}
+.option-btn:hover::after{transform:translateX(120%) skewX(-20deg);opacity:.95}
+.option-btn:hover .opt-corner{transform:scale(1.25);opacity:1;border-color:var(--gold-bright);box-shadow:0 0 16px rgba(242,217,123,.55)}
 .option-btn .opt-label{
-  font-family:var(--serif);font-size:1rem;font-weight:600;line-height:1.45;color:var(--ink);
-  letter-spacing:.01em;position:relative;z-index:1;transition:color .2s;
+  font-family:var(--serif);font-size:1.05rem;font-weight:700;line-height:1.5;color:var(--ink);
+  letter-spacing:.01em;position:relative;z-index:1;transition:color .22s;
+  background:linear-gradient(100deg,#fff 0%,var(--gold-bright) 55%,var(--gold) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
+.option-btn:hover .opt-label{color:transparent;-webkit-text-fill-color:transparent;-webkit-background-clip:text;background-clip:text}
 .option-btn .opt-effect{
-  font-size:.76rem;font-weight:500;color:var(--rose-deep);
-  background:var(--rose-soft);border:1px solid rgba(184,86,116,.18);
-  padding:3px 10px;border-radius:999px;position:relative;z-index:1;transition:all .2s;
+  font-size:.74rem;font-weight:700;color:var(--rose-deep);
+  background:linear-gradient(135deg,rgba(251,233,236,.9),rgba(255,255,255,.6));
+  border:1px solid rgba(184,86,116,.22);padding:3px 11px;border-radius:999px;
+  position:relative;z-index:1;transition:all .22s;
+  box-shadow:0 3px 10px rgba(184,86,116,.18);
 }
-.option-btn:hover .opt-label{color:var(--rose-deep)}
-.option-btn:hover .opt-effect{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.4);color:#7a5a12}
-[data-theme="light"] .option-btn .opt-effect{color:#b9425b}
+.option-btn:hover .opt-effect{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.4);color:#7a5a12;transform:translateY(-1px);box-shadow:0 6px 14px rgba(212,175,55,.22)}
+[data-theme="light"] .option-btn .opt-effect{color:#b9425b;background:rgba(251,233,236,.85)}
 [data-theme="light"] .option-btn:hover .opt-effect{color:#7a5a12}
 
 /* 人物名字高亮（各角色稳定颜色） */
 .char-name{font-family:var(--serif);font-weight:700;position:relative;text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
 
 @media (max-width:768px){
-  .option-btn{padding:12px 14px 12px 18px;border-radius:15px}
-  .option-btn .opt-label{font-size:.92rem}
-  .option-btn .opt-effect{font-size:.72rem}
+  .option-btn{padding:14px 16px 14px 20px;border-radius:16px}
+  .option-btn .opt-label{font-size:.94rem}
+  .option-btn .opt-effect{font-size:.7rem}
+  .option-btn .opt-corner{right:10px;top:10px;width:14px;height:14px}
 }
 </style>
 <!-- ===== Supabase 客户端 ===== -->
@@ -6160,7 +6181,7 @@ function renderGame(){
       // 兼容 AI 返回格式异常的情况：确保有 label/effect
       const label = (o && typeof o === "object" && o.label) ? o.label : (typeof o === "string" ? o : "选项 " + (i+1));
       const effect = (o && typeof o === "object" && o.effect) ? o.effect : "";
-      return `<button class="option-btn" data-i="${i}"><span class="opt-label">${highlightNames(label)}</span><span class="opt-effect">${highlightNames(effect)}</span></button>`;
+      return `<button class="option-btn" data-i="${i}"><span class="opt-corner" aria-hidden="true">✦</span><span class="opt-label">${highlightNames(label)}</span><span class="opt-effect">${highlightNames(effect)}</span></button>`;
     }).join("");
   }
   html += `
