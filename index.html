@@ -1699,6 +1699,10 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 [data-theme="light"] .option-btn .opt-effect, body.theme-white-blue .option-btn .opt-effect{color:var(--ink);background:color-mix(in srgb, var(--lav) 10%, var(--card));border-color:color-mix(in srgb, var(--lav) 22%, transparent)}
 [data-theme="light"] .option-btn:hover .opt-effect, body.theme-white-blue .option-btn:hover .opt-effect{color:var(--ink)}
 
+/* 本段台词头像 */
+.bubble-avatar{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;border:1px solid var(--line);display:inline-block}
+.bubble .who{display:flex;align-items:center;gap:4px}
+
 /* 人物名字高亮（各角色稳定颜色，药丸徽章 + 光晕） */
 .char-name{
   font-family:var(--serif);font-weight:700;position:relative;
@@ -1727,7 +1731,33 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 }
 </style>
 
+/* 人物名字高亮（各角色稳定颜色，药丸徽章 + 光晕） */
+.char-name{
+  font-family:var(--serif);font-weight:700;position:relative;
+  padding:0 7px;border-radius:7px;text-decoration:none;
+  overflow-wrap:anywhere;white-space:pre-wrap;
+  box-shadow:0 0 14px currentColor;
+}
+.char-name::after{
+  content:"";position:absolute;inset:-1px;border-radius:7px;
+  border:1px solid currentColor;opacity:.5;pointer-events:none;
+}
+[data-theme="light"] .char-name, body.theme-white-blue .char-name{
+  text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:2px;
+  box-shadow:none;
+}
+[data-theme="light"] .char-name::after, body.theme-white-blue .char-name::after{display:none;}
 
+@media (max-width:768px){
+  .option-btn{padding:15px 18px 15px 22px;border-radius:18px}
+  .option-btn .opt-label{font-size:.97rem}
+  .option-btn .opt-effect{font-size:.72rem}
+  .option-btn .opt-corner{width:12px;height:12px;font-size:9px;right:12px;top:12px}
+  .option-btn .opt-corner.bottom-left{left:12px;bottom:12px;}
+  .option-btn .opt-corner.dot.top-left{left:11px;top:11px;}
+  .option-btn .opt-corner.dot.bottom-right{right:11px;bottom:11px;}
+}
+</style>
 <!-- ===== Supabase 客户端 ===== -->
 <script id="supabase-js" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -6217,9 +6247,11 @@ function renderGame(){
     return out.replace(/\n/g, "<br>");
   };
   $("#gameNarration").innerHTML = highlightNames(text);
-  $("#comicBubbles").innerHTML = bubbles.map((b,i)=>
-    `<div class="bubble ${i%2?"right":"left"}"><div class="who"><span class="char-name" style="color:${colorFor(b.who)}">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`
-  ).join("");
+  $("#comicBubbles").innerHTML = bubbles.map((b,i)=>{
+    const c = (state.chars||[]).find(x=>x.name===b.who);
+    const avatar = c && c.ref ? `<img src="${c.ref}" class="bubble-avatar" alt="${escapeHtml(b.who)}" onerror="this.style.display='none'">` : "";
+    return `<div class="bubble ${i%2?"right":"left"}"><div class="who">${avatar}<span class="char-name" style="color:${colorFor(b.who)}">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`;
+  }).join("");
   const comicBubbles = $("#comicBubbles");
   if(comicBubbles){
     if(state.settings.showBubbles===false){
@@ -9043,39 +9075,18 @@ function openDrawer(){
   $("#drawer").classList.add("open"); $("#drawerMask").classList.add("open");
 }
 $("#drawerClose").addEventListener("click",closeDrawer);
-$("#drawer").addEventListener("click",(e)=>{
-  const head = e.target.closest(".drawer-collapse-head");
-  if(!head) return;
-  e.stopPropagation();
-  const body = document.getElementById(head.dataset.drawerToggle);
-  if(!body) return;
-  const arrow = head.querySelector(".collapse-arrow");
-  const expanded = !body.classList.contains("collapsed");
-  if(expanded){
-    body.classList.add("collapsed");
-    body.style.display = "none";
-    if(arrow) arrow.textContent = "▶";
-  } else {
-    body.classList.remove("collapsed");
-    body.style.display = "";
-    if(arrow) arrow.textContent = "▼";
-  }
-});
-$("#drawerMask").addEventListener("click",closeDrawer);
+  // 档案抽屉内各区块：点击标题折叠/展开
+  $$("#drawer .drawer-collapse-head").forEach(head=>{
+    const body = document.getElementById(head.dataset.drawerToggle);
+    if(!body) return;
+    head.addEventListener("click",()=>{
+      const arrow = head.querySelector(".collapse-arrow");
+      const collapsed = body.classList.toggle("collapsed");
+      if(arrow) arrow.textContent = collapsed ? "▶" : "▼";
+    });
+  });
+  $("#drawerMask").addEventListener("click",closeDrawer);
 function closeDrawer(){ $("#drawer").classList.remove("open"); $("#drawerMask").classList.remove("open"); }
-function setDrawerSection(id, forceExpand){
-  const body = document.getElementById(id);
-  if(!body) return;
-  const collapsed = !forceExpand;
-  body.classList.toggle("collapsed", collapsed);
-  const arrow = $("#drawer .drawer-collapse-head[data-drawer-toggle=\""+id+"\"] .collapse-arrow");
-  if(arrow) arrow.textContent = collapsed ? "▶" : "▼";
-}
-function toggleDrawerSection(id){ const b=document.getElementById(id); if(!b) return "missing id: "+id; setDrawerSection(id, !(b && !b.classList.contains("collapsed"))); return b.classList.contains("collapsed") ? "closed" : "open"; }
-function showDrawerSection(id){ setDrawerSection(id, true); }
-function openDrawerSection(id){ $("#drawer").classList.add("open"); $("#drawerMask").classList.add("open"); setDrawerSection(id, true); }
-window.openDrawerSection = openDrawerSection;
-window.toggleDrawerSection = toggleDrawerSection;
 
 function toggleBubbles(){
   const bubbles = $("#comicBubbles");
