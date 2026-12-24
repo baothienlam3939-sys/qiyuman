@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -991,10 +992,19 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
 .option-btn{
   text-align:left;padding:16px 20px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;transition:all .16s;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  position:relative;overflow:hidden;
 }
-.option-btn:hover{border-color:var(--rose);background:var(--rose-soft);transform:translateX(4px)}
-.option-btn .opt-label{font-size:.95rem}
-.option-btn .opt-effect{font-size:.75rem;color:var(--ink-faint)}
+.option-btn::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--rose),var(--gold));
+  opacity:0;transition:opacity .16s;
+}
+.option-btn:hover{
+  border-color:var(--rose);background:linear-gradient(135deg,var(--rose-soft),#241416);
+  transform:translateX(4px);box-shadow:0 6px 20px rgba(212,175,55,.18);
+}
+.option-btn:hover::before{opacity:1}
+.option-btn .opt-label{font-size:.95rem;font-weight:500;color:var(--ink)}
+.option-btn .opt-effect{font-size:.75rem;color:var(--ink-faint);background:var(--paper-2);padding:2px 8px;border-radius:999px}
 
 /* 游戏操作区：自定义输入 + 四大功能按钮 */
 .custom-input-wrap{margin-top:14px;display:flex;gap:10px;align-items:flex-end}
@@ -1140,6 +1150,11 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   .game-action-row #rollbackBtn,
   .game-action-row #dramaAssistantBtn{
     grid-column:auto;
+  }
+  .game-action-row #dramaAssistantBtn{
+    opacity:1;
+    cursor:pointer;
+    pointer-events:auto;
   }
   .story-progress-wrap{padding:10px;border-radius:12px}
   .story-progress-wrap .btn{width:100%;margin-top:6px}
@@ -1570,7 +1585,149 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .drama-assistant-input-wrap button{padding:11px 20px;border-radius:10px;border:none;background:var(--gold);color:#3a2e00;font-weight:600;font-size:.9rem;cursor:pointer}
 .drama-assistant-input-wrap button:hover{opacity:.92}
 .drama-assistant-input-wrap button:disabled{opacity:.6;cursor:not-allowed}
+
+/* ===== 选项按钮：华丽卡片（lav/teal 主题配色，适配深/浅两主题）===== */
+.option-btn{
+  position:relative;overflow:hidden;text-align:left;
+  padding:20px 26px 20px 30px;border-radius:24px;
+  border:1px solid color-mix(in srgb, var(--lav) 40%, var(--line));
+  background:
+    radial-gradient(150% 150% at 0% 0%, color-mix(in srgb, var(--lav) 42%, transparent), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--teal) 32%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--card) 80%, var(--lav)), color-mix(in srgb, var(--paper) 78%, var(--teal)));
+  box-shadow:
+    0 10px 28px rgba(0,0,0,.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    inset 0 0 45px color-mix(in srgb, var(--teal) 8%, transparent);
+  transition:all .32s cubic-bezier(.34,1.56,.64,1);
+  display:flex;flex-direction:column;gap:9px;align-items:flex-start;
+  cursor:pointer;
+}
+/* 顶部装饰条 */
+.option-btn::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:7px;
+  background:linear-gradient(90deg, var(--lav), transparent 40%, var(--teal), transparent);
+  opacity:.9;
+}
+/* 波光 */
+.option-btn::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg, transparent 28%, color-mix(in srgb, var(--ink) 18%, transparent) 50%, transparent 72%);
+  transform:translateX(-140%) skewX(-20deg);opacity:0;transition:transform .58s ease;pointer-events:none;
+}
+/* 四角装饰：两枚 ✦ 星 + 两枚小点 */
+.option-btn .opt-corner{
+  position:absolute;width:14px;height:14px;
+  border:2px solid color-mix(in srgb, var(--lav) 55%, transparent);border-radius:50%;
+  box-shadow:0 0 13px color-mix(in srgb, var(--lav) 40%, transparent);pointer-events:none;opacity:.88;
+  transition:transform .2s,opacity .2s,border-color .2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.option-btn .opt-corner.top-right{right:15px;top:15px;}
+.option-btn .opt-corner.bottom-left{left:15px;bottom:15px;}
+.option-btn .opt-corner.dot{width:8px;height:8px;border:2px solid color-mix(in srgb, var(--teal) 55%, transparent);box-shadow:0 0 9px color-mix(in srgb, var(--teal) 40%, transparent);}
+.option-btn .opt-corner.dot.top-left{left:13px;top:13px;}
+.option-btn .opt-corner.dot.bottom-right{right:13px;bottom:13px;}
+.option-btn .opt-corner::after{
+  content:"✦";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:10px;color:var(--lav);text-shadow:0 0 9px var(--lav);
+}
+.option-btn .opt-corner.dot::after{content:none;}
+.option-btn:hover{
+  transform:translateY(-5px) translateX(5px) scale(1.01);
+  border-color:var(--lav);
+  background:
+    radial-gradient(150% 150% at 0% 0%, color-mix(in srgb, var(--lav) 28%, transparent), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--teal) 22%, transparent), transparent 55%),
+    linear-gradient(135deg, var(--card), var(--paper));
+  box-shadow:
+    0 20px 46px rgba(0,0,0,.28),
+    0 0 0 1px color-mix(in srgb, var(--lav) 45%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    inset 0 0 55px color-mix(in srgb, var(--teal) 10%, transparent);
+}
+.option-btn:hover::before{opacity:1;height:9px}
+.option-btn:hover::after{transform:translateX(140%) skewX(-20deg);opacity:.96}
+.option-btn:hover .opt-corner{transform:scale(1.5);opacity:1;border-color:var(--lav);box-shadow:0 0 20px color-mix(in srgb, var(--lav) 55%, transparent)}
+.option-btn .opt-label{
+  font-family:var(--serif);font-size:1.1rem;font-weight:800;line-height:1.5;
+  letter-spacing:.015em;position:relative;z-index:1;transition:color .24s;
+  background:linear-gradient(100deg,#1a1a1a 0%,#8b6914 45%,#d4af37 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.option-btn:hover .opt-label{-webkit-text-fill-color:transparent;color:transparent}
+.option-btn .opt-effect{
+  font-size:.78rem;font-weight:800;color:var(--ink);
+  background:color-mix(in srgb, var(--lav) 14%, var(--card));
+  border:1px solid color-mix(in srgb, var(--lav) 30%, transparent);padding:3px 13px;border-radius:999px;
+  position:relative;z-index:1;transition:all .24s;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);
+}
+.option-btn:hover .opt-effect{background:color-mix(in srgb, var(--teal) 16%, var(--card));border-color:color-mix(in srgb, var(--teal) 45%, transparent);color:var(--ink);transform:translateY(-3px);box-shadow:0 9px 20px rgba(0,0,0,.18)}
+/* 浅色主题微调 */
+[data-theme="light"] .option-btn, body.theme-white-blue .option-btn{
+  border-color:color-mix(in srgb, var(--lav) 40%, var(--line));
+  background:
+    radial-gradient(150% 150% at 0% 0%, color-mix(in srgb, var(--lav) 28%, transparent), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--teal) 22%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--card) 85%, var(--lav)), color-mix(in srgb, var(--paper) 82%, var(--teal)));
+  box-shadow:
+    0 6px 18px rgba(0,0,0,.08),
+    inset 0 0 0 1px color-mix(in srgb, var(--lav) 12%, transparent);
+}
+[data-theme="light"] .option-btn::before, body.theme-white-blue .option-btn::before{opacity:.75 !important}
+[data-theme="light"] .option-btn::after, body.theme-white-blue .option-btn::after{background:linear-gradient(110deg, transparent 28%, color-mix(in srgb, var(--ink) 12%, transparent) 50%, transparent 72%) !important}
+[data-theme="light"] .option-btn:hover, body.theme-white-blue .option-btn:hover{
+  border-color:var(--lav) !important;
+  box-shadow:
+    0 14px 30px rgba(0,0,0,.1) !important,
+    0 0 0 1px color-mix(in srgb, var(--lav) 35%, transparent) !important;
+}
+[data-theme="light"] .option-btn .opt-label, body.theme-white-blue .option-btn .opt-label{
+  background:linear-gradient(100deg,#1a1a1a 0%,#8b6914 45%,#c9a227 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+[data-theme="light"] .option-btn .opt-corner, body.theme-white-blue .option-btn .opt-corner{
+  border-color:color-mix(in srgb, var(--lav) 45%, transparent);box-shadow:0 0 13px color-mix(in srgb, var(--lav) 25%, transparent);
+}
+[data-theme="light"] .option-btn .opt-corner.dot, body.theme-white-blue .option-btn .opt-corner.dot{border-color:color-mix(in srgb, var(--teal) 45%, transparent)}
+[data-theme="light"] .option-btn:hover .opt-corner, body.theme-white-blue .option-btn:hover .opt-corner{
+  border-color:var(--lav);box-shadow:0 0 18px color-mix(in srgb, var(--lav) 40%, transparent);
+}
+[data-theme="light"] .option-btn .opt-effect, body.theme-white-blue .option-btn .opt-effect{color:var(--ink);background:color-mix(in srgb, var(--lav) 10%, var(--card));border-color:color-mix(in srgb, var(--lav) 22%, transparent)}
+[data-theme="light"] .option-btn:hover .opt-effect, body.theme-white-blue .option-btn:hover .opt-effect{color:var(--ink)}
+
+/* 人物名字高亮（各角色稳定颜色，药丸徽章 + 光晕） */
+.char-name{
+  font-family:var(--serif);font-weight:700;position:relative;
+  padding:0 7px;border-radius:7px;text-decoration:none;
+  overflow-wrap:anywhere;white-space:pre-wrap;
+  box-shadow:0 0 14px currentColor;
+}
+.char-name::after{
+  content:"";position:absolute;inset:-1px;border-radius:7px;
+  border:1px solid currentColor;opacity:.5;pointer-events:none;
+}
+[data-theme="light"] .char-name, body.theme-white-blue .char-name{
+  text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:2px;
+  box-shadow:none;
+}
+[data-theme="light"] .char-name::after, body.theme-white-blue .char-name::after{display:none;}
+
+@media (max-width:768px){
+  .option-btn{padding:15px 18px 15px 22px;border-radius:18px}
+  .option-btn .opt-label{font-size:.97rem}
+  .option-btn .opt-effect{font-size:.72rem}
+  .option-btn .opt-corner{width:12px;height:12px;font-size:9px;right:12px;top:12px}
+  .option-btn .opt-corner.bottom-left{left:12px;bottom:12px;}
+  .option-btn .opt-corner.dot.top-left{left:11px;top:11px;}
+  .option-btn .opt-corner.dot.bottom-right{right:11px;bottom:11px;}
+}
 </style>
+
+
 <!-- ===== Supabase 客户端 ===== -->
 <script id="supabase-js" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
@@ -6035,12 +6192,33 @@ function renderGame(){
     coverImg.style.display = "none";
   }
 
-  // 剧情文本
+  // 剧情文本：高亮人名
   const text = g.nodeText || "";
   const bubbles = g.nodeBubbles || [];
-  $("#gameNarration").innerHTML = text.replace(/\n/g, "<br>");
+  const charNames = (state.chars||[]).map(c=>c.name).filter(Boolean);
+  const escapeHtml = (s)=>s.replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const isLightTheme = document.documentElement.dataset.theme==="light" || document.body.classList.contains("theme-white-blue");
+  const namePalette = isLightTheme
+    ? ["#d6336c","#7c3aed","#c2410c","#0f766e","#1d4ed8","#b91c1c","#a16207"]
+    : ["#f28bb0","#b49cff","#f0b35e","#6fd8c9","#8ab4ff","#ff8a80","#c3b1ff"];
+  const colorFor = (name)=>{
+    let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
+    return namePalette[h % namePalette.length];
+  };
+  const highlightNames = (txt)=>{
+    let out = escapeHtml(txt);
+    const names = charNames.slice().sort((a,b)=>b.length-a.length);
+    names.forEach(name=>{
+      if(!name) return;
+      const esc = escapeHtml(name);
+      const escReg = esc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      out = out.replace(new RegExp(`(${escReg})`,'g'), `<span class="char-name" style="color:${colorFor(name)}">$1</span>`);
+    });
+    return out.replace(/\n/g, "<br>");
+  };
+  $("#gameNarration").innerHTML = highlightNames(text);
   $("#comicBubbles").innerHTML = bubbles.map((b,i)=>
-    `<div class="bubble ${i%2?"right":"left"}"><div class="who">${b.who}</div><div class="say">${b.say}</div></div>`
+    `<div class="bubble ${i%2?"right":"left"}"><div class="who"><span class="char-name" style="color:${colorFor(b.who)}">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`
   ).join("");
   const comicBubbles = $("#comicBubbles");
   if(comicBubbles){
@@ -6069,7 +6247,7 @@ function renderGame(){
       // 兼容 AI 返回格式异常的情况：确保有 label/effect
       const label = (o && typeof o === "object" && o.label) ? o.label : (typeof o === "string" ? o : "选项 " + (i+1));
       const effect = (o && typeof o === "object" && o.effect) ? o.effect : "";
-      return `<button class="option-btn" data-i="${i}"><span class="opt-label">${label}</span><span class="opt-effect">${effect}</span></button>`;
+      return `<button class="option-btn" data-i="${i}"><span class="opt-corner top-right" aria-hidden="true"></span><span class="opt-corner dot top-left" aria-hidden="true"></span><span class="opt-corner dot bottom-right" aria-hidden="true"></span><span class="opt-label">${highlightNames(label)}</span><span class="opt-effect">${highlightNames(effect)}</span><span class="opt-corner bottom-left" aria-hidden="true"></span></button>`;
     }).join("");
   }
   html += `
@@ -6090,8 +6268,9 @@ function renderGame(){
       </div>
       <button class="btn btn-gold btn-sm" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页":"生成本段漫画"}</button>
       <button class="btn btn-ghost btn-sm" id="rollbackBtn">剧情回溯</button>
-      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" ${g.generating&&!drawing?"":"disabled"} title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}>${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
-      <button class="btn btn-ghost btn-sm" id="dramaAssistantBtn">剧情AI 助手</button>
+      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}">${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
+    <button class="btn btn-ghost btn-sm" id="dramaAssistantBtn" type="button" aria-label="剧情AI 助手">剧情AI 助手</button>
+
       <button class="btn btn-primary btn-sm" id="saveGameBtn">保存存档</button>
       <button class="btn btn-ghost btn-sm" id="thoughtsBtn">AI 查看角色心声</button>
     </div>
@@ -6189,7 +6368,7 @@ function renderGame(){
     renderGame();
     regenStory();
   });
-  /* 剧情AI助手按钮：备用直接绑定（委托已捕获则跳过，防重复打开） */
+  /* 剧情AI助手按钮：仅保留备用直接绑定；主路径是按钮上的 onclick="openDramaAssistant()" */
   const daBtn = $("#dramaAssistantBtn");
   if(daBtn) daBtn.addEventListener("click", (e)=>{ if(e.__daHandled) return; openDramaAssistant(); });
   const sgBtn = $("#saveGameBtn");
@@ -6560,18 +6739,15 @@ ${fullContext}
   open();
 }
 
-/* 剧情AI助手：文档级委托（不在 renderGame 里绑定，DOM 重建/重挂载都不受影响） */
-console.log("[app] dramaAssistant build c069e10 loaded");
 document.addEventListener("click", (e)=>{
   const t = e.target;
   const btn = t && t.closest ? t.closest("#dramaAssistantBtn") : null;
   if(btn){
-    e.__daHandled = true; // 标记已由委托处理，避免与直接绑定重复打开
-    console.log("[dramaAssistant] delegation click caught, disabled=", btn.disabled);
-    if(btn.disabled){ btn.disabled = false; }
+    e.__daHandled = true;
     openDramaAssistant();
   }
 }, true);
+
 
 /* 重新生成剧情：丢弃当前节点的 AI 文本，重新调用 AI 生成下一段（不改动存档快照/历史） */
 async function regenStory(){
@@ -8867,18 +9043,39 @@ function openDrawer(){
   $("#drawer").classList.add("open"); $("#drawerMask").classList.add("open");
 }
 $("#drawerClose").addEventListener("click",closeDrawer);
-  // 档案抽屉内各区块：点击标题折叠/展开
-  $$("#drawer .drawer-collapse-head").forEach(head=>{
-    const body = document.getElementById(head.dataset.drawerToggle);
-    if(!body) return;
-    head.addEventListener("click",()=>{
-      const arrow = head.querySelector(".collapse-arrow");
-      const collapsed = body.classList.toggle("collapsed");
-      if(arrow) arrow.textContent = collapsed ? "▶" : "▼";
-    });
-  });
-  $("#drawerMask").addEventListener("click",closeDrawer);
+$("#drawer").addEventListener("click",(e)=>{
+  const head = e.target.closest(".drawer-collapse-head");
+  if(!head) return;
+  e.stopPropagation();
+  const body = document.getElementById(head.dataset.drawerToggle);
+  if(!body) return;
+  const arrow = head.querySelector(".collapse-arrow");
+  const expanded = !body.classList.contains("collapsed");
+  if(expanded){
+    body.classList.add("collapsed");
+    body.style.display = "none";
+    if(arrow) arrow.textContent = "▶";
+  } else {
+    body.classList.remove("collapsed");
+    body.style.display = "";
+    if(arrow) arrow.textContent = "▼";
+  }
+});
+$("#drawerMask").addEventListener("click",closeDrawer);
 function closeDrawer(){ $("#drawer").classList.remove("open"); $("#drawerMask").classList.remove("open"); }
+function setDrawerSection(id, forceExpand){
+  const body = document.getElementById(id);
+  if(!body) return;
+  const collapsed = !forceExpand;
+  body.classList.toggle("collapsed", collapsed);
+  const arrow = $("#drawer .drawer-collapse-head[data-drawer-toggle=\""+id+"\"] .collapse-arrow");
+  if(arrow) arrow.textContent = collapsed ? "▶" : "▼";
+}
+function toggleDrawerSection(id){ const b=document.getElementById(id); if(!b) return "missing id: "+id; setDrawerSection(id, !(b && !b.classList.contains("collapsed"))); return b.classList.contains("collapsed") ? "closed" : "open"; }
+function showDrawerSection(id){ setDrawerSection(id, true); }
+function openDrawerSection(id){ $("#drawer").classList.add("open"); $("#drawerMask").classList.add("open"); setDrawerSection(id, true); }
+window.openDrawerSection = openDrawerSection;
+window.toggleDrawerSection = toggleDrawerSection;
 
 function toggleBubbles(){
   const bubbles = $("#comicBubbles");
@@ -9027,7 +9224,7 @@ if(btnBackTop){
     </div>
     <div class="drama-assistant-body">
       <div class="drama-assistant-hint">
-        我可以基于本局全部剧情、世界观、人物关系、存档设定回答你关于故事的任何问题。例如："五十岚虎为什么拒绝公开细则？""拓海现在的好感度是多少？""下一阶段可能会发生什么？"
+        我可以基于本局全部剧情、世界观、人物关系、存档设定回答你关于故事的任何问题。
       </div>
       <div class="drama-assistant-messages" id="dramaAssistantMessages"></div>
       <div class="drama-assistant-input-wrap">
