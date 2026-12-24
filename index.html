@@ -5564,6 +5564,7 @@ function apiLogHtml(){
       </div>
       <div style="font-size:.75rem;color:var(--ink-faint);margin-top:2px">${l.time}${l.status?(' · HTTP '+l.status):''}${l.api?(' · '+l.api):''}</div>
       ${l.message?`<div style="font-size:.75rem;color:var(--ink-soft);margin-top:2px">${l.message}</div>`:''}
+      ${(l.request||l.response)?`<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--ink-soft);font-size:.75rem">查看请求/返回内容</summary><pre style="max-height:260px;overflow:auto;margin:6px 0 0;padding:8px;background:rgba(0,0,0,.04);border-radius:8px;font-size:.72rem;white-space:pre-wrap;word-break:break-all">${l.request?`请求：\n`+l.request:``}${l.response?`\n返回：\n`+l.response:``}</pre></details>`:''}
     </div>`).join("");
 }
 function consoleLogHtml(){
@@ -7186,13 +7187,15 @@ ${isPrologue
 - outlineCheck："正常贴合梗概" / "当前进入分支线（BE/NE/ 隐藏分支），主线暂时搁置"
 规则：剧情推进必须依照【故事梗概】顺序分步推进；进度百分比随剧情推进动态变化；玩家选择分支选项后，进度和阶段描述同步更新。`;
   console.log("[DRAMA API] url=",url,"model=",s.apiTextModel||"");
+  const payload = {model:s.apiTextModel||"", messages:[
+    {role:"system",content:"你是互动漫画AVG的剧情主控，严格输出JSON格式的剧情段落，不要输出非JSON内容。所有角色的台词与行为必须严格贴合其预设人设（说话口吻、核心动机、禁忌雷点、立场、AI记忆、情绪状态），禁止OOC（脱离人设）行为。"},
+    {role:"user",content:prompt}
+  ], temperature:0.7};
+  const requestText = JSON.stringify(payload, null, 2);
   const resp = await fetchWithTimeout(url,{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+(s.apiTextKey||"")},
-    body:JSON.stringify({model:s.apiTextModel||"", messages:[
-      {role:"system",content:"你是互动漫画AVG的剧情主控，严格输出JSON格式的剧情段落，不要输出非JSON内容。所有角色的台词与行为必须严格贴合其预设人设（说话口吻、核心动机、禁忌雷点、立场、AI记忆、情绪状态），禁止OOC（脱离人设）行为。"},
-      {role:"user",content:prompt}
-    ], temperature:0.7})
+    body:JSON.stringify(payload)
   }, 60000);
   if(!resp.ok) throw new Error("HTTP "+resp.status);
   const data = await resp.json();
@@ -7213,7 +7216,7 @@ ${isPrologue
       outlineCheck: "正常贴合梗概"
     };
   }
-  logApiCall({type:"剧情生成",api:url,model:s.apiTextModel||"",time:nowStr(),ok:true,message:"返回剧情段落"});
+  logApiCall({type:"剧情生成",api:url,model:s.apiTextModel||"",time:nowStr(),ok:true,message:"返回剧情段落",request:requestText,response:raw});
   return parsed;
 }
 
