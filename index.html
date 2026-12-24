@@ -1650,10 +1650,13 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .option-btn:hover::after{transform:translateX(140%) skewX(-20deg);opacity:.96}
 .option-btn:hover .opt-corner{transform:scale(1.5);opacity:1;border-color:var(--lav);box-shadow:0 0 20px color-mix(in srgb, var(--lav) 55%, transparent)}
 .option-btn .opt-label{
-  font-family:var(--serif);font-size:1.1rem;font-weight:800;line-height:1.5;color:var(--ink);
+  font-family:var(--serif);font-size:1.1rem;font-weight:800;line-height:1.5;
   letter-spacing:.015em;position:relative;z-index:1;transition:color .24s;
+  background:linear-gradient(100deg,#1a1a1a 0%,#8b6914 45%,#d4af37 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
 }
-.option-btn:hover .opt-label{color:var(--lav)}
+.option-btn:hover .opt-label{-webkit-text-fill-color:transparent;color:transparent}
 .option-btn .opt-effect{
   font-size:.78rem;font-weight:800;color:var(--ink);
   background:color-mix(in srgb, var(--lav) 14%, var(--card));
@@ -1682,7 +1685,9 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
     0 0 0 1px color-mix(in srgb, var(--lav) 35%, transparent) !important;
 }
 [data-theme="light"] .option-btn .opt-label, body.theme-white-blue .option-btn .opt-label{
-  color:var(--ink);
+  background:linear-gradient(100deg,#1a1a1a 0%,#8b6914 45%,#c9a227 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
 }
 [data-theme="light"] .option-btn .opt-corner, body.theme-white-blue .option-btn .opt-corner{
   border-color:color-mix(in srgb, var(--lav) 45%, transparent);box-shadow:0 0 13px color-mix(in srgb, var(--lav) 25%, transparent);
@@ -6268,7 +6273,7 @@ function renderGame(){
       // 兼容 AI 返回格式异常的情况：确保有 label/effect
       const label = (o && typeof o === "object" && o.label) ? o.label : (typeof o === "string" ? o : "选项 " + (i+1));
       const effect = (o && typeof o === "object" && o.effect) ? o.effect : "";
-      return `<button class="option-btn" data-i="${i}"><span class="opt-corner top-right" aria-hidden="true"></span><span class="opt-corner dot top-left" aria-hidden="true"></span><span class="opt-corner dot bottom-right" aria-hidden="true"></span><span class="opt-label" style="color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5); font-weight:500;">${highlightNames(label)}</span><span class="opt-effect" style="color:#fffef2; text-shadow: 0 1px 2px rgba(0,0,0,0.4); font-size:0.85rem;">${highlightNames(effect)}</span><span class="opt-corner bottom-left" aria-hidden="true"></span></button>`;
+      return `<button class="option-btn" data-i="${i}"><span class="opt-corner top-right" aria-hidden="true"></span><span class="opt-corner dot top-left" aria-hidden="true"></span><span class="opt-corner dot bottom-right" aria-hidden="true"></span><span class="opt-label">${highlightNames(label)}</span><span class="opt-effect">${highlightNames(effect)}</span><span class="opt-corner bottom-left" aria-hidden="true"></span></button>`;
     }).join("");
   }
   html += `
