@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -991,10 +992,19 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
 .option-btn{
   text-align:left;padding:16px 20px;background:var(--card);border:1px solid var(--line);
   border-radius:14px;transition:all .16s;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  position:relative;overflow:hidden;
 }
-.option-btn:hover{border-color:var(--rose);background:var(--rose-soft);transform:translateX(4px)}
-.option-btn .opt-label{font-size:.95rem}
-.option-btn .opt-effect{font-size:.75rem;color:var(--ink-faint)}
+.option-btn::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--rose),var(--gold));
+  opacity:0;transition:opacity .16s;
+}
+.option-btn:hover{
+  border-color:var(--rose);background:linear-gradient(135deg,var(--rose-soft),#241416);
+  transform:translateX(4px);box-shadow:0 6px 20px rgba(212,175,55,.18);
+}
+.option-btn:hover::before{opacity:1}
+.option-btn .opt-label{font-size:.95rem;font-weight:500;color:var(--ink)}
+.option-btn .opt-effect{font-size:.75rem;color:var(--ink-faint);background:var(--paper-2);padding:2px 8px;border-radius:999px}
 
 /* 游戏操作区：自定义输入 + 四大功能按钮 */
 .custom-input-wrap{margin-top:14px;display:flex;gap:10px;align-items:flex-end}
@@ -6040,12 +6050,21 @@ function renderGame(){
     coverImg.style.display = "none";
   }
 
-  // 剧情文本
+  // 剧情文本：高亮人名
   const text = g.nodeText || "";
   const bubbles = g.nodeBubbles || [];
-  $("#gameNarration").innerHTML = text.replace(/\n/g, "<br>");
+  const charNames = (state.chars||[]).map(c=>c.name).filter(Boolean);
+  const escapeHtml = (s)=>s.replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const highlightNames = (txt)=>{
+    let out = escapeHtml(txt);
+    charNames.forEach(name=>{
+      if(name) out = out.replace(new RegExp(`(${escapeHtml(name)})`,'g'), `<span class="char-name">$1</span>`);
+    });
+    return out.replace(/\n/g, "<br>");
+  };
+  $("#gameNarration").innerHTML = highlightNames(text);
   $("#comicBubbles").innerHTML = bubbles.map((b,i)=>
-    `<div class="bubble ${i%2?"right":"left"}"><div class="who">${b.who}</div><div class="say">${b.say}</div></div>`
+    `<div class="bubble ${i%2?"right":"left"}"><div class="who"><span class="char-name">${escapeHtml(b.who)}</span></div><div class="say">${highlightNames(b.say)}</div></div>`
   ).join("");
   const comicBubbles = $("#comicBubbles");
   if(comicBubbles){
@@ -6095,7 +6114,7 @@ function renderGame(){
       </div>
       <button class="btn btn-gold btn-sm" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页":"生成本段漫画"}</button>
       <button class="btn btn-ghost btn-sm" id="rollbackBtn">剧情回溯</button>
-      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" ${g.generating?"disabled":""} title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}>${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
+      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}">${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
     <button class="btn btn-ghost btn-sm" id="dramaAssistantBtn" type="button" aria-label="剧情AI 助手">剧情AI 助手</button>
 
       <button class="btn btn-primary btn-sm" id="saveGameBtn">保存存档</button>
