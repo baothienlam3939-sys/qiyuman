@@ -1590,15 +1590,15 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .option-btn{
   position:relative;overflow:hidden;text-align:left;
   padding:20px 26px 20px 30px;border-radius:24px;
-  border:1px solid var(--line);
+  border:1px solid color-mix(in srgb, var(--lav) 40%, var(--line));
   background:
-    radial-gradient(150% 150% at 0% 0%, color-mix(in srgb, var(--lav) 18%, transparent), transparent 55%),
-    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--teal) 14%, transparent), transparent 55%),
-    linear-gradient(135deg, var(--card), var(--paper));
+    radial-gradient(150% 150% at 0% 0%, color-mix(in srgb, var(--lav) 42%, transparent), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--teal) 32%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--card) 80%, var(--lav)), color-mix(in srgb, var(--paper) 78%, var(--teal)));
   box-shadow:
-    0 10px 28px rgba(0,0,0,.18),
-    inset 0 0 0 1px color-mix(in srgb, var(--lav) 12%, transparent),
-    inset 0 0 45px color-mix(in srgb, var(--teal) 6%, transparent);
+    0 10px 28px rgba(0,0,0,.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    inset 0 0 45px color-mix(in srgb, var(--teal) 8%, transparent);
   transition:all .32s cubic-bezier(.34,1.56,.64,1);
   display:flex;flex-direction:column;gap:9px;align-items:flex-start;
   cursor:pointer;
@@ -1664,10 +1664,14 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 .option-btn:hover .opt-effect{background:color-mix(in srgb, var(--teal) 16%, var(--card));border-color:color-mix(in srgb, var(--teal) 45%, transparent);color:var(--ink);transform:translateY(-3px);box-shadow:0 9px 20px rgba(0,0,0,.18)}
 /* 浅色主题微调 */
 [data-theme="light"] .option-btn, body.theme-white-blue .option-btn{
-  border-color:color-mix(in srgb, var(--lav) 22%, var(--line));
+  border-color:color-mix(in srgb, var(--lav) 40%, var(--line));
+  background:
+    radial-gradient(150% 150% at 0% 0%, color-mix(in srgb, var(--lav) 28%, transparent), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, color-mix(in srgb, var(--teal) 22%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--card) 85%, var(--lav)), color-mix(in srgb, var(--paper) 82%, var(--teal)));
   box-shadow:
-    0 6px 18px rgba(0,0,0,.06),
-    inset 0 0 0 1px color-mix(in srgb, var(--lav) 10%, transparent);
+    0 6px 18px rgba(0,0,0,.08),
+    inset 0 0 0 1px color-mix(in srgb, var(--lav) 12%, transparent);
 }
 [data-theme="light"] .option-btn::before, body.theme-white-blue .option-btn::before{opacity:.75 !important}
 [data-theme="light"] .option-btn::after, body.theme-white-blue .option-btn::after{background:linear-gradient(110deg, transparent 28%, color-mix(in srgb, var(--ink) 12%, transparent) 50%, transparent 72%) !important}
@@ -6264,7 +6268,7 @@ function renderGame(){
       // 兼容 AI 返回格式异常的情况：确保有 label/effect
       const label = (o && typeof o === "object" && o.label) ? o.label : (typeof o === "string" ? o : "选项 " + (i+1));
       const effect = (o && typeof o === "object" && o.effect) ? o.effect : "";
-      return `<button class="option-btn" data-i="${i}"><span class="opt-corner top-right" aria-hidden="true"></span><span class="opt-corner dot top-left" aria-hidden="true"></span><span class="opt-corner dot bottom-right" aria-hidden="true"></span><span class="opt-label">${highlightNames(label)}</span><span class="opt-effect">${highlightNames(effect)}</span><span class="opt-corner bottom-left" aria-hidden="true"></span></button>`;
+      return `<button class="option-btn" data-i="${i}"><span class="opt-corner top-right" aria-hidden="true"></span><span class="opt-corner dot top-left" aria-hidden="true"></span><span class="opt-corner dot bottom-right" aria-hidden="true"></span><span class="opt-label" style="color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,0.5); font-weight:500;">${highlightNames(label)}</span><span class="opt-effect" style="color:#fffef2; text-shadow: 0 1px 2px rgba(0,0,0,0.4); font-size:0.85rem;">${highlightNames(effect)}</span><span class="opt-corner bottom-left" aria-hidden="true"></span></button>`;
     }).join("");
   }
   html += `
