@@ -1829,24 +1829,38 @@ body.theme-white-blue .nav-item.active{color:var(--ink)!important;background:lin
 /* 选项区内人物名字高亮样式 */
 .option-btn .opt-label .char-name,
 .option-btn .opt-effect .char-name{
-  padding:1px 6px;
-  border-radius:6px;
-  background:color-mix(in srgb, currentColor 10%, transparent);
+  display:inline-block;
+  padding:1px 7px 3px;
+  border-radius:999px;
+  background:linear-gradient(120deg, color-mix(in srgb, currentColor 14%, transparent), color-mix(in srgb, currentColor 4%, transparent));
   -webkit-text-fill-color: currentColor;
   color: currentColor;
-  border:1px solid color-mix(in srgb, currentColor 45%, transparent);
-  box-shadow:0 1px 4px color-mix(in srgb, currentColor 18%, transparent);
+  box-shadow:0 2px 8px color-mix(in srgb, currentColor 16%, transparent);
+  position:relative;
 }
 .option-btn .opt-label .char-name::after,
 .option-btn .opt-effect .char-name::after{
-  display:none;
+  content:"";
+  position:absolute;
+  top:auto;
+  right:auto;
+  left:50%;
+  bottom:-4px;
+  width:5px;
+  height:5px;
+  transform:translateX(-50%) rotate(45deg);
+  background:currentColor;
+  border:none;
+  opacity:.65;
+  box-shadow:0 0 6px currentColor;
+  pointer-events:none;
 }
 [data-theme="light"] .option-btn .opt-label .char-name,
 body.theme-white-blue .option-btn .opt-label .char-name,
 [data-theme="light"] .option-btn .opt-effect .char-name,
 body.theme-white-blue .option-btn .opt-effect .char-name{
-  background:color-mix(in srgb, currentColor 10%, transparent);
-  box-shadow:0 1px 4px color-mix(in srgb, currentColor 18%, transparent);
+  background:linear-gradient(120deg, color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 3%, transparent));
+  box-shadow:0 2px 8px color-mix(in srgb, currentColor 14%, transparent);
 }
 </style>
 
