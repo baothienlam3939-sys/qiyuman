@@ -36,8 +36,23 @@
   --overlay:rgba(0,0,0,.6);
   --text-on-dark:#FFFFFF;
   --muted-on-dark:#B7AEC4;
+  /* 新增游戏区主题变量（深色默认） */
+  --ui-card-bg:rgba(30,38,56,.55);
+  --ui-card-border:rgba(180,156,255,.18);
+  --ui-text-main:#eceef7;
+  --ui-text-muted:#9aa3c0;
+  --ui-glow-purple:rgba(180,156,255,.25);
+  --ui-glow-blue:rgba(91,143,214,.22);
+  --ui-glow-pink:rgba(244,114,182,.18);
 }
 [data-theme="light"]{
+  --ui-card-bg:rgba(255,255,255,.65);
+  --ui-card-border:rgba(120,160,220,.22);
+  --ui-text-main:#2c3a55;
+  --ui-text-muted:#7a87a3;
+  --ui-glow-purple:rgba(120,160,220,.22);
+  --ui-glow-blue:rgba(91,143,214,.22);
+  --ui-glow-pink:rgba(244,114,182,.18);
   --sidebar-gradient:linear-gradient(180deg,#FDF2F8 0%,#FAE8F0 100%);
   --paper:#F7F9FC;
   --paper-2:#FFFFFF;
@@ -90,8 +105,15 @@ body.theme-white-blue{
   --overlay:rgba(26,42,58,.35);
   --text-on-dark:#1A2A3A;
   --muted-on-dark:#7B9CA8;
+  --ui-card-bg:rgba(255,255,255,.65);
+  --ui-card-border:rgba(120,160,220,.22);
+  --ui-text-main:#2c3a55;
+  --ui-text-muted:#7a87a3;
+  --ui-glow-purple:rgba(120,160,220,.22);
+  --ui-glow-blue:rgba(91,143,214,.22);
+  --ui-glow-pink:rgba(244,114,182,.18);
 }
-*{box-sizing:border-box;margin:0;padding:0}
+* {box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
   font-family:var(--sans);
@@ -930,10 +952,6 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   padding:0; 
 }
 .comic-stage img{max-width:100%;max-height:80vh;width:auto;height:auto;object-fit:contain;display:block}
-.game-shell > .comic-stage{height:var(--comic-h,80vh);}
-@media (min-width:769px){
-  .game-shell:not(.layout-side) > .comic-stage{width:var(--comic-w,42%);}
-}
 
 @media (min-width:769px){
   .game-shell.layout-side{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);align-items:start}
@@ -1107,163 +1125,341 @@ body.theme-white-blue .comic-size-bar span{color:#7a5c1a;text-shadow:0 0 12px rg
 .option-btn .opt-label{font-size:.95rem;font-weight:500;color:var(--ink)}
 .option-btn .opt-effect{font-size:.75rem;color:var(--ink-faint);background:var(--paper-2);padding:2px 8px;border-radius:999px}
 
-/* 游戏操作区：自定义输入 + 四大功能按钮 */
-.custom-input-wrap{margin-top:14px;display:flex;gap:10px;align-items:flex-end}
-.custom-input-wrap .field{flex:1;min-width:0}
-.game-action-row{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-.game-action-row .btn{flex:0 0 auto;min-width:110px;text-align:center;white-space:nowrap}
+/* 游戏操作区：少女精致简约 - 自定义输入 + 功能按钮 */
+.custom-input-wrap{
+  margin-top:16px;display:flex;gap:10px;align-items:stretch;
+}
+.custom-input-wrap .field{
+  flex:1;min-width:0;min-height:44px;padding:10px 14px;
+  border-radius:11px;font-size:.84rem;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+[data-theme="dark"] .custom-input-wrap .field,
+body.theme-dark-pink .custom-input-wrap .field{
+  background:rgba(22,15,22,.55);border-color:rgba(255,255,255,.12);
+}
+.custom-input-wrap .field:focus{
+  border-color:rgba(212,175,55,.55);
+  box-shadow:0 0 0 3px rgba(212,175,55,.10), inset 0 1px 0 rgba(255,255,255,.9);
+  outline:none;
+}
+.custom-input-wrap #submitChoiceBtn{
+  min-height:44px;padding:7px 16px;border-radius:11px;font-size:.8rem;font-weight:700;
+  white-space:nowrap;flex:0 0 auto;
+  border:none;
+  background:linear-gradient(135deg,#c46aa9 0%, #b95e94 100%);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(184,86,116,.24);
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.custom-input-wrap #submitChoiceBtn:hover:not(:disabled){
+  transform:translateY(-1px);filter:brightness(1.05);
+  box-shadow:0 8px 18px rgba(184,86,116,.28);
+}
+.custom-input-wrap #submitChoiceBtn:active:not(:disabled){transform:translateY(0)}
+.custom-input-wrap #submitChoiceBtn:disabled{opacity:.48;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 
-/* AI 备注与进度条卡片统一风格 */
-.ai-notes-wrap,.story-progress-wrap{margin-top:14px;padding:14px;background:rgba(26,42,58,.04);border:1px solid var(--line);border-radius:14px}
-.ai-notes-wrap > div:first-child,.story-progress-wrap > div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.ai-notes-wrap strong,.story-progress-wrap strong{font-size:.85rem;color:var(--ink-soft)}
-.ai-notes-wrap textarea{width:100%;resize:vertical}
-.ai-notes-wrap .btn,.story-progress-wrap .btn{margin-top:8px;padding:8px 14px;font-size:.85rem}
-
-/* 游戏按钮：小、圆润、紧凑（含漫画生成模式切换与进度区按钮） */
-.game-action-row .btn,
-.custom-input-wrap .btn,
-.ai-notes-wrap .btn,
-.story-progress-wrap .btn,
-.comic-mode-group .btn{
-  padding:5px 10px;
-  font-size:.72rem;
-  font-weight:600;
-  line-height:1.35;
-  border-radius:10px;
-  transition:all .22s cubic-bezier(.4,0,.2,1);
-  box-shadow:inset 0 0 0 1px transparent;
-}
-.game-action-row .btn,
-.custom-input-wrap .btn{
-  gap:5px;
-}
-.game-action-row .btn:active,
-.custom-input-wrap .btn:active{transform:scale(.96)}
-.game-action-row .btn:hover,
-.custom-input-wrap .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(150,80,120,.25)}
-.game-action-row .btn:disabled,
-.custom-input-wrap .btn:disabled,
-.ai-notes-wrap .btn:disabled,
-.story-progress-wrap .btn:disabled,
-.comic-mode-group .btn:disabled{
-  opacity:.45;
-  cursor:not-allowed;
-  transform:none!important;
-  box-shadow:none!important;
-}
-/* 漫画生成模式：左右切换的分段开关（手动 | 自动） */
-.comic-mode-group{
-  display:inline-flex;align-items:center;gap:2px;
-  padding:3px;border:1px solid var(--line);border-radius:12px;
-  background:linear-gradient(180deg,var(--surface),var(--paper));
-  box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.6);
+/* 操作按钮区 */
+.game-action-row{
+  margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:stretch;
+  padding:12px 10px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,252,253,.88),rgba(255,247,250,.6));
+  border:1px solid rgba(196,150,172,.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.7),
+    inset 0 0 26px rgba(212,175,55,.06),
+    0 4px 14px rgba(186,120,150,.10);
   position:relative;overflow:hidden;
 }
-.comic-mode-btn{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:4px 10px;border-radius:9px;border:1px solid transparent;
-  background:transparent;color:var(--ink-faint);
-  font-size:.7rem;font-weight:600;line-height:1.3;white-space:nowrap;
-  cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);
+/* 流动光带 */
+.game-action-row::before{
+  content:"";position:absolute;inset:-30% -20%;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,0) 30%,rgba(236,217,138,.22) 46%,rgba(255,255,255,.5) 50%,rgba(236,217,138,.2) 54%,transparent 70%);
+  transform:translateX(-120%);
+  animation:flowShine 6s linear infinite;
+  pointer-events:none;z-index:0;
+}
+@keyframes flowShine{100%{transform:translateX(320%)}}
+/* 内层描边 + 四角花饰 */
+.game-action-row::after{
+  content:"";position:absolute;inset:4px;border-radius:10px;
+  border:1px dashed rgba(212,86,116,.18);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+  background:
+    radial-gradient(circle at 7px 7px, rgba(212,175,55,.55) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at calc(100% - 7px) 7px, rgba(212,175,55,.55) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 7px calc(100% - 7px), rgba(212,86,116,.45) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), rgba(212,86,116,.45) 0 1.6px, transparent 2.2px);
+  background-repeat:no-repeat;
+  pointer-events:none;z-index:0;
+}
+[data-theme="dark"] .game-action-row,
+body.theme-dark-pink .game-action-row{
+  background:linear-gradient(180deg,rgba(38,28,42,.62),rgba(30,22,34,.45));
+  border-color:rgba(255,255,255,.10);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04), 0 4px 16px rgba(0,0,0,.22);
+}
+[data-theme="dark"] .game-action-row::after,
+body.theme-dark-pink .game-action-row::after{
+  border-color:rgba(255,255,255,.07);
+  box-shadow:none;
+}
+.game-action-row > *{position:relative;z-index:1}
+
+/* 按钮排列顺序（电脑/手机共用） */
+.game-action-row .comic-mode-group{order:1}
+.game-action-row #genComicBtn{order:2}
+.game-action-row #rollbackBtn{order:3}
+.game-action-row #dramaAssistantBtn{order:4}
+.game-action-row #regenStoryBtn{order:5}
+.game-action-row #saveGameBtn{order:6}
+.game-action-row #thoughtsBtn{order:7}
+
+/* 统一基准 */
+.game-action-row .btn{
   position:relative;
+  min-height:40px;padding:7px 15px;
+  font-size:.8rem;line-height:1.25;font-weight:500;
+  border-radius:11px;white-space:nowrap;
+  justify-content:center;text-align:center;
+  transition:transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease, filter .18s ease;
+  flex:0 0 auto;max-width:100%;
+  z-index:1;
 }
-.comic-mode-btn svg{width:13px;height:13px;flex:none;transition:transform .25s}
-.comic-mode-btn:hover:not(:disabled){background:var(--rose-soft);color:var(--rose-deep);transform:translateY(-1px)}
-.comic-mode-btn:hover:not(:disabled) svg{transform:rotate(-8deg)}
+.game-action-row .btn:hover:not(:disabled){transform:translateY(-1px)}
+.game-action-row .btn:active:not(:disabled){transform:translateY(0)}
+.game-action-row .btn:disabled{opacity:.48;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* 主按钮：金色（生成/重绘漫画）带流光 */
+.game-action-row .btn-gold{
+  border:none;border-radius:12px;
+  padding:7px 18px;font-size:.82rem;font-weight:700;letter-spacing:.02em;
+  background:linear-gradient(135deg,#f2e3a1 0%, #e2c86c 38%, #cfa93a 100%);
+  color:#3a2b08;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(120,86,10,.16),
+    0 5px 16px rgba(212,175,55,.26);
+  position:relative;overflow:hidden;
+}
+.game-action-row .btn-gold::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%, rgba(255,255,255,.5) 42%, rgba(255,255,255,.18) 58%, transparent 100%);
+  transform:translateX(-130%) skewX(-20deg);
+  animation:sheenSweep 2.2s ease-in-out infinite;pointer-events:none;
+}
+@keyframes sheenSweep{
+  0%{transform:translateX(-130%) skewX(-20deg)}
+  32%{transform:translateX(130%) skewX(-20deg)}
+  100%{transform:translateX(130%) skewX(-20deg)}
+}
+.game-action-row .btn-gold:hover:not(:disabled){
+  transform:translateY(-1px);filter:brightness(1.04);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.7),
+    0 9px 22px rgba(212,175,55,.32);
+}
+
+/* 次要主色：保存/提交 */
+.game-action-row .btn-primary,
+.custom-input-wrap .btn-primary{
+  border:none;border-radius:11px;font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), 0 4px 12px rgba(184,86,116,.18);
+}
+.game-action-row .btn-primary:hover:not(:disabled),
+.custom-input-wrap .btn-primary:hover:not(:disabled){
+  transform:translateY(-1px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.32), 0 8px 18px rgba(184,86,116,.24);
+}
+
+/* 幽灵按钮：次要功能 */
+.game-action-row .btn-ghost{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,248,251,.28));
+  border:1px solid rgba(172,140,158,.36);
+  color:var(--ink-soft);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 2px rgba(212,175,55,.05), 0 1px 3px rgba(140,90,120,.05);
+}
+.game-action-row .btn-ghost::before{
+  content:"";position:absolute;top:5px;right:6px;width:3px;height:3px;border-radius:50%;
+  background:rgba(212,86,116,.42);opacity:.5;
+  transition:opacity .18s ease,transform .18s ease;pointer-events:none;
+}
+.game-action-row .btn-ghost::after{
+  content:"";position:absolute;top:0;left:0;width:55%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+  transform:translateX(-130%) skewX(-18deg);pointer-events:none;
+}
+.game-action-row .btn-ghost:hover:not(:disabled)::after{animation:sheenSweep .85s ease}
+.game-action-row .btn-ghost:hover:not(:disabled)::before{opacity:1;transform:scale(1.4)}
+.game-action-row .btn-ghost:hover:not(:disabled){
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,241,247,.6));
+  border-color:rgba(196,106,169,.48);
+  color:var(--rose-deep);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px rgba(184,86,116,.12);
+}
+[data-theme="dark"] .game-action-row .btn-ghost,
+body.theme-dark-pink .game-action-row .btn-ghost{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border-color:rgba(255,255,255,.16);
+  color:rgba(245,235,240,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+[data-theme="dark"] .game-action-row .btn-ghost:hover:not(:disabled),
+body.theme-dark-pink .game-action-row .btn-ghost:hover:not(:disabled){
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.28);
+  color:#fff;
+}
+
+/* 切换组：手动/自动 连体胶囊 */
+.comic-mode-group{
+  position:relative;
+  display:inline-flex;align-items:stretch;gap:0;flex:0 0 auto;
+  padding:3px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(252,240,246,.5));
+  border:1px solid rgba(172,140,158,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 2px 6px rgba(140,90,120,.06);
+}
+[data-theme="dark"] .comic-mode-group, body.theme-dark-pink .comic-mode-group{
+  background:rgba(30,22,34,.6);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:none;
+}
+.comic-mode-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:34px;min-width:78px;padding:6px 12px;
+  border-radius:9px;border:1px solid transparent;
+  background:transparent;color:var(--ink-faint);
+  font-size:.76rem;font-weight:700;line-height:1.2;white-space:nowrap;
+  cursor:pointer;transition:all .18s ease;
+  position:relative;z-index:1;
+}
+.comic-mode-btn svg{width:14px;height:14px;flex:none;opacity:.85}
+.comic-mode-btn:hover:not(:disabled){background:rgba(212,86,116,.06);color:var(--rose-deep)}
 .comic-mode-btn.is-active{
-  background:linear-gradient(135deg,var(--gold-soft),var(--gold));
-  border-color:rgba(212,175,55,.65);
-  color:#2b2110;
-  box-shadow:0 4px 12px rgba(212,175,55,.4),inset 0 0 0 1px rgba(255,255,255,.35);
+  background:linear-gradient(135deg,var(--rose-deep),#d46a86);
+  color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), 0 4px 10px rgba(184,86,116,.22);
 }
-.comic-mode-btn.is-active svg{transform:scale(1.06)}
-.comic-mode-btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
-.comic-mode-group:has(.comic-mode-btn.is-active){border-color:rgba(212,175,55,.5)}
-.story-progress-wrap .btn{
-  margin-top:6px;
-  padding:3px 10px;
-  font-size:.68rem;
-  border-radius:999px;
-  background:var(--surface);
+.comic-mode-btn.is-active::after{
+  content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:12px;height:2px;border-radius:2px;background:rgba(255,255,255,.7);pointer-events:none;
 }
-/* 重新生成剧情：细线按钮，悬停偏金色 */
+.comic-mode-btn.is-active svg{opacity:1}
+.comic-mode-btn:disabled{opacity:.45;cursor:not-allowed}
+.comic-mode-group .comic-mode-btn + .comic-mode-btn{margin-left:2px}
+
+/* 重新生成剧情：虚线弱提示 */
 #regenStoryBtn{
-  border-style:dashed;
-  border-color:rgba(212,175,55,.45);
-  color:var(--gold);
+  border-style:dashed;border-color:rgba(212,175,55,.5);color:#a07a1a;
 }
+[data-theme="dark"] #regenStoryBtn, body.theme-dark-pink #regenStoryBtn{color:#e8cf86;border-color:rgba(212,175,55,.4)}
 #regenStoryBtn:hover:not(:disabled){
-  border-style:solid;
-  border-color:var(--gold);
-  background:linear-gradient(135deg,rgba(212,175,55,.18),rgba(212,175,55,.05));
-  color:var(--gold-bright);
-  box-shadow:0 6px 16px rgba(212,175,55,.25);
+  border-style:solid;background:rgba(212,175,55,.06);border-color:rgba(212,175,55,.7);color:#8a6510;
 }
-#regenStoryBtn:disabled{opacity:.45;cursor:not-allowed}
+[data-theme="dark"] #regenStoryBtn:hover:not(:disabled), body.theme-dark-pink #regenStoryBtn:hover:not(:disabled){
+  background:rgba(212,175,55,.1);color:#ffe9a6;
+}
+
 .option-btn{padding:9px 13px;font-size:.8rem;border-radius:12px}
 .option-btn .opt-effect{font-size:.68rem}
 .option-btn .opt-label{font-size:.82rem}
 
-/* 响应式：手机端改为严格 2 列网格，整齐对齐 */
-@media (max-width:768px){
-  .custom-input-wrap{flex-direction:column;align-items:stretch;gap:6px}
-  .custom-input-wrap .btn{width:100%;justify-content:center;min-height:32px}
-  .custom-input-wrap .field{min-height:32px;font-size:.8rem}
+/* AI备注区 */
+.ai-notes-wrap{
+  margin-top:16px;padding:14px 16px;
+  background:rgba(255,250,252,.5);
+  border:1px solid var(--line-faint, rgba(180,160,170,.28));
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.035);
+  position:relative;overflow:hidden;
+}
+.ai-notes-wrap::before{
+  content:"";position:absolute;top:0;left:0;width:6px;height:100%;
+  background:linear-gradient(180deg,rgba(212,175,55,.45),rgba(212,86,116,.35));
+  border-radius:6px 0 0 6px;pointer-events:none;
+}
+[data-theme="dark"] .ai-notes-wrap, body.theme-dark-pink .ai-notes-wrap{
+  background:rgba(38,28,42,.42);
+  border-color:rgba(255,255,255,.08);
+  box-shadow:0 2px 10px rgba(0,0,0,.16);
+}
+.ai-notes-wrap .ai-notes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.ai-notes-title{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink);font-weight:700}
+.ai-notes-title::before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--gold-soft),var(--gold));box-shadow:0 0 0 3px rgba(212,175,55,.1);flex:none}
+.ai-notes-sub{font-size:.72rem;color:var(--ink-faint);line-height:1.5}
+.ai-notes-wrap textarea.field{
+  width:100%;resize:vertical;min-height:82px;padding:11px 13px;
+  border-radius:11px;font-size:.82rem;line-height:1.75;
+  background:rgba(255,255,255,.72);border:1px solid var(--line);
+  transition:border-color .2s, box-shadow .2s;
+}
+[data-theme="dark"] .ai-notes-wrap textarea.field, body.theme-dark-pink .ai-notes-wrap textarea.field{background:rgba(20,14,24,.35)}
+.ai-notes-wrap textarea.field:focus{border-color:rgba(212,175,55,.5);box-shadow:0 0 0 3px rgba(212,175,55,.08);outline:none}
+.ai-notes-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.ai-notes-actions .btn{
+  min-height:34px;padding:5px 12px;font-size:.74rem;border-radius:10px;
+  min-width:84px;
+}
+.ai-notes-actions .btn-ghost{background:transparent;border:1px solid rgba(140,120,130,.35);color:var(--ink-soft)}
+.ai-notes-actions .btn-ghost:hover:not(:disabled){background:rgba(212,86,116,.06);border-color:rgba(184,86,116,.35);color:var(--ink)}
+.ai-notes-actions .btn-primary{border:none;font-weight:700}
 
-  /* 按钮区：每行固定两列，宽度完全对齐，间距一致 */
+/* 响应式适配 */
+@media (max-width:768px){
+  .custom-input-wrap{flex-direction:column;align-items:stretch;gap:8px}
+  .custom-input-wrap .field{min-height:44px;font-size:.84rem}
+  .custom-input-wrap #submitChoiceBtn{width:100%;min-height:44px;justify-content:center;font-size:.82rem}
+
   .game-action-row{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:6px;
+    gap:7px;
     width:100%;
-    margin-top:8px;
+    margin-top:12px;
+    padding:12px 9px;
+    border-radius:14px;
   }
   .game-action-row .btn{
     width:100%;max-width:100%;min-width:0;
-    justify-content:center;align-items:center;gap:4px;
-    padding:7px 6px;font-size:.7rem;font-weight:600;
-    line-height:1.25;white-space:normal;text-align:center;
+    min-height:44px;
+    padding:8px 6px;
+    font-size:.74rem;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     border-radius:11px;
   }
-  /* 漫画生成模式：占满整行，左右分段两等分 */
-  .comic-mode-group{
-    grid-column:1 / -1;
-    display:grid;grid-template-columns:1fr 1fr;gap:2px;
-    width:100%;max-width:none;
-    padding:3px;border-radius:11px;
+  .game-action-row .btn-gold{font-size:.78rem;border-radius:12px}
+
+  .game-action-row .comic-mode-group{
+    grid-column:1 / -1;order:1;
+    display:grid;grid-template-columns:1fr 1fr;gap:0;
+    width:100%;padding:3px;border-radius:12px;
   }
+  .comic-mode-group .comic-mode-btn + .comic-mode-btn{margin-left:0}
   .comic-mode-btn{
-    justify-content:center;padding:6px 4px;font-size:.7rem;gap:4px;
+    min-width:0;min-height:44px;justify-content:center;padding:7px 6px;font-size:.75rem;gap:6px;
     border-radius:9px;
   }
-  .comic-mode-btn svg{width:13px;height:13px}
+  .comic-mode-btn svg{width:14px;height:14px}
 
-  /* 整行按钮：生成漫画、重新生成剧情、保存存档、查看心声 */
-  .game-action-row #genComicBtn,
-  .game-action-row #saveGameBtn,
-  .game-action-row #thoughtsBtn,
-  .game-action-row #regenStoryBtn{
-    grid-column:1 / -1;
-    padding:8px 6px;font-size:.74rem;
-  }
-  /* 两列按钮：回溯 / AI 助手 */
-  .game-action-row #rollbackBtn,
-  .game-action-row #dramaAssistantBtn{
-    grid-column:auto;
-  }
-  .game-action-row #dramaAssistantBtn{
-    opacity:1;
-    cursor:pointer;
-    pointer-events:auto;
-  }
-  .story-progress-wrap{padding:10px;border-radius:12px}
-  .story-progress-wrap .btn{width:100%;margin-top:6px}
-  .ai-notes-wrap{padding:10px;border-radius:12px}
-  .ai-notes-wrap .btn{flex:1 1 auto;min-height:30px;padding:6px 10px;font-size:.7rem}
-}
+  .game-action-row #genComicBtn{grid-column:1 / -1;order:2;min-height:46px;font-size:.8rem}
+  .game-action-row #rollbackBtn{grid-column:1 / 2;order:3}
+  .game-action-row #dramaAssistantBtn{grid-column:2 / 3;order:4}
+  .game-action-row #regenStoryBtn{grid-column:1 / -1;order:5}
+  .game-action-row #saveGameBtn{grid-column:1 / 2;order:6}
+  .game-action-row #thoughtsBtn{grid-column:2 / 3;order:7}
 
-.game-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--ink-faint)}
+
+  .ai-notes-wrap{padding:12px;border-radius:12px}
+  .ai-notes-wrap .ai-notes-head{flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:10px}
+  .ai-notes-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ai-notes-actions .btn{width:100%;min-width:0;min-height:44px;font-size:.76rem}
+  .story-progress-wrap{width:100%;margin-top:6px}
+}.game-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:.8rem;color:var(--ink-faint)}
 .game-meta b{color:var(--ink)}
 
 /* 抽屉 */
@@ -1861,6 +2057,101 @@ body.theme-white-blue .option-btn .opt-label .char-name,
 body.theme-white-blue .option-btn .opt-effect .char-name{
   background:linear-gradient(120deg, color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 3%, transparent));
   box-shadow:0 2px 8px color-mix(in srgb, currentColor 14%, transparent);
+}
+/* ===== 游戏交互区重新设计 ===== */
+.game-text{position:relative;border-radius:16px;padding:20px 22px;min-height:96px;overflow:hidden;border:1px solid var(--ui-card-border);background:linear-gradient(180deg,var(--ui-card-bg),var(--ui-card-bg));box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4)}
+.game-text::before{content:"";position:absolute;top:0;left:0;bottom:0;width:3px;background:linear-gradient(180deg,rgba(244,114,182,.9),rgba(180,156,255,.9));opacity:.5;border-radius:3px 0 0 3px;pointer-events:none}
+.game-text .narration{font-size:1.02rem;line-height:1.75;color:var(--ui-text-main);position:relative;z-index:1}
+.game-text .aside{font-size:.8rem;color:var(--ui-text-muted);margin-top:8px;position:relative;z-index:1}
+.game-text .narration .char-name{display:inline-block;padding:0 6px;border-radius:6px;background:rgba(180,156,255,.12);margin:0 2px;font-weight:600}
+[data-theme="light"] .game-text .narration .char-name,
+body.theme-white-blue .game-text .narration .char-name{background:rgba(180,156,255,.08)}
+.bubble{max-width:85%;padding:10px 14px;border-radius:14px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.bubble.left{background:linear-gradient(180deg,rgba(120,160,220,.12),rgba(120,160,220,.08));border:1px solid rgba(120,160,220,.18);border-bottom-left-radius:4px}
+.bubble.right{background:linear-gradient(180deg,rgba(244,114,182,.10),rgba(244,114,182,.06));border:1px solid rgba(244,114,182,.16);border-bottom-right-radius:4px}
+.bubble .who{font-size:.75rem;margin-bottom:2px;font-weight:600;color:var(--ui-text-main)}
+.bubble .say{font-size:.92rem;line-height:1.6;color:var(--ui-text-main)}
+.option-btn{position:relative;overflow:hidden;border-radius:14px;padding:12px 14px;border:1px solid var(--ui-card-border);background:var(--ui-card-bg);transition:all .2s ease;cursor:pointer;text-align:left;min-height:52px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.option-btn:hover{border-color:rgba(212,175,55,.4);box-shadow:0 6px 20px rgba(212,175,55,.15);transform:translateY(-1px);opacity:.95}
+.option-btn .opt-label{font-size:.95rem;font-weight:600;color:var(--ui-text-main)}
+.option-btn .opt-effect{font-size:.75rem;color:var(--ui-text-muted);background:rgba(180,156,255,.08);padding:2px 8px;border-radius:999px;align-self:flex-start}
+.option-btn .opt-corner{position:absolute;pointer-events:none}
+.option-btn .opt-corner.dot{width:6px;height:6px;border-radius:50%;background:rgba(180,156,255,.4)}
+.option-btn .opt-corner.top-right{top:8px;right:8px}
+.option-btn .opt-corner.bottom-left{bottom:8px;left:8px}
+.option-btn .opt-corner.dot.top-left{left:8px;top:8px}
+.option-btn .opt-corner.dot.bottom-right{right:8px;bottom:8px}
+.game-action-row{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:stretch;padding:12px 10px;border-radius:16px;background:var(--ui-card-bg);border:1px solid var(--ui-card-border);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
+.game-action-row::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 0%,rgba(236,217,138,.12) 50%,transparent 100%);background-size:200% 100%;animation:actionFlow 4s linear infinite;pointer-events:none;z-index:0}
+@keyframes actionFlow{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.game-action-row::after{content:"";position:absolute;inset:4px;border-radius:12px;border:1px dashed rgba(180,156,255,.15);pointer-events:none;z-index:0}
+.game-action-row > *{position:relative;z-index:1}
+.game-action-row .btn{min-height:38px;padding:7px 15px;font-size:.8rem;line-height:1.25;font-weight:500;border-radius:12px;white-space:nowrap;justify-content:center;text-align:center;transition:all .18s ease;flex:0 0 auto;max-width:100%}
+.game-action-row .btn:hover:not(:disabled){transform:translateY(-1px)}
+.game-action-row .btn:active:not(:disabled){transform:translateY(0)}
+.game-action-row .btn:disabled{opacity:.48;cursor:not-allowed;transform:none!important}
+.game-action-row .btn-gold{border:none;border-radius:12px;padding:7px 18px;font-size:.82rem;font-weight:700;background:linear-gradient(135deg,#f2e3a1 0%,#e2c86c 45%,#cfa93a 100%);color:#3a2b08;box-shadow:0 4px 14px rgba(212,175,55,.25),inset 0 0 0 1px rgba(255,255,255,.4);position:relative;overflow:hidden}
+.game-action-row .btn-gold::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.4) 50%,transparent 100%);transform:translateX(-120%);animation:sheenSweep 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes sheenSweep{0%{transform:translateX(-120%)}50%{transform:translateX(120%)}100%{transform:translateX(120%)}}
+.game-action-row .btn-primary{border:none;border-radius:12px;font-weight:700;background:linear-gradient(135deg,#6f7fd6,#5b8fd6);color:#fff;box-shadow:0 4px 12px rgba(91,143,214,.25),inset 0 0 0 1px rgba(255,255,255,.3)}
+.game-action-row .btn-ghost{background:transparent;border:1px solid var(--ui-card-border);color:var(--ui-text-muted);border-radius:12px}
+.game-action-row .btn-ghost:hover:not(:disabled){border-color:rgba(212,175,55,.5);color:var(--ui-text-main);background:rgba(212,175,55,.06)}
+.custom-input-wrap{display:flex;gap:6px;align-items:flex-end}
+.custom-input-wrap .field{flex:1;border-radius:12px;border:1px solid var(--ui-card-border);background:var(--ui-card-bg);padding:8px 10px;font-size:.8rem;color:var(--ui-text-main);transition:all .2s}
+.custom-input-wrap .field:focus{outline:none;border-color:rgba(212,175,55,.5);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.ai-notes-wrap{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--ui-card-bg);border:1px solid var(--ui-card-border);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
+.ai-notes-wrap textarea.field{width:100%;resize:vertical;min-height:80px;border-radius:12px;border:1px solid var(--ui-card-border);background:rgba(180,156,255,.05);padding:10px 12px;font-size:.82rem;color:var(--ui-text-main);transition:all .2s}
+.story-progress-wrap{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--ui-card-bg);border:1px solid var(--ui-card-border);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
+#storyProgressBar{height:100%;border-radius:3px;background:linear-gradient(90deg,#d9a45f,#f0c98a)!important;box-shadow:0 0 8px rgba(212,175,55,.35);transition:width .3s ease}
+
+/* ===== 手机端适配 ===== */
+@media (max-width:768px){
+  .game-text{padding:16px 16px;border-radius:14px}
+  .game-text .narration{font-size:.95rem;line-height:1.7}
+  .game-text .aside{font-size:.75rem}
+  .bubble{max-width:88%;padding:8px 12px;border-radius:12px}
+  .bubble .who{font-size:.7rem}
+  .bubble .say{font-size:.85rem;line-height:1.55}
+  .option-btn{padding:10px 12px;border-radius:12px;min-height:48px}
+  .option-btn .opt-label{font-size:.85rem}
+  .option-btn .opt-effect{font-size:.68rem}
+  .custom-input-wrap{flex-direction:column;align-items:stretch;gap:8px}
+  .custom-input-wrap .field{min-height:44px;font-size:.82rem}
+  .custom-input-wrap #submitChoiceBtn{width:100%;min-height:44px;justify-content:center;font-size:.8rem}
+  .game-action-row{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    width:100%;
+    margin-top:12px;
+    padding:10px 8px;
+    border-radius:14px;
+  }
+  .game-action-row .btn{
+    width:100%;max-width:100%;min-width:0;
+    min-height:44px;
+    padding:8px 6px;
+    font-size:.74rem;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    border-radius:12px;
+  }
+  .game-action-row .comic-mode-group{
+    grid-column:1 / -1;order:1;
+    display:grid;grid-template-columns:1fr 1fr;gap:0;
+    width:100%;padding:3px;border-radius:12px;
+  }
+  .comic-mode-btn{min-width:0;min-height:44px;justify-content:center;padding:7px 6px;font-size:.72rem;gap:5px;border-radius:9px}
+  .comic-mode-btn svg{width:13px;height:13px}
+  .game-action-row #genComicBtn{grid-column:1 / -1;order:2;min-height:46px;font-size:.8rem}
+  .game-action-row #rollbackBtn{grid-column:1 / 2;order:3}
+  .game-action-row #dramaAssistantBtn{grid-column:2 / 3;order:4}
+  .game-action-row #regenStoryBtn{grid-column:1 / -1;order:5}
+  .game-action-row #saveGameBtn{grid-column:1 / 2;order:6}
+  .game-action-row #thoughtsBtn{grid-column:2 / 3;order:7}
+  .ai-notes-wrap{padding:12px;border-radius:14px}
+  .ai-notes-wrap textarea.field{min-height:70px;font-size:.78rem}
+  .story-progress-wrap{padding:12px;border-radius:14px}
+  .story-progress-wrap{width:100%;margin-top:6px}
 }
 </style>
 
@@ -6390,38 +6681,37 @@ function renderGame(){
     }).join("");
   }
   html += `
-    <div class="custom-input-wrap" style="margin-top:10px;display:flex;gap:6px;align-items:flex-end;">
-      <input type="text" id="customChoiceInput" class="field" style="flex:1;padding:6px 10px;font-size:.8rem;min-height:28px" ${g.generating||drawing?"disabled":""} placeholder="自定义接下来的行动或台词（例如：假意安抚、悄悄藏起证据、当众拆穿他）">
-      <button class="btn btn-primary btn-sm" id="submitChoiceBtn" ${g.generating||drawing?"disabled":""} style="padding:6px 10px;font-size:.75rem;min-height:28px">提交选择</button>
+    <div class="custom-input-wrap">
+      <input type="text" id="customChoiceInput" class="field" ${g.generating||drawing?"disabled":""} placeholder="自定义接下来的行动或台词（例如：假意安抚、悄悄藏起证据、当众拆穿他）">
+      <button class="btn btn-primary" id="submitChoiceBtn" ${g.generating||drawing?"disabled":""}>提交选择</button>
     </div>
-    <div class="game-action-row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;">
+    <div class="game-action-row">
       <div role="group" aria-label="漫画生成模式" class="comic-mode-group">
         <button class="comic-mode-btn ${state.settings.comicAutoGenerate!==true?"is-active":""}" id="comicManualMode" aria-pressed="${state.settings.comicAutoGenerate!==true}" ${g.generating||drawing?"disabled":""}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 12h5M8 15h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          手动
+          手动出图
         </button>
         <button class="comic-mode-btn ${state.settings.comicAutoGenerate===true?"is-active":""}" id="comicAutoMode" aria-pressed="${state.settings.comicAutoGenerate===true}" ${g.generating||drawing?"disabled":""}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          自动
+          自动出图
         </button>
       </div>
-      <button class="btn btn-gold btn-sm" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页":"生成本段漫画"}</button>
-      <button class="btn btn-ghost btn-sm" id="rollbackBtn">剧情回溯</button>
-      <button class="btn btn-ghost btn-sm" id="regenStoryBtn" title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}">${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
-    <button class="btn btn-ghost btn-sm" id="dramaAssistantBtn" type="button" aria-label="剧情AI 助手">剧情AI 助手</button>
-
-      <button class="btn btn-primary btn-sm" id="saveGameBtn">保存存档</button>
-      <button class="btn btn-ghost btn-sm" id="thoughtsBtn">AI 查看角色心声</button>
+      <button class="btn btn-gold" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页漫画":"生成本段漫画"}</button>
+      <button class="btn btn-ghost" id="rollbackBtn">剧情回溯</button>
+      <button class="btn btn-ghost" id="regenStoryBtn" title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}">${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
+      <button class="btn btn-ghost" id="dramaAssistantBtn" type="button" aria-label="剧情AI 助手">剧情 AI 助手</button>
+      <button class="btn btn-primary" id="saveGameBtn">保存存档</button>
+      <button class="btn btn-ghost" id="thoughtsBtn">查看角色心声</button>
     </div>
-    <div class="ai-notes-wrap" style="margin-top:12px;padding:12px;background:rgba(26,42,58,.04);border:1px solid var(--line);border-radius:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <strong style="font-size:.85rem;color:var(--ink-soft)">AI 分析 · 梗概备注</strong>
-        <span style="font-size:.72rem;color:var(--ink-faint)">对 AI 剧情生成的持续叮嘱</span>
+    <div class="ai-notes-wrap">
+      <div class="ai-notes-head">
+        <div class="ai-notes-title">AI 分析 · 梗概备注</div>
+        <span class="ai-notes-sub">持续叮嘱 AI：节奏、结局走向、禁忌剧情点</span>
       </div>
-      <textarea id="aiNotesInput" class="field" rows="2" style="width:100%;resize:vertical" placeholder="例如：不要让女主过早爱上男主；剧情向BE结局发展；后期要出现反转……"></textarea>
-      <div style="display:flex;justify-content:flex-end;margin-top:6px">
-        <button class="btn btn-ghost btn-sm" id="aiNotesClearBtn">清空</button>
-        <button class="btn btn-primary btn-sm" id="aiNotesSaveBtn">保存备注</button>
+      <textarea id="aiNotesInput" class="field" rows="3" placeholder="例如：不要让女主过早爱上男主；剧情向BE结局发展；后期要出现反转……"></textarea>
+      <div class="ai-notes-actions">
+        <button class="btn btn-ghost" id="aiNotesClearBtn">清空备注</button>
+        <button class="btn btn-primary" id="aiNotesSaveBtn">保存备注</button>
       </div>
     </div>
 
@@ -6560,12 +6850,16 @@ async function generateCharacterThoughts(){
   if(!chars.length){ toast("暂无出场角色"); return; }
   const lines = chars.map(c=>{
     const d = g.charDynamics[c.id]||{};
-    return `- ${c.name}〔${c.role}〕：情绪${d.emotion||"平静"}，关系${JSON.stringify(d.relationships||g.rel||{})}，特质${(d.traits||[]).join("、")||"无"}`;
+    return `- ${c.name}〔${c.role}〕：情绪${d.emotion||"平静"}，关系${JSON.stringify(d.relationships||g.rel||{})}，长期特质${(d.traits||[]).join("、")||"无"}，完整记忆：${d.memory || "暂无记忆"}`;
   }).join("\n");
-  const prompt = `你是互动漫画AVG的角色心声助手。根据下方当前角色状态，为每个出场角色写一段第一人称的内心独白（心声），语气贴合其当前情绪与关系状态，每段20-40字，只输出心声列表，不要解释、不要标题。
+  const prompt = `你是互动漫画AVG的角色心声助手。
+参考【完整角色记忆】、当前情绪、关系数值，写第一人称内心独白，要呼应角色经历过的往事、刚刚发生的剧情和玩家刚才的选择。
+语气贴合人设，每段 20–40 字。只输出列表，不要多余解释。
+格式严格：角色名：心声
+
 【当前角色状态】
 ${lines}
-请按“角色名：心声”格式输出。`;
+`;
   const btn = $("#thoughtsBtn");
   const old = btn.textContent;
   btn.disabled = true; btn.textContent = "AI 生成中…";
@@ -6579,7 +6873,7 @@ ${lines}
         const rel = d.relationships||g.rel||{};
         const thoughtLine = (result||"").split("\n").find(l=>l.includes(c.name));
         const rawThought = thoughtLine ? thoughtLine.replace(/^[^：]+：/,"").trim() : "（未生成）";
-        // 限制内心独白长度，过长时折叠
+
         const MAX_THOUGHT = 120;
         const thought = rawThought.length > MAX_THOUGHT ? rawThought.slice(0,MAX_THOUGHT)+"……" : rawThought;
         const thoughtFull = rawThought;
@@ -6639,7 +6933,6 @@ ${lines}
       document.body.appendChild(voiceModal);
       const cleanup=()=>{ voiceModal.classList.remove("open"); setTimeout(()=>{ if(document.body.contains(voiceModal)) document.body.removeChild(voiceModal); },200); };
       voiceModal.querySelectorAll("[data-act='close']").forEach(b=>{ b.addEventListener("click",cleanup,{once:true}); });
-      // 展开/收起内心独白全文
       voiceModal.querySelectorAll("[data-act='more-thought']").forEach(b=>{
         b.addEventListener("click",()=>{
           const th=b.closest(".voice-thought");
@@ -6661,7 +6954,6 @@ ${lines}
     btn.disabled = false; btn.textContent = old;
   }
 }
-
 /* 剧情回溯最大保留节点数，防止 localStorage 空间撑爆 */
 const MAX_HISTORY = 30;
 
@@ -6987,6 +7279,8 @@ async function submitChoice(playerInput, presetOpt){
 
   if (hasTextAPI()) {
     try {
+      const aiNotesInput = $("#aiNotesInput");
+      if(aiNotesInput) g.aiNotes = aiNotesInput.value.trim();
       const result = await callDramaAgent(choiceText, choiceEffect, g, g.aiNotes);
       newText = result.text || "";
       newBubbles = result.bubbles || [];
@@ -6995,6 +7289,7 @@ async function submitChoice(playerInput, presetOpt){
       g.storyProgress = result.storyProgress || g.storyProgress || {};
       syncStoryStage(g);
       applyDramaDraft(g, result);
+      saveAll();
 
       // 角色主动事件系统：根据关系数值判定 NPC 是否主动发起事件
       if(!g._justFiredSpontaneous){
@@ -7071,7 +7366,6 @@ async function submitChoice(playerInput, presetOpt){
   saveCurrent(false);
   if(!storyFailed && state.settings.comicAutoGenerate === true) await generateComic();
 }
-
 async function callDramaAgent(choiceText, choiceEffect, g, aiNotes="", mode="normal"){
   const s = state.settings;
   const isPrologue = mode === "prologue";
@@ -7082,33 +7376,56 @@ async function callDramaAgent(choiceText, choiceEffect, g, aiNotes="", mode="nor
     return `- ${c.name}〔${c.role}〕：外貌${c.appearance||""}，说话口吻${c.tone||""}，核心动机${c.motive||""}，禁忌雷点${c.taboo||""}，当前情绪${d.emotion||"平静"}，对主角好感${d.affection||d.relationships?.好感||20}，立场${d.stance||"中立"}，AI记忆：${d.memory||"（无记忆）"}, 长期特质${(d.traits||[]).join("、")||"无"}`;
   }).join("\n");
   const recentLog = (g.log||[]).slice(-6).map(l=>`- ${l}`).join("\n");
-  
+
   // 构建阶段详情信息
   let stagesInfo = "";
   if (g.outlineStages && g.outlineStages.length) {
     const stageNames = g.outlineStages.map((st, i) => `${i+1}. ${st.name||"阶段"+(i+1)}：${st.coreEvent||"核心事件未指定"}（预计${st.range||"？"}话，基调：${st.mood||"未指定"}${st.hints?`，注意：${st.hints}`:""})`).join("\n");
     stagesInfo = `\n【故事梗概四阶段拆解】\n${stageNames}\n总预计话数：${g.outlineStages.find(s=>s.totalEstimate)?.totalEstimate || "？"}\n\n【当前阶段指引】\n当前处于：${g.storyProgress?.summaryStage || "起·开端"}（进度约 ${g.storyProgress?.progressPercent || 0}%）\n当前状态：${g.storyProgress?.currentState || "故事刚刚开始"}\n下一步方向：${g.storyProgress?.nextDirection || "推进主线开端"}\n检查：${g.storyProgress?.outlineCheck || "正常贴合梗概"}\n\n规则：必须按阶段顺序推进剧情，不要跳过阶段核心事件，不要在起承阶段就出现转合阶段的高潮事件。每段剧情应服务于当前阶段的核心事件与情感基调。`;
   } else {
-    stagesInfo = `\n【故事梗概】\n${w.outline||"（未填写）"}\n\n注意：未生成详细阶段拆解，请依据梗概整体走向推进，遵循起→承→转→合的自然节奏。`;
+    stagesInfo = `\n【故事梗概】\n${w.outline||"（未填写）"}\n\n【当前故事进度】\n当前阶段：${g.storyProgress?.summaryStage || "起·开端"}\n进度：${g.storyProgress?.progressPercent || 0}%\n当前状态：${g.storyProgress?.currentState || "故事刚刚开始"}\n下一步：${g.storyProgress?.nextDirection || "推进主线"}\n检查：${g.storyProgress?.outlineCheck || "正常贴合梗概"}\n\n注意：未生成详细阶段拆解，请依据梗概与当前进度推进，遵循起→承→转→合的自然节奏。`;
   }
-  
+
   const prompt = `你是互动漫画AVG的剧情主控。请依据下方【世界观设定】与【当前状态】，${isPrologue ? "为故事开场生成第一段连贯、有张力的剧情（前言/开场场景）" : "为玩家的选择生成下一段连贯、有张力的剧情"}，仅输出JSON，不要任何非JSON内容.
 
+
+
+
 【世界观设定】
+
 题材：${(w.genre||[]).join(" / ")||"未指定"}
+
 画风：${w.style||"未指定"}
+
 参考作品：${w.reference||"无"}
+
 故事背景：${w.background||"（未填写）"}${stagesInfo}
 
+
+
+
 【当前角色状态】
+
 ${charsInfo}
 
+
+
+
 【当前关系数值】
+
 ${JSON.stringify(g.rel)}
 
+
+
+
 【最近事件日志】
+
 ${recentLog||"（无）"}
+
 ${aiNotes?`【玩家对 AI 的持续叮嘱】\n${aiNotes}\n`:""}
+
+
+
 
 ${isPrologue
     ? "【开场】这是一个全新的故事，请直接生成第一个场景/前言，不需要玩家选择，不要提到“玩家选择”。\n\n请输出开场剧情，仅输出JSON，不要任何非JSON内容："
@@ -7117,11 +7434,17 @@ ${isPrologue
 - text: 旁白与画面描写，并将本段所有对话以小说形式自然写入文本中间，同时写出每个说话角色的反应（表情、动作、肢体语言、心理变化等），让台词与旁白、人物反应、画面融合成连贯的小说体段落，像章节小说一样阅读；不要只写纯描写，对话要嵌进情节里，人物反应也要细致描写，使文本可直接作为故事正文阅读
 - bubbles: [{who, say}] 所有口头台词（who: 说话角色名，say: 完整台词）。只要本段有对话，bubbles 就不能为空，且必须包含每句台词；每个出场说话角色都要有一条，say 必须是完整中文台词。
 - options: [{label, effect}] 2-4条
-- drama: {emotions:{角色名:情绪标签}, relChanges:{关系名:增量 或 {角色名:{关系名:增量}}}, traitsUpdate:{角色名:[新长期特质]}, memoryUpdate:{角色名:新增记忆文本}, stanceUpdate:{角色名:新立场}}
+- drama: {emotions:{角色名:情绪标签}, relChanges:{关系名:增量 或 {角色名:{关系名:增量}}}, traitsUpdate:{角色名:[新长期特质]}, memoryUpdate:{角色名:"事件名：发生了什么。心声：我当时的看法/感受"}, stanceUpdate:{角色名:新立场}}
 - draft: 分镜描述草稿（仅供后续生成漫画参考，不直接画图）
 - outfit: {角色名: 该角色本段应穿的衣服详细描述}，必须包含本段登场的每个说话角色，每个角色的衣服描述要具体到上衣、下装、鞋履、配饰等可见部位，根据剧情语境与场景决定（如打工时穿打工服、上学时穿校服、约会时穿约会服），必须与剧情场景和角色身份贴合，不可凭空换成其他服装，供漫画生成直接参照。
 
+
+
+
 强制：所有角色口头台词必须写入 bubbles 字段供漫画气泡使用，同时也要在 text 中以小说形式写出对话与人物反应，使文本可像小说一样连贯阅读；bubbles 必须非空且完整保留本段所有台词，台词文字必须完整、中文、可直接放进对话气泡，缺一不可。
+
+
+
 
 规则：严格遵守上方世界观设定与故事梗概走向；每个角色分为固定基础人设和动态状态，基础人设与外貌底线不可篡改；动态包括瞬时情绪、好感关系、长期经历特质，台词须贴合动态体现人物变化；情感转变循序渐进，重大事件才新增长期特质；每段选项应指向不同结局分支（HE / BE / NE / 隐藏结局），不要让所有选项都汇入同一结果。
 
@@ -7185,7 +7508,18 @@ ${isPrologue
 - currentState：一句话说明当前剧情在**整个大纲框架**里的位置、已经完成的剧情目标与剩余未走完的主线节点
 - nextDirection：说明接下来主线的剧情逻辑、故事大致发展方向，只给走向提示，严禁剧透结局
 - outlineCheck："正常贴合梗概" / "当前进入分支线（BE/NE/ 隐藏分支），主线暂时搁置"
-规则：剧情推进必须依照【故事梗概】顺序分步推进；进度百分比随剧情推进动态变化；玩家选择分支选项后，进度和阶段描述同步更新。`;
+规则：剧情推进必须依照【故事梗概】顺序分步推进；进度百分比随剧情推进动态变化；玩家选择分支选项后，进度和阶段描述同步更新。
+
+【阶段顺序与前置剧情禁止跳过规则（最高优先级，高于一切规则）】
+本AVG故事严格按照【故事梗概 + 阶段拆解】的顺序线性推进，阶段顺序：起 → 承 → 转 → 合，绝对不允许跳过任何阶段、以及阶段内的前置铺垫事件。
+1. 【起·开端】阶段内部，必须先完成梗概写明的前置铺垫内容：角色过往背景、回忆、少年时期、校园时期、暗恋、前期伏笔、人物最初的关系状态，全部写完之后，才可以推进到后面的核心事件（入职、相遇、冲突等）。
+   - 如果梗概的起阶段包含校园暗恋、少年遗憾、前期过往回忆，开局第一段剧情就必须从这个前置场景开始，不能直接跳到毕业后、职场、中期碰面。
+   - 起阶段 = 故事的源头铺垫，先交代人物旧心结、过去的羁绊，再发生梗概里后面的初次冲突事件。
+2. 不允许为了节奏快而直接切入“冲突/职场/相遇”，任何阶段都不能省略梗概里写在它前面的前置剧情、回忆铺垫、人物过往经历。
+3. 每一段生成前，先核对：当前主线进度是否已经走完上一个阶段全部核心事件、阶段内的前置伏笔是否落地。没走完前置内容，就继续写前置场景，不许跳转到后面时间线。
+4. 时间线不能跨跃：如果梗概时间顺序是【大学→毕业→入职→展会→攻坚→结局】，必须顺着时间先后依次走完，不能开局直接输出入职之后的剧情。
+5. 校验标准：outlineCheck 必须贴合梗概；只要梗概里存在前置回忆/早期剧情，在前置剧情没有完成前，progressPercent 不能直接跳到 5% 之后。
+6. 回忆、前置过往剧情同样算作正常主线剧情，不是支线，是【起·开端】必不可少的一部分，不得被跳过或略写。`;
   console.log("[DRAMA API] url=",url,"model=",s.apiTextModel||"");
   const payload = {model:s.apiTextModel||"", messages:[
     {role:"system",content:"你是互动漫画AVG的剧情主控，严格输出JSON格式的剧情段落，不要输出非JSON内容。所有角色的台词与行为必须严格贴合其预设人设（说话口吻、核心动机、禁忌雷点、立场、AI记忆、情绪状态），禁止OOC（脱离人设）行为。"},
@@ -7218,10 +7552,61 @@ ${isPrologue
       outlineCheck: "正常贴合梗概"
     };
   }
+
+  // ========== 新增：合并记忆、特质、立场，追加而不是覆盖 ==========
+  const drama = parsed.drama || {};
+  const MAX_MEMORY_LEN = 2500; // 软上限，防止存档爆炸，你可以自行调高
+  if(g.charDynamics){
+    // 追加记忆
+    if(drama.memoryUpdate && typeof drama.memoryUpdate === "object"){
+      for(const name of Object.keys(drama.memoryUpdate)){
+        const c = (w.chars||[]).find(x=>x.name === name);
+        if(!c) continue;
+        const d = g.charDynamics[c.id] = g.charDynamics[c.id] || {};
+        const addText = drama.memoryUpdate[name];
+        if(addText && typeof addText === "string" && addText.trim()){
+          const oldMem = d.memory || "";
+          const trimmed = addText.trim();
+          // 格式："事件名：内容" -> "【事件名】内容"；已带【】则原样保留
+          let entry = trimmed;
+          if(!/^\s*【.+?】/.test(trimmed)){
+            const m = trimmed.match(/^([^：:\n]{2,20})[：:]\s*(.+)$/s);
+            entry = m ? `【${m[1].trim()}】${m[2].trim()}` : `【剧情事件】${trimmed}`;
+          }
+          const newMem = oldMem ? (oldMem + "\n" + entry) : entry;
+          d.memory = newMem.length > MAX_MEMORY_LEN ? newMem.slice(-MAX_MEMORY_LEN) : newMem;
+        }
+      }
+    }
+    // 追加长期特质
+    if(drama.traitsUpdate && typeof drama.traitsUpdate === "object"){
+      for(const name of Object.keys(drama.traitsUpdate)){
+        const c = (w.chars||[]).find(x=>x.name === name);
+        if(!c) continue;
+        const d = g.charDynamics[c.id] = g.charDynamics[c.id] || {};
+        d.traits = Array.isArray(d.traits) ? d.traits : [];
+        const newList = drama.traitsUpdate[name];
+        if(Array.isArray(newList)){
+          for(const t of newList){
+            if(!d.traits.includes(t)) d.traits.push(t);
+          }
+        }
+      }
+    }
+    // 更新立场
+    if(drama.stanceUpdate && typeof drama.stanceUpdate === "object"){
+      for(const name of Object.keys(drama.stanceUpdate)){
+        const c = (w.chars||[]).find(x=>x.name === name);
+        if(!c) continue;
+        const d = g.charDynamics[c.id] = g.charDynamics[c.id] || {};
+        d.stance = drama.stanceUpdate[name];
+      }
+    }
+  }
+
   logApiCall({type:"剧情生成",api:url,model:s.apiTextModel||"",time:nowStr(),ok:true,message:"返回剧情段落",request:requestText,response:raw});
   return parsed;
 }
-
 /* ============ 故事开场（前言）生成 ============ */
   async function callPrologueAgent(w){
     const g = state.game;
@@ -7261,7 +7646,12 @@ ${w.outline||"（无）"}
   - hints: 该阶段不应出现的OOC行为或情节（字符串）
 - totalEstimate: 整个故事预计总话数（数字）
 
-  规则：严格贴合【故事梗概】的走向，不要编造与梗概矛盾的事件；四个阶段递进，每个阶段都要有明确的核心事件。`;
+  规则：严格贴合【故事梗概】的走向，不要编造与梗概矛盾的事件；四个阶段递进，每个阶段都要有明确的核心事件。
+
+  阶段拆解要求：
+  1. 【起·开端】内部拆分顺序：① 前置铺垫（角色过往背景、少年/校园时期、暗恋、前期伏笔等，优先写，作为故事开场）→ ② 后续事件（毕业后入职、初次相遇、初次冲突等）。
+  2. 拆解阶段时，不能把前置铺垫省略，必须作为起阶段靠前的核心事件；故事开局剧情必须从前置铺垫场景开始，再流转到后续事件。
+`;
 
   const resp = await fetchWithTimeout(url,{
     method:"POST",
@@ -7470,9 +7860,15 @@ function applyDramaDraft(g, result){
   if (drama.memoryUpdate) {
     Object.entries(drama.memoryUpdate).forEach(([charName, newMemory])=>{
       const c = state.chars.find(x=>x.name===charName);
-      if(c && g.charDynamics[c.id]){
+      if(c && g.charDynamics[c.id] && typeof newMemory === "string" && newMemory.trim()){
         const old = g.charDynamics[c.id].memory||"";
-        g.charDynamics[c.id].memory = old + (old?"；":"") + newMemory;
+        const trimmed = newMemory.trim();
+        let entry = trimmed;
+        if(!/^\s*【.+?】/.test(trimmed)){
+          const m = trimmed.match(/^([^：:\n]{2,20})[：:]\s*(.+)$/s);
+          entry = m ? `【${m[1].trim()}】${m[2].trim()}` : `【剧情事件】${trimmed}`;
+        }
+        g.charDynamics[c.id].memory = old ? (old + "\n" + entry) : entry;
         // 同步回 wizard.chars（持久化）
         const wc = state.wizard.chars.find(x=>x.id===c.id);
         if(wc) wc.memory = g.charDynamics[c.id].memory;
@@ -7670,11 +8066,11 @@ ${typeHint}
   * rejection：拒绝/推开 NPC 的主动（关系负向变化）
   * avoidance：回避/不接茬（关系轻微波动，不撕破脸）
   每个选项的 effect 字段请写明类型，例如 "effect": "acceptance：好感+5" 或 "effect": "rejection：好感-3"。
-- drama: {emotions:{角色名:情绪标签}, relChanges:{关系名:增量 或 {角色名:{关系名:增量}}}, traitsUpdate:{角色名:[新长期特质]}, memoryUpdate:{角色名:新增记忆文本}, stanceUpdate:{角色名:新立场}}
+- drama: {emotions:{角色名:情绪标签}, relChanges:{关系名:增量 或 {角色名:{关系名:增量}}}, traitsUpdate:{角色名:[新长期特质]}, memoryUpdate:{角色名:"事件名：发生了什么。心声：我当时的看法/感受"}, stanceUpdate:{角色名:新立场}}
 - draft: 分镜描述草稿
 - eventType: "${event.eventType}"
 
-规则：严格遵守世界观设定与故事梗概；${c.name} 的语气行为必须贴合当前情感状态与人设，不能 OOC；每个选项应指向不同走向，允许接受/拒绝/回避等不同结局分支；relChanges 数值为增量（正数增加，负数减少）；事件后应在 memoryUpdate 中记录此次互动。
+规则：严格遵守世界观设定与故事梗概；${c.name} 的语气行为必须贴合当前情感状态与人设，不能 OOC；每个选项应指向不同走向，允许接受/拒绝/回避等不同结局分支；relChanges 数值为增量（正数增加，负数减少）；事件后应在 memoryUpdate 中记录此次互动，格式为“事件名：发生了什么。心声：角色对此事的真实看法/感受”。
 
 【NPC人设锁定与OOC禁止规则（最高优先级）】
 生成本段主动事件剧情时，必须严格遵守：
@@ -9587,7 +9983,7 @@ if(btnBackTop){
   // 初始化时检查已有会话
   window.sbGetCurrentUser().then(renderAuthUI);
 
-  /* ===== 个人中心 ===== */
+/* 剧情操作区 */
   const SUPABASE_URL = 'https://syaebhxjcctjsevzfxjy.supabase.co';
   const AVATAR_BUCKET = 'avatars';
 
@@ -10218,6 +10614,4 @@ if(btnBackTop){
 
 </body>
 </html>
-
-
 
