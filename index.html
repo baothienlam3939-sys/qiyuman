@@ -5982,6 +5982,9 @@ async function autoGenChars(w){
   }
 function buildCharPrompt(c, w, act){
   const parts=["互动漫画角色立绘，单人立绘，半身像，有背景，精致高细节"];
+  // === 画风锁定：最高优先级，紧跟开场描述，AI 必须先读到 ===
+  const effStyle = w.style==="自定义" ? (w.styleCustom ? `参考漫画作者「${w.styleCustom}」的个人画风，模仿其线条、上色、构图与质感` : "自定义画风") : (w.style||"");
+  if(effStyle) parts.push(`画风强制锁定：${effStyle}，本立绘必须严格按照该画风绘制，线条、笔触、上色方式、光影质感、画面氛围全部遵循该画风，不得使用其他画风，不得偏离`);
   // 基础外貌最高优先级：必须严格贴合玩家填写的外貌特征，分毫不得偏差
   const genderTag = c.gender ? `，性别：${c.gender}` : "";
   parts.push(`核心约束：人物外貌必须完全贴合下方“基础外貌”特征，不能改变五官、发型、发色、瞳色、体型、肤色、标志性特征，不能随意换脸或画成异性。`);
@@ -5997,8 +6000,6 @@ function buildCharPrompt(c, w, act){
     if(c.motive) parts.push(`核心动机：${c.motive}`);
     // 若已生成人物生平/背景描述，作为辅助参考（不覆盖基础外貌）
     if(c.imageDesc) parts.push(`人物生平参考：${c.imageDesc}`);
-    const effStyle = w.style==="自定义" ? ("自定义："+(w.styleCustom||"未命名作者")) : w.style;
-    if(effStyle) parts.push(`画风：${effStyle}`);
     if((w.genre||[]).length) parts.push(`题材：${w.genre.join("/")}`);
     if(w.background) parts.push(`世界观参考：${String(w.background).slice(0,120)}`);
   parts.push(act==="refine"?"在保持人物一致的前提下微调重绘，不得改动基础外貌":"严禁偏离基础外貌");
