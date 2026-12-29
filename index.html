@@ -980,27 +980,23 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
   .game-shell > .comic-stage img{ width:auto; height:auto; max-width:100%; max-height:var(--comic-h,80vh); object-fit:contain; }
 }
 .comic-stage img{ max-height:var(--comic-h,80vh); }
-.comic-size-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;font-size:.75rem;color:var(--ink-soft)}
-.comic-size-bar input[type="range"]{width:120px;accent-color:var(--rose)}
-.comic-size-bar span{min-width:42px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .comic-size-bar{
   position:relative;
   display:flex;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-  padding:12px 16px;
+  flex-direction:column;
+  gap:20px;
+  padding:30px 34px 32px;
+  background-color:#fdf8ea;
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(212,175,55,.12) 1px, transparent 0),
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.25), transparent 60%),
-    linear-gradient(135deg, rgba(255,249,230,.98), rgba(255,247,220,.96) 48%, rgba(255,250,220,.98));
-  background-size:14px 14px, 100% 100%, 100% 100%;
-  border:1px solid var(--line);
-  border-radius:18px;
+    radial-gradient(circle at 1px 1px, rgba(196,160,80,.15) 1px, transparent 0),
+    linear-gradient(160deg, #fffdf5 0%, #fdf6e4 55%, #faf0d8 100%);
+  background-size:16px 16px, 100% 100%;
+  border:1px solid rgba(212,175,55,.28);
+  border-radius:26px;
   box-shadow:
-    0 10px 28px rgba(212,175,55,.16),
-    0 0 0 1px rgba(255,255,255,.65) inset,
-    0 0 26px rgba(212,175,55,.18);
+    0 18px 40px rgba(150,120,60,.16),
+    0 2px 0 rgba(255,255,255,.9) inset,
+    0 0 0 1px rgba(255,255,255,.6) inset;
   font-weight:600;
   color:var(--ink);
   overflow:hidden;
@@ -1009,167 +1005,119 @@ textarea.field{resize:vertical;min-height:96px;line-height:1.7}
 .comic-size-bar::after{
   content:"";
   position:absolute;
-  width:60px;
-  height:60px;
+  width:120px;
+  height:120px;
   border-radius:50%;
   pointer-events:none;
-  background:radial-gradient(circle, rgba(212,175,55,.22), transparent 70%);
+  background:radial-gradient(circle, rgba(212,175,55,.16), transparent 70%);
 }
-.comic-size-bar::before{
-  left:-18px;
-  top:-18px;
-}
-.comic-size-bar::after{
-  right:-22px;
-  bottom:-22px;
-}
-.comic-size-bar label{color:var(--ink-soft);letter-spacing:.02em}
-.comic-size-bar input[type="range"]{
-  width:150px;
-  min-width:110px;
-  accent-color:var(--gold);
-  height:24px;
-  cursor:pointer;
-  border-radius:999px;
-}
-.comic-size-bar input[type="range"]:focus{
-  outline:none;
-  box-shadow:0 0 0 4px rgba(212,175,55,.28), 0 0 18px rgba(212,175,55,.25);
-}
-.comic-size-bar input[type="range"]:hover{
-  box-shadow:0 0 0 3px rgba(212,175,55,.18);
-}
-.comic-size-bar span{
-  min-width:56px;
-  color:var(--gold-bright);
-  font-weight:800;
-  text-shadow:0 0 14px rgba(212,175,55,.45), 0 0 28px rgba(212,175,55,.20);
-  font-variant-numeric:tabular-nums;
-}
-[data-theme="light"] .comic-size-bar,
-body.theme-white-blue .comic-size-bar{
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(212,175,55,.12) 1px, transparent 0),
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.35), transparent 60%),
-    linear-gradient(135deg, rgba(255,255,255,.98), rgba(255,249,230,.96) 48%, rgba(255,252,235,.98));
-  background-size:14px 14px, 100% 100%, 100% 100%;
-  box-shadow:
-    0 10px 28px rgba(212,175,55,.14),
-    0 0 0 1px rgba(255,255,255,.9) inset,
-    0 0 26px rgba(212,175,55,.14);
-}
-[data-theme="light"] .comic-size-bar label,
-body.theme-white-blue .comic-size-bar label{color:var(--ink-soft)}
-[data-theme="light"] .comic-size-bar span,
-body.theme-white-blue .comic-size-bar span{color:#7a5c1a;text-shadow:0 0 12px rgba(212,175,55,.25)}
-.comic-size-bar input[type="range"]{accent-color:var(--gold)}
-@media (max-width:768px){
-  .comic-size-bar{
-    gap:8px;
-    padding:10px 12px;
-    border-radius:16px;
-  }
-  .comic-size-bar label{font-size:.72rem}
-  .comic-size-bar input[type="range"]{
-    width:100%;
-    min-width:0;
-    flex:1 1 100%;
-  }
-  .comic-size-bar span{
-    min-width:48px;
-    font-size:.85rem;
-  }
-}
+.comic-size-bar::before{ left:-30px; top:-30px; }
+.comic-size-bar::after{ right:-36px; bottom:-36px; }
 .comic-size-bar-head{
-  flex:1 1 100%;
+  position:relative;
+  z-index:1;
   display:flex;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-  padding-bottom:8px;
-  margin-bottom:4px;
-  border-bottom:1px dashed rgba(212,175,55,.35);
+  flex-direction:column;
+  gap:6px;
 }
 .comic-size-bar-title{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  font-size:.95rem;
+  font-family:var(--serif);
+  font-size:1.65rem;
   font-weight:800;
-  letter-spacing:.06em;
-  color:var(--gold-deep);
-  text-shadow:0 0 14px rgba(212,175,55,.35);
-}
-.comic-size-bar-title svg{
-  width:18px;
-  height:18px;
-  color:var(--gold);
-  filter:drop-shadow(0 0 6px rgba(212,175,55,.45));
+  letter-spacing:.04em;
+  color:#2b2118;
+  line-height:1.2;
 }
 .comic-size-bar-hint{
-  font-size:.72rem;
-  color:var(--ink-soft);
+  font-size:.92rem;
+  color:#9c8a6c;
   letter-spacing:.02em;
+  font-weight:500;
 }
 .comic-size-group{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+.comic-size-meta{
   display:flex;
   align-items:center;
-  gap:10px;
-  flex:1 1 220px;
-  min-width:0;
-  padding:8px 12px;
-  border-radius:14px;
-  background:rgba(255,255,255,.45);
-  border:1px solid rgba(212,175,55,.18);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 0 1px rgba(212,175,55,.05);
-  transition:background .25s ease,box-shadow .25s ease;
+  gap:12px;
 }
-.comic-size-group:hover{
-  background:rgba(255,255,255,.7);
-  box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(212,175,55,.12);
-}
-.comic-size-group label{
-  white-space:nowrap;
-  font-size:.82rem;
-  color:var(--ink-soft);
+.comic-size-meta label{
+  font-size:1.15rem;
+  font-weight:800;
+  color:#2b2118;
   letter-spacing:.02em;
 }
-.comic-size-group input[type="range"]{
-  flex:1 1 auto;
-  min-width:0;
+.comic-size-meta span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:64px;
+  padding:4px 14px;
+  border-radius:999px;
+  background:#f3ecd6;
+  color:#8a6a2f;
+  font-size:1rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
 }
-.comic-size-group span{
-  min-width:52px;
-  text-align:right;
+.comic-size-bar input[type="range"]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:12px;
+  margin:0;
+  border-radius:999px;
+  background:linear-gradient(90deg,#d9b44a,#c9a43a);
+  cursor:pointer;
+  outline:none;
+  box-shadow:inset 0 1px 2px rgba(120,90,20,.25), 0 1px 0 rgba(255,255,255,.7);
 }
-@keyframes comicSizeShine{
-  0%{background-position:0 0}
-  100%{background-position:200% 0}
+.comic-size-bar input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #f2d878, #c9a43a 70%);
+  border:3px solid #fffdf5;
+  box-shadow:0 3px 8px rgba(150,120,40,.35);
+  cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease;
 }
-[data-theme="light"] .comic-size-group,
-body.theme-white-blue .comic-size-group{
-  background:rgba(255,255,255,.55);
-  border-color:rgba(212,175,55,.22);
+.comic-size-bar input[type="range"]::-webkit-slider-thumb:hover{
+  transform:scale(1.08);
+  box-shadow:0 4px 12px rgba(150,120,40,.45);
+}
+.comic-size-bar input[type="range"]::-moz-range-thumb{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #f2d878, #c9a43a 70%);
+  border:3px solid #fffdf5;
+  box-shadow:0 3px 8px rgba(150,120,40,.35);
+  cursor:pointer;
+}
+.comic-size-bar input[type="range"]::-moz-range-track{
+  height:12px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#d9b44a,#c9a43a);
+}
+.comic-size-bar input[type="range"]:focus-visible{
+  box-shadow:0 0 0 4px rgba(212,175,55,.28), inset 0 1px 2px rgba(120,90,20,.25);
 }
 @media (max-width:768px){
-  .comic-size-bar-head{
-    padding-bottom:6px;
-    margin-bottom:2px;
-  }
-  .comic-size-bar-title{
-    font-size:.88rem;
-  }
-  .comic-size-bar-hint{
-    font-size:.68rem;
-    flex:1 1 100%;
-  }
-  .comic-size-group{
-    flex:1 1 100%;
-    padding:8px 10px;
-  }
-  .comic-size-group label{
-    font-size:.78rem;
-  }
+  .comic-size-bar{ gap:16px; padding:20px 18px 22px; border-radius:20px; }
+  .comic-size-bar-title{ font-size:1.3rem; }
+  .comic-size-bar-hint{ font-size:.8rem; }
+  .comic-size-meta label{ font-size:1rem; }
+  .comic-size-meta span{ font-size:.88rem; min-width:56px; padding:3px 12px; }
 }
 .comic-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,rgba(255,249,243,.97),rgba(255,240,244,.95) 48%,rgba(255,247,231,.97));z-index:5;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(212,86,116,.28);box-shadow:0 18px 44px rgba(120,60,80,.18),inset 0 1px 0 #fff;backdrop-filter:blur(6px)}
 .comic-loading .gold-spinner{width:64px;height:64px;border-radius:50%;border:4px solid rgba(212,86,116,.22);border-top-color:var(--rose-deep);border-right-color:var(--gold);animation:goldSpin .9s linear infinite;box-shadow:0 0 34px rgba(212,86,116,.28),0 0 70px rgba(212,175,55,.25)}
@@ -3032,21 +2980,22 @@ body.theme-white-blue .bubble .say .char-name{
 
         <div class="comic-size-bar" id="comicSizeBar">
           <div class="comic-size-bar-head">
-            <span class="comic-size-bar-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M3 12h18"/></svg>
-              漫画尺寸设置
-            </span>
-            <span class="comic-size-bar-hint">拖动调整漫画分镜的宽度与高度</span>
+            <div class="comic-size-bar-title">画幅调整</div>
+            <div class="comic-size-bar-hint">通过滑块调整漫画画幅比例</div>
           </div>
           <div class="comic-size-group">
-            <label for="comicWidth">漫画宽度</label>
-            <input type="range" id="comicWidth" min="30" max="60" step="1" value="42">
-            <span id="comicWidthVal">42%</span>
+            <input type="range" id="comicWidth" min="30" max="60" step="1" value="42" aria-label="漫画宽度">
+            <div class="comic-size-meta">
+              <label for="comicWidth">漫画宽度</label>
+              <span id="comicWidthVal">42%</span>
+            </div>
           </div>
           <div class="comic-size-group">
-            <label for="comicHeight">漫画高度</label>
-            <input type="range" id="comicHeight" min="40" max="95" step="1" value="80">
-            <span id="comicHeightVal">80vh</span>
+            <input type="range" id="comicHeight" min="40" max="95" step="1" value="80" aria-label="漫画高度">
+            <div class="comic-size-meta">
+              <label for="comicHeight">漫画高度</label>
+              <span id="comicHeightVal">80vh</span>
+            </div>
           </div>
         </div>
       </div>
