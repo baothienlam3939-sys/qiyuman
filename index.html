@@ -1080,6 +1080,97 @@ body.theme-white-blue .comic-size-bar span{color:#7a5c1a;text-shadow:0 0 12px rg
     font-size:.85rem;
   }
 }
+.comic-size-bar-head{
+  flex:1 1 100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding-bottom:8px;
+  margin-bottom:4px;
+  border-bottom:1px dashed rgba(212,175,55,.35);
+}
+.comic-size-bar-title{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:.95rem;
+  font-weight:800;
+  letter-spacing:.06em;
+  color:var(--gold-deep);
+  text-shadow:0 0 14px rgba(212,175,55,.35);
+}
+.comic-size-bar-title svg{
+  width:18px;
+  height:18px;
+  color:var(--gold);
+  filter:drop-shadow(0 0 6px rgba(212,175,55,.45));
+}
+.comic-size-bar-hint{
+  font-size:.72rem;
+  color:var(--ink-soft);
+  letter-spacing:.02em;
+}
+.comic-size-group{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:1 1 220px;
+  min-width:0;
+  padding:8px 12px;
+  border-radius:14px;
+  background:rgba(255,255,255,.45);
+  border:1px solid rgba(212,175,55,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 0 1px rgba(212,175,55,.05);
+  transition:background .25s ease,box-shadow .25s ease;
+}
+.comic-size-group:hover{
+  background:rgba(255,255,255,.7);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(212,175,55,.12);
+}
+.comic-size-group label{
+  white-space:nowrap;
+  font-size:.82rem;
+  color:var(--ink-soft);
+  letter-spacing:.02em;
+}
+.comic-size-group input[type="range"]{
+  flex:1 1 auto;
+  min-width:0;
+}
+.comic-size-group span{
+  min-width:52px;
+  text-align:right;
+}
+@keyframes comicSizeShine{
+  0%{background-position:0 0}
+  100%{background-position:200% 0}
+}
+[data-theme="light"] .comic-size-group,
+body.theme-white-blue .comic-size-group{
+  background:rgba(255,255,255,.55);
+  border-color:rgba(212,175,55,.22);
+}
+@media (max-width:768px){
+  .comic-size-bar-head{
+    padding-bottom:6px;
+    margin-bottom:2px;
+  }
+  .comic-size-bar-title{
+    font-size:.88rem;
+  }
+  .comic-size-bar-hint{
+    font-size:.68rem;
+    flex:1 1 100%;
+  }
+  .comic-size-group{
+    flex:1 1 100%;
+    padding:8px 10px;
+  }
+  .comic-size-group label{
+    font-size:.78rem;
+  }
+}
 .comic-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,rgba(255,249,243,.97),rgba(255,240,244,.95) 48%,rgba(255,247,231,.97));z-index:5;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(212,86,116,.28);box-shadow:0 18px 44px rgba(120,60,80,.18),inset 0 1px 0 #fff;backdrop-filter:blur(6px)}
 .comic-loading .gold-spinner{width:64px;height:64px;border-radius:50%;border:4px solid rgba(212,86,116,.22);border-top-color:var(--rose-deep);border-right-color:var(--gold);animation:goldSpin .9s linear infinite;box-shadow:0 0 34px rgba(212,86,116,.28),0 0 70px rgba(212,175,55,.25)}
 .comic-loading .comic-loading-txt{font-size:1rem;color:var(--rose-deep);letter-spacing:.18em;font-weight:700;text-shadow:0 0 12px rgba(212,86,116,.18)}
@@ -2940,12 +3031,23 @@ body.theme-white-blue .bubble .say .char-name{
         <div class="game-meta" id="gameMeta"></div>
 
         <div class="comic-size-bar" id="comicSizeBar">
-          <label for="comicWidth">漫画宽度</label>
-          <input type="range" id="comicWidth" min="30" max="60" step="1" value="42">
-          <span id="comicWidthVal">42%</span>
-          <label for="comicHeight">漫画高度</label>
-          <input type="range" id="comicHeight" min="40" max="95" step="1" value="80">
-          <span id="comicHeightVal">80vh</span>
+          <div class="comic-size-bar-head">
+            <span class="comic-size-bar-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M3 12h18"/></svg>
+              漫画尺寸设置
+            </span>
+            <span class="comic-size-bar-hint">拖动调整漫画分镜的宽度与高度</span>
+          </div>
+          <div class="comic-size-group">
+            <label for="comicWidth">漫画宽度</label>
+            <input type="range" id="comicWidth" min="30" max="60" step="1" value="42">
+            <span id="comicWidthVal">42%</span>
+          </div>
+          <div class="comic-size-group">
+            <label for="comicHeight">漫画高度</label>
+            <input type="range" id="comicHeight" min="40" max="95" step="1" value="80">
+            <span id="comicHeightVal">80vh</span>
+          </div>
         </div>
       </div>
     </section>
