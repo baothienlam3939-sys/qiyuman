@@ -617,62 +617,58 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
   .lock-confirm-row .btn-continue:hover{filter:brightness(1.1);box-shadow:0 0 20px rgba(212,175,55,.35);transform:translateY(-1px)}
   @keyframes lockIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 
-  /* 角色心声弹窗 */
-  .voice-modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:80;display:none;align-items:center;justify-content:center}
-  .voice-modal.open{display:flex}
-  .voice-panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:0;width:520px;max-width:94vw;max-height:90vh;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
-  .voice-header{padding:22px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-  .voice-header h3{font-family:var(--serif);margin:0;color:var(--ink);font-size:1.15rem}
-  .voice-header .btn-close{padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:.85rem}
-  .voice-header .btn-close:hover{background:var(--card);border-color:var(--line);color:var(--ink)}
-  .voice-body{padding:18px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
-  .voice-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .voice-card-top{display:flex;gap:12px;align-items:flex-start}
-  .voice-avatar{width:60px;height:60px;border-radius:50%;object-fit:cover;background:var(--paper-2);border:1px solid var(--line);flex:none}
-  .voice-info{flex:1;min-width:0}
-  .voice-info .name{font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:2px}
-  .voice-info .role{font-size:.72rem;color:var(--ink-faint);margin-bottom:6px}
-  .voice-info .heart{font-size:.7rem;padding:2px 6px;border-radius:8px;background:var(--rose-soft);color:var(--rose-deep);font-weight:600}
-  .voice-thought{font-size:.88rem;color:var(--ink-soft);line-height:1.7;margin-top:2px;padding:10px;background:var(--paper-2);border-radius:8px;border:1px solid var(--line)}
-  .voice-stats{display:flex;gap:10px;flex-wrap:wrap}
-  .voice-stat{font-size:.75rem;color:var(--ink-faint);background:var(--paper-2);padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
-  .voice-stat b{color:var(--ink)}
-  /* 角色心声：长文本折叠/省略 */
-  .voice-thought{position:relative}
-  .voice-thought.expanded{max-height:none}
-  .voice-thought .voice-more{margin-left:8px;background:none;border:none;color:var(--rose-deep);font-size:.78rem;cursor:pointer;padding:0;font-weight:600;vertical-align:middle}
-  .voice-thought .voice-more:hover{text-decoration:underline}
-  .voice-details{flex:1 1 100%;font-size:.75rem;color:var(--ink-soft);background:var(--paper-2);padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
-  .voice-details>summary{cursor:pointer;list-style:none;user-select:none}
-  .voice-details>summary::-webkit-details-marker{display:none}
-  .voice-details>summary::before{content:"▸ ";color:var(--ink-faint)}
-  .voice-details[open]>summary::before{content:"▾ "}
-  .voice-details>summary:hover{color:var(--rose-deep)}
-  .voice-detail-body{margin-top:6px;font-size:.78rem;line-height:1.6;color:var(--ink-soft);max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
-  .voice-footer{padding:14px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
-  .voice-footer .btn-close2{padding:8px 16px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:.88rem}
-  .voice-footer .btn-close2:hover{background:var(--card);border-color:var(--line);color:var(--ink)}
-  /* 角色心声：先选小像再看详情 */
-  .voice-picker{display:flex;gap:14px;overflow-x:auto;padding:16px 24px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(212,175,55,.07),transparent);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  .voice-avatar-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;flex:0 0 auto;padding:2px;border:none;background:none;cursor:pointer;border-radius:14px;transition:transform .18s ease}
-  .voice-avatar-btn:hover{transform:translateY(-2px)}
-  .voice-avatar-btn .voice-avatar{width:56px;height:56px;transition:border-color .18s ease,box-shadow .18s ease}
-  .voice-avatar-btn.active .voice-avatar{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.35),0 0 18px rgba(212,175,55,.45)}
-  .voice-avatar-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;color:var(--ink-soft);transition:color .18s ease}
-  .voice-avatar-btn.active .voice-avatar-name{color:var(--gold);font-weight:700}
-  .voice-avatar-btn.active::after{content:"";position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);width:16px;height:3px;border-radius:2px;background:var(--gold);box-shadow:0 0 8px rgba(212,175,55,.6)}
-  .voice-avatar.voice-avatar-lg{width:68px;height:68px}
-  .voice-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:200px;padding:24px;border:1px dashed var(--line);border-radius:14px;color:var(--ink-faint);font-size:.85rem;line-height:1.6;text-align:center}
-  .voice-empty span:first-child{color:var(--ink-soft);font-weight:600}
-  @media (max-width:600px){
-    .voice-panel{width:100%;max-width:94vw}
-    .voice-header{padding:16px 16px}
-    .voice-picker{padding:12px 16px;gap:10px}
-    .voice-avatar-btn{width:64px}
-    .voice-avatar-btn .voice-avatar{width:48px;height:48px}
-    .voice-body{padding:14px 16px}
-    .voice-footer{padding:12px 16px}
-  }
+  /* ========== 角色心声弹窗 少女风 双主题 ========== */
+.voice-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:none;align-items:center;justify-content:center;transition:opacity .22s ease;font-family:system-ui,sans-serif}
+.voice-modal.open{display:flex;opacity:1;pointer-events:auto}
+.voice-panel{width:min(92vw,520px);max-height:85vh;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+:not([data-theme="dark"]) .voice-panel{background:#ffffff;box-shadow:0 8px 30px #c9d8f577;border:1px solid #e6f0ff}
+:not([data-theme="dark"]) .voice-header{background:linear-gradient(135deg,#f0f7ff,#e8f2ff);color:#334466}
+:not([data-theme="dark"]) .voice-thought{background:#fef4f8;color:#553344}
+:not([data-theme="dark"]) .voice-stat{background:#f4f8ff;color:#335588}
+:not([data-theme="dark"]) details{background:#f9fbff;color:#445577}
+:not([data-theme="dark"]) .voice-avatar-btn{border:2px solid transparent}
+:not([data-theme="dark"]) .voice-avatar-btn.active{border-color:#b8d8ff;box-shadow:0 0 0 3px #dceeff}
+[data-theme="dark"] .voice-panel{background:#1b1e2b;box-shadow:0 8px 30px #00000055;border:1px solid #2c354c}
+[data-theme="dark"] .voice-header{background:linear-gradient(135deg,#23293b,#1f2436);color:#dce8ff}
+[data-theme="dark"] .voice-thought{background:#282233;color:#ffdde8}
+[data-theme="dark"] .voice-stat{background:#22283b;color:#b8d4ff}
+[data-theme="dark"] details{background:#1f2538;color:#b9c9ee}
+[data-theme="dark"] .voice-avatar-btn{border:2px solid transparent}
+[data-theme="dark"] .voice-avatar-btn.active{border-color:#7898dd;box-shadow:0 0 0 3px #334466}
+.voice-header{padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.voice-header h3{margin:0;font-size:18px;font-weight:500;letter-spacing:.5px}
+.btn-close,.btn-close2{border:none;border-radius:999px;padding:6px 10px;cursor:pointer;transition:.18s}
+:not([data-theme="dark"]) .btn-close,:not([data-theme="dark"]) .btn-close2{background:#e8f1ff;color:#446699}
+[data-theme="dark"] .btn-close,[data-theme="dark"] .btn-close2{background:#2c354c;color:#c5d8ff}
+.btn-close:hover,.btn-close2:hover{filter:brightness(1.08)}
+.voice-picker{padding:12px 16px;display:flex;gap:10px;overflow-x:auto;cursor:grab;-webkit-overflow-scrolling:touch}
+.voice-picker.dragging{cursor:grabbing;user-select:none}
+.voice-avatar-btn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:16px;background:transparent;cursor:pointer;transition:.18s}
+.voice-avatar-btn:hover{transform:translateY(-2px)}
+.voice-avatar{width:46px;height:46px;border-radius:999px;object-fit:cover}
+.voice-avatar-name{font-size:12px;white-space:nowrap}
+.voice-body{flex:1;overflow-y:auto;padding:14px 18px}
+.voice-empty{text-align:center;padding:30px 0;opacity:.65;line-height:1.7}
+.voice-card{display:flex;flex-direction:column;gap:14px}
+.voice-card-top{display:flex;align-items:center;gap:14px}
+.voice-avatar-lg{width:76px;height:76px;border-radius:999px;object-fit:cover}
+.voice-info .name{font-size:17px;font-weight:500;margin-bottom:4px}
+.voice-info .role,.voice-info .heart{font-size:13px;opacity:.82}
+.voice-thought{padding:14px 16px;border-radius:16px;line-height:1.7;font-style:italic}
+.voice-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.voice-stat{text-align:center;padding:7px 4px;border-radius:12px;font-size:12.5px}
+.voice-stat b{display:block;font-size:14px}
+.voice-details{grid-column:1/-1;display:block;margin:2px 0 0 0;border-radius:12px;padding:8px 12px;font-size:13px}
+.voice-details>summary{cursor:pointer;font-weight:500;list-style:none;user-select:none}
+.voice-details>summary::-webkit-details-marker{display:none}
+.voice-details>summary::before{content:"▸ ";opacity:.5}
+.voice-details[open]>summary::before{content:"▾ "}
+.voice-details>.voice-detail-body{margin-top:8px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.voice-picker,.voice-body{scrollbar-width:none;-ms-overflow-style:none}
+.voice-picker::-webkit-scrollbar,.voice-body::-webkit-scrollbar{display:none;width:0;height:0}
+.voice-picker{padding-bottom:6px}
+.voice-footer{padding:12px 18px;text-align:right}
+.btn-close2{padding:8px 16px;border-radius:999px;font-size:14px}
 
 /* ============ 设置 ============ */
 .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;align-items:start}
@@ -7218,12 +7214,85 @@ ${lines}
           </div>`;
         detailEl.scrollTop = 0;
       };
-      voiceModal.querySelectorAll(".voice-avatar-btn").forEach(b=>{
+      // 选择小像：高亮 + 渲染详情 + 平滑滚动小像到可见区
+      const pickerEl = voiceModal.querySelector(".voice-picker");
+      const avatarBtns = voiceModal.querySelectorAll(".voice-avatar-btn");
+      const setDetail=(idx)=>{
+        avatarBtns.forEach(x=>x.classList.toggle("active", Number(x.dataset.idx)===idx));
+        renderDetail(idx);
+      };
+      const scrollIdxIntoView=(idx)=>{
+        const el = avatarBtns[idx];
+        if(!el) return;
+        el.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"});
+      };
+      avatarBtns.forEach(b=>{
         b.addEventListener("click",()=>{
-          voiceModal.querySelectorAll(".voice-avatar-btn").forEach(x=>x.classList.toggle("active", x===b));
-          renderDetail(Number(b.dataset.idx));
+          setDetail(Number(b.dataset.idx));
+          scrollIdxIntoView(Number(b.dataset.idx));
         });
       });
+
+      // 触摸/鼠标/触屏 拖拽滑动小像（横向），Pointer Events 统一处理，
+      // 结束自动对齐到最近的头像
+      let swipeActive=false, sx=0, sl=0;
+      const onDown=(e)=>{
+        swipeActive=true; sl=pickerEl.scrollLeft;
+        sx=e.clientX;
+        pickerEl.classList.add("dragging");
+        try{ pickerEl.setPointerCapture(e.pointerId); }catch(_){}
+      };
+      const onMove=(e)=>{
+        if(!swipeActive) return;
+        const dx=e.clientX-sx;
+        if(Math.abs(dx)>4){
+          pickerEl.scrollLeft = sl - dx;
+          if(e.cancelable) e.preventDefault();
+        }
+      };
+      const onUp=()=>{
+        if(!swipeActive) return; swipeActive=false;
+        pickerEl.classList.remove("dragging");
+        // 对齐到当前视口中央最近的头像
+        const pos = pickerEl.scrollLeft;
+        const center = pos + pickerEl.clientWidth/2;
+        let best=0, bestDist=Infinity;
+        avatarBtns.forEach((b,i)=>{
+          const d = Math.abs(b.offsetLeft + b.clientWidth/2 - center);
+          if(d<bestDist){ bestDist=d; best=i; }
+        });
+        setDetail(best);
+        scrollIdxIntoView(best);
+      };
+      pickerEl.style.touchAction = "pan-x";
+      pickerEl.addEventListener("pointerdown", onDown);
+      pickerEl.addEventListener("pointermove", onMove);
+      pickerEl.addEventListener("pointerup", onUp);
+      pickerEl.addEventListener("pointercancel", onUp);
+      // 滚轮（Windows 桌面）：每次翻页一个头像，顺滑对齐
+      pickerEl.addEventListener("wheel", (e)=>{
+        const dir = (Math.abs(e.deltaX)>=Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
+        if(!dir) return;
+        e.preventDefault();
+        const step = pickerEl.clientWidth * 0.6;
+        pickerEl.scrollLeft += (dir>0?1:-1)*step;
+      }, {passive:false});
+      // 滚动停止后自动选中当前居中的头像
+      let wheelTimer=null;
+      pickerEl.addEventListener("scroll", ()=>{
+        if(wheelTimer) clearTimeout(wheelTimer);
+        wheelTimer=setTimeout(()=>{
+          const center = pickerEl.scrollLeft + pickerEl.clientWidth/2;
+          let best=0, bestDist=Infinity;
+          avatarBtns.forEach((b,i)=>{
+            const d = Math.abs(b.offsetLeft + b.clientWidth/2 - center);
+            if(d<bestDist){ bestDist=d; best=i; }
+          });
+          setDetail(best);
+        }, 120);
+      });
+      // 默认高亮第一个
+      if(avatarBtns.length){ setDetail(0); }
       const cleanup=()=>{ voiceModal.classList.remove("open"); setTimeout(()=>{ if(document.body.contains(voiceModal)) document.body.removeChild(voiceModal); },200); };
       voiceModal.querySelectorAll("[data-act='close']").forEach(b=>{ b.addEventListener("click",cleanup,{once:true}); });
       voiceModal.addEventListener("click",(e)=>{ if(e.target===voiceModal) cleanup(); });
