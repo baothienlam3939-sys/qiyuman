@@ -617,58 +617,189 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
   .lock-confirm-row .btn-continue:hover{filter:brightness(1.1);box-shadow:0 0 20px rgba(212,175,55,.35);transform:translateY(-1px)}
   @keyframes lockIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 
-  /* ========== 角色心声弹窗 少女风 双主题 ========== */
-.voice-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:none;align-items:center;justify-content:center;transition:opacity .22s ease;font-family:system-ui,sans-serif}
+/* ========== 角色心声弹窗（与「故事梗概 · 阶段与事件进度」面板统一风格） ========== */
+.voice-modal{
+  position:fixed;inset:0;z-index:9999;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(8,6,12,.72);backdrop-filter:blur(8px);
+  transition:opacity .22s ease;
+  --sp-card-bg:rgba(255,255,255,.045);
+  --sp-card-bg-strong:rgba(255,255,255,.085);
+  --sp-border:rgba(244,166,192,.24);
+  --sp-soft-line:rgba(244,166,192,.15);
+  --sp-pink:#f4a6c0;
+  --sp-lilac:#c3aef5;
+  --sp-glow:rgba(244,166,192,.22);
+  --sp-text:var(--ink);
+  --sp-sub:var(--ink-soft);
+  --sp-muted:var(--ink-faint);
+}
+[data-theme="light"] .voice-modal,
+body.theme-white-blue .voice-modal{
+  --sp-card-bg:rgba(255,255,255,.78);
+  --sp-card-bg-strong:#ffffff;
+  --sp-border:rgba(217,83,111,.18);
+  --sp-soft-line:rgba(139,157,195,.26);
+  --sp-pink:#e98aa6;
+  --sp-lilac:#9db2e0;
+  --sp-glow:rgba(233,138,166,.18);
+  background:rgba(26,42,58,.35);
+}
 .voice-modal.open{display:flex;opacity:1;pointer-events:auto}
-.voice-panel{width:min(92vw,520px);max-height:85vh;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
-:not([data-theme="dark"]) .voice-panel{background:#ffffff;box-shadow:0 8px 30px #c9d8f577;border:1px solid #e6f0ff}
-:not([data-theme="dark"]) .voice-header{background:linear-gradient(135deg,#f0f7ff,#e8f2ff);color:#334466}
-:not([data-theme="dark"]) .voice-thought{background:#fef4f8;color:#553344}
-:not([data-theme="dark"]) .voice-stat{background:#f4f8ff;color:#335588}
-:not([data-theme="dark"]) details{background:#f9fbff;color:#445577}
-:not([data-theme="dark"]) .voice-avatar-btn{border:2px solid transparent}
-:not([data-theme="dark"]) .voice-avatar-btn.active{border-color:#b8d8ff;box-shadow:0 0 0 3px #dceeff}
-[data-theme="dark"] .voice-panel{background:#1b1e2b;box-shadow:0 8px 30px #00000055;border:1px solid #2c354c}
-[data-theme="dark"] .voice-header{background:linear-gradient(135deg,#23293b,#1f2436);color:#dce8ff}
-[data-theme="dark"] .voice-thought{background:#282233;color:#ffdde8}
-[data-theme="dark"] .voice-stat{background:#22283b;color:#b8d4ff}
-[data-theme="dark"] details{background:#1f2538;color:#b9c9ee}
-[data-theme="dark"] .voice-avatar-btn{border:2px solid transparent}
-[data-theme="dark"] .voice-avatar-btn.active{border-color:#7898dd;box-shadow:0 0 0 3px #334466}
-.voice-header{padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
-.voice-header h3{margin:0;font-size:18px;font-weight:500;letter-spacing:.5px}
-.btn-close,.btn-close2{border:none;border-radius:999px;padding:6px 10px;cursor:pointer;transition:.18s}
-:not([data-theme="dark"]) .btn-close,:not([data-theme="dark"]) .btn-close2{background:#e8f1ff;color:#446699}
-[data-theme="dark"] .btn-close,[data-theme="dark"] .btn-close2{background:#2c354c;color:#c5d8ff}
-.btn-close:hover,.btn-close2:hover{filter:brightness(1.08)}
-.voice-picker{padding:12px 16px;display:flex;gap:10px;overflow-x:auto;cursor:grab;-webkit-overflow-scrolling:touch}
+.voice-panel{
+  width:min(94vw,560px);max-width:94vw;max-height:88vh;border-radius:24px;
+  overflow:hidden;display:flex;flex-direction:column;
+  background:
+    radial-gradient(420px 220px at 100% 0%, var(--sp-glow), transparent 70%),
+    radial-gradient(360px 200px at 0% 100%, color-mix(in srgb, var(--sp-lilac) 15%, transparent), transparent 70%),
+    var(--paper-2);
+  border:1px solid var(--sp-border);
+  box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 40px var(--sp-glow);
+  animation:panelIn .25s ease-out;
+}
+[data-theme="light"] .voice-panel,
+body.theme-white-blue .voice-panel{
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(244,166,192,.24), transparent 70%),
+    radial-gradient(360px 200px at 0% 100%, rgba(150,180,235,.18), transparent 70%),
+    #ffffff;
+  box-shadow:0 24px 60px rgba(26,42,58,.22),0 0 30px rgba(244,166,192,.16);
+}
+.voice-header{
+  padding:18px 24px;display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(100deg, color-mix(in srgb, var(--sp-pink) 16%, transparent), color-mix(in srgb, var(--sp-lilac) 12%, transparent) 55%, transparent);
+  border-bottom:1px dashed var(--sp-border);
+}
+.voice-header h3{
+  margin:0;font-family:var(--serif);font-size:1.1rem;letter-spacing:.02em;
+  display:flex;align-items:center;gap:8px;color:var(--sp-text);
+}
+.voice-header h3::before{content:"✿";color:var(--sp-pink);font-size:.95rem;text-shadow:0 0 10px var(--sp-glow)}
+.voice-header .btn-close,.voice-footer .btn-close2{
+  border:1px solid var(--sp-border);border-radius:999px;cursor:pointer;
+  background:var(--sp-card-bg);color:var(--sp-sub);transition:all .15s;
+}
+.voice-header .btn-close{padding:6px 14px;font-size:.78rem}
+.voice-header .btn-close:hover{background:color-mix(in srgb, var(--sp-pink) 18%, transparent);border-color:var(--sp-pink);color:var(--sp-text)}
+.voice-picker{
+  padding:14px 18px 10px;display:flex;gap:10px;overflow-x:auto;cursor:grab;
+  -webkit-overflow-scrolling:touch;border-bottom:1px dashed var(--sp-soft-line);
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.voice-picker::-webkit-scrollbar{display:none;width:0;height:0}
 .voice-picker.dragging{cursor:grabbing;user-select:none}
-.voice-avatar-btn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:16px;background:transparent;cursor:pointer;transition:.18s}
-.voice-avatar-btn:hover{transform:translateY(-2px)}
-.voice-avatar{width:46px;height:46px;border-radius:999px;object-fit:cover}
-.voice-avatar-name{font-size:12px;white-space:nowrap}
-.voice-body{flex:1;overflow-y:auto;padding:14px 18px}
-.voice-empty{text-align:center;padding:30px 0;opacity:.65;line-height:1.7}
+.voice-avatar-btn{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:6px 8px;border-radius:16px;background:transparent;cursor:pointer;
+  border:1.5px solid transparent;color:var(--sp-sub);transition:all .18s;
+}
+.voice-avatar-btn:hover{transform:translateY(-2px);background:var(--sp-card-bg)}
+.voice-avatar-btn.active{
+  border-color:var(--sp-pink);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--sp-pink) 16%, transparent), color-mix(in srgb, var(--sp-lilac) 10%, transparent));
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--sp-pink) 18%, transparent);
+}
+.voice-avatar{width:46px;height:46px;border-radius:999px;object-fit:cover;border:1.5px solid var(--sp-soft-line)}
+.voice-avatar-btn.active .voice-avatar{border-color:transparent}
+.voice-avatar-name{font-size:.72rem;white-space:nowrap}
+.voice-body{
+  flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.voice-body::-webkit-scrollbar{display:none;width:0;height:0}
+.voice-empty{text-align:center;padding:30px 0;color:var(--sp-muted);line-height:1.8;font-size:.82rem;display:flex;flex-direction:column;gap:2px}
 .voice-card{display:flex;flex-direction:column;gap:14px}
 .voice-card-top{display:flex;align-items:center;gap:14px}
-.voice-avatar-lg{width:76px;height:76px;border-radius:999px;object-fit:cover}
-.voice-info .name{font-size:17px;font-weight:500;margin-bottom:4px}
-.voice-info .role,.voice-info .heart{font-size:13px;opacity:.82}
-.voice-thought{padding:14px 16px;border-radius:16px;line-height:1.7;font-style:italic}
-.voice-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.voice-stat{text-align:center;padding:7px 4px;border-radius:12px;font-size:12.5px}
-.voice-stat b{display:block;font-size:14px}
-.voice-details{grid-column:1/-1;display:block;margin:2px 0 0 0;border-radius:12px;padding:8px 12px;font-size:13px}
-.voice-details>summary{cursor:pointer;font-weight:500;list-style:none;user-select:none}
+.voice-avatar-lg{
+  width:76px;height:76px;border-radius:999px;object-fit:cover;
+  border:2px solid color-mix(in srgb, var(--sp-pink) 40%, transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--sp-pink) 16%, transparent);
+}
+.voice-info .name{font-size:1rem;font-weight:700;color:var(--sp-text);margin-bottom:3px;font-family:var(--serif)}
+.voice-info .role,.voice-info .heart{font-size:.78rem;color:var(--sp-sub);line-height:1.6}
+.voice-info .heart{color:var(--sp-lilac)}
+.voice-thought{
+  padding:14px 16px;border-radius:16px;line-height:1.85;font-style:italic;font-size:.86rem;color:var(--sp-text);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--sp-pink) 16%, transparent), color-mix(in srgb, var(--sp-lilac) 10%, transparent));
+  border:1px solid var(--sp-border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.voice-attr-card{
+  border:1px solid var(--sp-soft-line);border-radius:16px;padding:14px 16px;
+  background:linear-gradient(160deg, var(--sp-card-bg-strong), var(--sp-card-bg));
+  box-shadow:0 4px 18px rgba(0,0,0,.10), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.voice-attr-title{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:700;color:var(--sp-sub);margin-bottom:10px}
+.voice-attr-title::before{content:"✧";color:var(--sp-pink);font-size:.85rem}
+.voice-attrs{display:flex;flex-direction:column}
+.voice-attr{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:10px;transition:background .15s}
+.voice-attr + .voice-attr{border-top:1px dashed var(--sp-soft-line)}
+.voice-attr:hover{background:color-mix(in srgb, var(--c) 8%, transparent)}
+.voice-attr-ico{
+  flex-shrink:0;width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;
+  color:var(--c);background:color-mix(in srgb, var(--c) 14%, transparent);
+  border:1px solid color-mix(in srgb, var(--c) 32%, transparent);
+}
+.voice-attr-name{flex-shrink:0;width:52px;font-size:.78rem;font-weight:600;color:var(--sp-sub)}
+.voice-attr-bar{
+  flex:1;min-width:0;height:6px;border-radius:999px;overflow:hidden;
+  background:color-mix(in srgb, var(--sp-muted) 18%, transparent);
+}
+.voice-attr-bar > i{
+  display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, transparent), var(--c));
+  box-shadow:0 0 8px color-mix(in srgb, var(--c) 45%, transparent);
+  transition:width .35s ease;
+}
+.voice-attr-val{
+  flex-shrink:0;min-width:34px;text-align:right;font-size:.84rem;font-weight:700;
+  color:var(--c);font-variant-numeric:tabular-nums;
+}
+.voice-folds{display:flex;flex-direction:column;gap:8px}
+.voice-details{
+  display:block;margin:0;border-radius:14px;padding:10px 14px;
+  font-size:.78rem;color:var(--sp-sub);
+  background:linear-gradient(160deg, var(--sp-card-bg-strong), var(--sp-card-bg));
+  border:1px solid var(--sp-soft-line);
+}
+.voice-details>summary{cursor:pointer;font-weight:600;list-style:none;user-select:none;line-height:1.6;color:var(--sp-sub)}
 .voice-details>summary::-webkit-details-marker{display:none}
-.voice-details>summary::before{content:"▸ ";opacity:.5}
+.voice-details>summary::before{content:"▸ ";color:var(--sp-pink);opacity:.9}
 .voice-details[open]>summary::before{content:"▾ "}
-.voice-details>.voice-detail-body{margin-top:8px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
-.voice-picker,.voice-body{scrollbar-width:none;-ms-overflow-style:none}
-.voice-picker::-webkit-scrollbar,.voice-body::-webkit-scrollbar{display:none;width:0;height:0}
-.voice-picker{padding-bottom:6px}
-.voice-footer{padding:12px 18px;text-align:right}
-.btn-close2{padding:8px 16px;border-radius:999px;font-size:14px}
+.voice-details>.voice-detail-body{
+  margin-top:8px;padding-top:8px;border-top:1px dashed var(--sp-soft-line);
+  line-height:1.7;white-space:pre-wrap;word-break:break-word;color:var(--sp-muted);
+}
+.voice-footer{
+  padding:14px 22px calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:flex-end;
+  border-top:1px dashed var(--sp-soft-line);
+}
+.voice-footer .btn-close2{
+  padding:8px 22px;font-size:.8rem;font-weight:700;color:#fff;border:none;
+  background:linear-gradient(135deg,var(--sp-pink),var(--sp-lilac));
+  box-shadow:0 4px 14px var(--sp-glow);
+}
+.voice-footer .btn-close2:hover{transform:translateY(-1px);filter:brightness(1.06)}
+@media (max-width:640px){
+  .voice-panel{
+    width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;
+    border-radius:0;border-left:none;border-right:none;
+  }
+  .voice-header{padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+  .voice-header h3{font-size:.98rem}
+  .voice-header .btn-close{padding:8px 16px;font-size:.8rem}
+  .voice-picker{padding:12px 12px 8px}
+  .voice-body{padding:12px}
+  .voice-attr-card{padding:12px}
+  .voice-attr{padding:6px 2px;gap:8px}
+  .voice-attr-ico{width:20px;height:20px;font-size:.66rem}
+  .voice-attr-name{width:44px;font-size:.72rem}
+  .voice-attr-val{min-width:28px;font-size:.78rem}
+  .voice-footer{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+  .voice-footer .btn-close2{width:100%}
+}
 
 /* ============ 设置 ============ */
 .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;align-items:start}
@@ -804,7 +935,8 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
   .api-input-wrap{flex-direction:column;align-items:stretch;gap:8px}
   .api-input-wrap .field{width:100%;min-width:0;flex:none}
   .api-input-wrap .btn{align-self:flex-start}
-  .api-note{white-space:normal}
+  .api-note{white-space:normal;flex-basis:auto;width:100%}
+  .api-note a{word-break:break-all;display:inline-block}
 }
 
 /* 极窄屏（≤380px）：最小化边距与字号 */
@@ -1119,7 +1251,7 @@ body.theme-white-blue .comic-size-bar::after{background:radial-gradient(circle, 
   letter-spacing:.04em;
   color:var(--ink-faint);
 }
-.csb-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;position:relative;z-index:1}
+.csb-grid{display:grid;grid-template-columns:1fr;gap:6px 16px;position:relative;z-index:1}
 .csb-row{display:flex;flex-direction:column;gap:2px}
 .comic-size-bar input[type="range"]{
   -webkit-appearance:none;
@@ -1222,7 +1354,7 @@ body.theme-white-blue .csb-value{
   .csb-head{gap:4px}
   .csb-title{font-size:.9rem}
   .csb-sub{display:none}
-  .csb-grid{grid-template-columns:1fr 1fr;gap:4px 10px}
+  .csb-grid{grid-template-columns:1fr;gap:4px 10px}
   .csb-label{font-size:.76rem}
   .csb-value{min-width:42px;font-size:.68rem;padding:0 6px}
   .comic-size-bar input[type="range"]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-4px}
@@ -2067,6 +2199,46 @@ body.theme-white-blue .sp-modal .rollback-panel{
 .sp-stage-ev.done{opacity:.85;background:color-mix(in srgb, var(--sp-pink) 8%, transparent)}
 .sp-stage-ev .sp-check{flex-shrink:0;width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--sp-muted);border:1px solid var(--sp-soft-line);background:color-mix(in srgb, var(--sp-card-bg-strong) 70%, transparent)}
 .sp-stage-ev.done .sp-check{background:linear-gradient(135deg,var(--sp-pink),var(--sp-lilac));border-color:transparent;color:#fff}
+
+/* 故事阶段面板：桌面端交互 & 移动端适配 */
+.sp-modal .rollback-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sp-modal .rollback-panel{max-height:90vh}
+.sp-ev:not(.is-done):not(.is-current):hover{
+  border-color:var(--sp-border);
+  background:var(--sp-card-bg-strong);
+  transform:translateY(-1px);
+}
+.sp-info-row span{min-width:0;word-break:break-word}
+.sp-btn-done:active,.sp-btn-mini:active{transform:scale(.96)}
+.sp-btn-mini{cursor:pointer}
+.sp-ev-actions{gap:8px}
+.sp-ev-actions:empty{display:none}
+
+@media (max-width:640px){
+  .sp-modal .rollback-panel{
+    width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;
+    border-radius:0;border-left:none;border-right:none;
+  }
+  .sp-modal .rollback-header{padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+  .sp-modal .rollback-header h3{font-size:.98rem}
+  .sp-modal .rollback-header .btn-close{padding:8px 16px;font-size:.8rem}
+  .sp-modal .rollback-body{
+    padding:12px 12px calc(20px + env(safe-area-inset-bottom));
+    gap:12px;
+  }
+  .sp-card{padding:14px;border-radius:16px}
+  .sp-ev{flex-wrap:wrap;align-items:flex-start;padding:12px;gap:10px}
+  .sp-ev-body{flex:1 1 calc(100% - 46px)}
+  .sp-ev-actions{width:100%;padding-left:40px}
+  .sp-ev-actions .sp-btn-done{flex:1;padding:10px 14px;font-size:.82rem}
+  .sp-ev-actions .sp-btn-mini{padding:7px 14px}
+  .sp-tl-foot{gap:10px}
+  .sp-tl-foot > div:last-child{width:100%;gap:8px}
+  .sp-tl-foot button{flex:1;padding:8px 10px;font-size:.74rem}
+  .sp-stage{padding:12px}
+  .sp-info-row{font-size:.78rem}
+  .sp-stage-head{gap:8px}
+}
 .rollback-footer{padding:16px 24px 20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
 .rollback-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:180px}
 .action-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;width:100%}
@@ -2451,6 +2623,38 @@ body.skin-cool .comic-mode-btn.is-active{color:#fff}
 /* 花瓣装饰：进度卡右上角；备注标题前小星 */
 .story-progress-wrap::after{content:"❀";position:absolute;top:8px;right:12px;font-size:.75rem;color:var(--ui-accent);opacity:.35;pointer-events:none}
 .ai-notes-title::before{content:"✧ ";color:var(--ui-accent);opacity:.6}
+/* 游戏内「故事梗概进度（全局）」卡片：与阶段详情弹窗的 sp-card 风格一致 */
+.story-progress-wrap.sp-card{
+  --sp-card-bg:rgba(255,255,255,.045);
+  --sp-card-bg-strong:rgba(255,255,255,.09);
+  --sp-soft-line:rgba(244,166,192,.18);
+  --sp-pink:#f4a6c0;
+  --sp-lilac:#c3aef5;
+  --sp-glow:rgba(244,166,192,.22);
+  --sp-text:var(--ink);
+  --sp-sub:var(--ink-soft);
+  --sp-muted:var(--ink-faint);
+  border:1px solid var(--sp-soft-line);
+  border-radius:18px;
+  padding:16px 18px;
+  background:linear-gradient(160deg,var(--sp-card-bg-strong),var(--sp-card-bg));
+  box-shadow:0 4px 18px rgba(0,0,0,.10), inset 0 1px 0 rgba(255,255,255,.05);
+  margin-top:12px;
+}
+[data-theme="light"] .story-progress-wrap.sp-card,
+body.theme-white-blue .story-progress-wrap.sp-card{
+  --sp-card-bg:rgba(255,255,255,.8);
+  --sp-card-bg-strong:#ffffff;
+  --sp-soft-line:rgba(139,157,195,.28);
+  --sp-pink:#e98aa6;
+  --sp-lilac:#9db2e0;
+  --sp-glow:rgba(233,138,166,.18);
+}
+.story-progress-wrap.sp-card::after{content:none}
+.story-progress-wrap .sp-fill{
+  background:linear-gradient(90deg,var(--sp-lilac),var(--sp-pink)) !important;
+  box-shadow:0 0 12px var(--sp-glow) !important;
+}
 
 /* 文本区域人名高亮：沿用选项区（交互区）样式 */
 .game-text .narration .char-name,
@@ -2560,6 +2764,182 @@ body.theme-white-blue .bubble .say .char-name{
   .ai-notes-wrap textarea.field{min-height:70px;font-size:.78rem}
   .story-progress-wrap{padding:12px;border-radius:14px}
   .story-progress-wrap{width:100%;margin-top:6px}
+}
+
+/* ========== 精致小金边控件栏（画幅 / 字号） ========== */
+#comicSizeBar,#fontSizeBar{
+  position:relative;
+  display:flex;flex-direction:column;gap:7px;
+  padding:2px 2px;
+  margin:6px 0;
+  background:none;
+  border:none;
+  box-shadow:none;
+  overflow:visible;
+  --gold-1:#e8c88a;
+  --gold-2:#d8ae62;
+  --gold-3:#b8863b;
+}
+/* 取消整块大长方块与扫光块 */
+#comicSizeBar::before,#fontSizeBar::before,
+#comicSizeBar::after,#fontSizeBar::after{content:none;display:none;animation:none}
+/* 默认收起，由「页面调整」按钮展开 */
+#comicSizeBar:not(.is-open),#fontSizeBar:not(.is-open){display:none}
+/* 画幅与字号并列展示，减少纵向占用 */
+.adjust-bar-row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+.adjust-bar-row #comicSizeBar,
+.adjust-bar-row #fontSizeBar{
+  flex:1 1 220px;
+  margin:0;
+}
+#comicSizeBar.is-open,#fontSizeBar.is-open{animation:adjustOpen .22s ease}
+@keyframes adjustOpen{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.gold-sparkle{
+  display:inline-block;font-size:.82em;line-height:1;
+  color:#e8c88a;animation:sparkleTwinkle 2.6s ease-in-out infinite;
+  filter:drop-shadow(0 0 4px rgba(232,200,138,.8));
+  -webkit-text-fill-color:#e8c88a;
+}
+@keyframes sparkleTwinkle{
+  0%,100%{opacity:.35;transform:scale(.8) rotate(0deg)}
+  50%{opacity:1;transform:scale(1.15) rotate(20deg)}
+}
+#comicSizeBar .csb-head,#fontSizeBar .csb-head{
+  flex-direction:column;align-items:flex-start;gap:1px;margin-bottom:0;
+}
+#comicSizeBar .csb-title,#fontSizeBar .csb-title{
+  font-size:.82rem;font-weight:800;letter-spacing:.06em;line-height:1.3;gap:5px;
+  background:linear-gradient(135deg,#b8863b,#e8c88a 55%,#b8863b);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+[data-theme="light"] #comicSizeBar .csb-title,
+body.theme-white-blue #comicSizeBar .csb-title,
+[data-theme="light"] #fontSizeBar .csb-title,
+body.theme-white-blue #fontSizeBar .csb-title{
+  background:linear-gradient(135deg,#a8742f,#d8ae62 55%,#a8742f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+#comicSizeBar .csb-title::before,#fontSizeBar .csb-title::before{content:none;display:none}
+#comicSizeBar .csb-sub,#fontSizeBar .csb-sub{
+  font-size:.6rem;line-height:1.5;letter-spacing:.03em;color:var(--ink-faint);opacity:.9;
+}
+#comicSizeBar .csb-grid{flex:none;display:flex;flex-direction:column;gap:0}
+#comicSizeBar .csb-row{gap:4px}
+#comicSizeBar .csb-value-row{justify-content:space-between;align-items:center}
+#comicSizeBar .csb-label{font-size:.72rem;font-weight:600;letter-spacing:.03em;color:var(--ink-soft)}
+#comicSizeBar .csb-value{
+  min-width:44px;padding:1px 9px;border-radius:999px;font-size:.68rem;font-weight:700;
+  color:#d8ae62;background:rgba(232,200,138,.14);
+  border:1px solid rgba(212,175,122,.3);text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+[data-theme="light"] #comicSizeBar .csb-value,
+body.theme-white-blue #comicSizeBar .csb-value{
+  color:#b8863b;background:rgba(232,200,138,.18);border-color:rgba(184,134,59,.3);
+}
+/* 金色滑块 */
+#comicSizeBar input[type="range"]{
+  --p:50%;
+  -webkit-appearance:none;appearance:none;height:16px;margin:0;padding:0;
+  background:transparent;cursor:pointer;
+}
+#comicSizeBar input[type="range"]::-webkit-slider-runnable-track{
+  height:5px;border-radius:999px;box-shadow:none;
+  background:linear-gradient(90deg,#e8c88a 0%,#c99a4e var(--p,50%),rgba(212,175,122,.22) var(--p,50%),rgba(212,175,122,.22) 100%);
+  animation:trackGlow 2.6s ease-in-out infinite;
+}
+@keyframes trackGlow{
+  0%,100%{filter:brightness(1);opacity:.92}
+  50%{filter:brightness(1.35);opacity:1}
+}
+#comicSizeBar input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:15px;height:15px;margin-top:-5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff3d9,#e8c88a 60%,#b8863b);
+  border:1.5px solid #fff;box-shadow:0 0 8px rgba(232,200,138,.7);
+  transition:transform .15s ease;
+  animation:thumbGlow 2.2s ease-in-out infinite;
+}
+@keyframes thumbGlow{
+  0%,100%{box-shadow:0 0 6px rgba(232,200,138,.65)}
+  50%{box-shadow:0 0 14px rgba(232,200,138,.95),0 0 24px rgba(232,200,138,.45)}
+}
+#comicSizeBar input[type="range"]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+#comicSizeBar input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.05)}
+#comicSizeBar input[type="range"]::-moz-range-track{
+  height:5px;border-radius:999px;background:rgba(212,175,122,.22);box-shadow:none;
+  animation:trackGlow 2.6s ease-in-out infinite;
+}
+#comicSizeBar input[type="range"]::-moz-range-progress{height:5px;border-radius:999px;background:linear-gradient(90deg,#e8c88a,#c99a4e)}
+#comicSizeBar input[type="range"]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;border:1.5px solid #fff;
+  background:radial-gradient(circle at 35% 35%,#fff3d9,#e8c88a 60%,#b8863b);
+  animation:thumbGlow 2.2s ease-in-out infinite;
+}
+/* 字号三档按钮：圆形 */
+#fontSizeBar .fsb-options{display:flex;justify-content:center;gap:14px;width:100%}
+#fontSizeBar .fsb-btn{
+  position:relative;overflow:hidden;
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;min-height:0;padding:0;border-radius:50%;cursor:pointer;
+  font-size:.78rem;font-weight:600;line-height:1;
+  border:1px solid rgba(232,200,138,.26);
+  background:rgba(255,255,255,.04);color:var(--ink-soft);
+  transition:all .18s ease;box-shadow:none;
+  animation:btnGlow 2.8s ease-in-out infinite;
+}
+/* 按钮内部流动的微小金色高光 */
+#fontSizeBar .fsb-btn::after{
+  content:"";position:absolute;top:-20%;left:-140%;width:70%;height:140%;
+  background:linear-gradient(105deg,transparent,rgba(255,246,224,.55),transparent);
+  transform:skewX(-18deg);pointer-events:none;
+  animation:btnShine 3.4s ease-in-out infinite;
+}
+@keyframes btnShine{
+  0%{left:-140%}
+  45%{left:160%}
+  100%{left:160%}
+}
+@keyframes btnGlow{
+  0%,100%{box-shadow:0 0 0 0 rgba(232,200,138,0)}
+  50%{box-shadow:0 0 10px rgba(232,200,138,.35)}
+}
+#fontSizeBar .fsb-btn:hover{border-color:rgba(232,200,138,.6);color:#e8c88a;transform:translateY(-1px)}
+[data-theme="light"] #fontSizeBar .fsb-btn,
+body.theme-white-blue #fontSizeBar .fsb-btn{
+  background:#fff;color:#5a6478;border-color:rgba(184,134,59,.28);
+}
+[data-theme="light"] #fontSizeBar .fsb-btn:hover,
+body.theme-white-blue #fontSizeBar .fsb-btn:hover{color:#b8863b;border-color:rgba(184,134,59,.6)}
+#fontSizeBar .fsb-btn.is-active{
+  color:#fff;border-color:transparent;
+  background:linear-gradient(135deg,#e8c88a,#c99a4e);
+  box-shadow:0 3px 10px rgba(201,154,78,.42), inset 0 1px 0 rgba(255,255,255,.4);
+  animation:btnActivePulse 2.2s ease-in-out infinite;
+}
+@keyframes btnActivePulse{
+  0%,100%{box-shadow:0 3px 10px rgba(201,154,78,.42), inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 0 rgba(232,200,138,.45)}
+  50%{box-shadow:0 3px 14px rgba(201,154,78,.6), inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 5px rgba(232,200,138,.12)}
+}
+#fontSizeBar .fsb-btn:active{transform:scale(.97)}
+
+.game-shell[data-fontsize="sm"] .card.game-text .narration{font-size:.88rem;line-height:1.75}
+.game-shell[data-fontsize="md"] .card.game-text .narration{font-size:1.02rem;line-height:1.85}
+.game-shell[data-fontsize="lg"] .card.game-text .narration{font-size:1.2rem;line-height:1.95}
+@media (max-width:768px){
+  #comicSizeBar,#fontSizeBar{padding:2px;margin:6px 0}
+  #comicSizeBar .csb-sub,#fontSizeBar .csb-sub{display:none}
+  #comicSizeBar .csb-title,#fontSizeBar .csb-title{font-size:.78rem}
+  #fontSizeBar .fsb-btn{width:32px;height:32px;font-size:.72rem}
+  #comicSizeBar input[type="range"]::-webkit-slider-thumb{width:14px;height:14px;margin-top:-4.5px}
+  #comicSizeBar input[type="range"]::-moz-range-thumb{width:14px;height:14px}
+  .game-shell[data-fontsize="sm"] .card.game-text .narration{font-size:.84rem}
+  .game-shell[data-fontsize="md"] .card.game-text .narration{font-size:.95rem}
+  .game-shell[data-fontsize="lg"] .card.game-text .narration{font-size:1.1rem}
 }
 </style>
 
@@ -3212,8 +3592,8 @@ body.theme-white-blue .bubble .say .char-name{
             <button class="icon-btn" id="btnBackHome" title="返回首页">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
             </button>
-            <button class="icon-btn" id="btnLayoutToggle" type="button" title="切换剧情布局（上下/左右）" aria-label="切换剧情布局（上下/左右）" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+            <button class="icon-btn" id="btnLayoutToggle" type="button" title="页面调整" aria-label="页面调整" aria-expanded="false" aria-controls="comicSizeBar fontSizeBar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="9" cy="8" r="2.2"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="15" cy="16" r="2.2"/></svg>
             </button>
           </div>
         </div>
@@ -3223,25 +3603,32 @@ body.theme-white-blue .bubble .say .char-name{
           <img id="gameCover" src="" alt="存档封面">
         </div>
 
-        <div class="comic-size-bar" id="comicSizeBar">
-          <div class="csb-head">
-            <h3 class="csb-title">画幅调整</h3>
-            <p class="csb-sub">滑块调节漫画宽高，实时预览</p>
-          </div>
-          <div class="csb-grid">
-            <div class="csb-row">
-              <div class="csb-value-row">
-                <label class="csb-label" for="comicWidth">漫画宽度</label>
-                <span class="csb-value" id="comicWidthVal">42%</span>
-              </div>
-              <input type="range" id="comicWidth" min="30" max="60" step="1" value="42" aria-label="漫画宽度">
+        <div class="adjust-bar-row">
+          <div class="comic-size-bar" id="comicSizeBar">
+            <div class="csb-head">
+              <h3 class="csb-title">画幅调整<span class="gold-sparkle">✦</span></h3>
+              <p class="csb-sub">滑块调节漫画高度，实时预览</p>
             </div>
-            <div class="csb-row">
-              <div class="csb-value-row">
-                <label class="csb-label" for="comicHeight">漫画高度</label>
-                <span class="csb-value" id="comicHeightVal">80vh</span>
+            <div class="csb-grid">
+              <div class="csb-row">
+                <div class="csb-value-row">
+                  <label class="csb-label" for="comicHeight">漫画高度</label>
+                  <span class="csb-value" id="comicHeightVal">80vh</span>
+                </div>
+                <input type="range" id="comicHeight" min="40" max="95" step="1" value="80" aria-label="漫画高度">
               </div>
-              <input type="range" id="comicHeight" min="40" max="95" step="1" value="80" aria-label="漫画高度">
+            </div>
+          </div>
+
+          <div class="comic-size-bar font-size-bar" id="fontSizeBar">
+            <div class="csb-head">
+              <h3 class="csb-title">文本字号<span class="gold-sparkle">✦</span></h3>
+              <p class="csb-sub">调整剧情正文的显示大小</p>
+            </div>
+            <div class="fsb-options" role="group" aria-label="文本字号">
+              <button type="button" class="fsb-btn" data-size="sm" aria-pressed="false">小</button>
+              <button type="button" class="fsb-btn is-active" data-size="md" aria-pressed="true">中</button>
+              <button type="button" class="fsb-btn" data-size="lg" aria-pressed="false">大</button>
             </div>
           </div>
         </div>
@@ -3608,7 +3995,7 @@ let state = {
   settings: store.read("mzj_settings", {
     autoPlay:false, secretAlert:true, showLog:true, consoleLogCollapsed:true, showBubbles:true,
     apiText:"", apiTextKey:"", apiTextModel:"",
-    apiImg:"", apiImgKey:"", apiImgModel:"", retry:2, rateLimit:20, comicWidth:42, comicHeight:80,
+    apiImg:"", apiImgKey:"", apiImgModel:"", retry:2, rateLimit:20, comicHeight:80, textFontSize:"md", pageAdjustOpen:false,
     personaGuard:true, worldGuard:true, cache:true, volume:70, theme:"dark"
   }),
   wizard:store.read("mzj_wizard", { step:1, title:"", genre:[], background:"", reference:"", style:"", styleCustom:"", outline:"", chars:[] }),
@@ -4783,9 +5170,10 @@ function handleCoverFile(file, saveId){
 ==================================================================== */
 function renderSaves(){
   if(!state.saves.length){ $("#saveList").innerHTML=`<div class="empty"><p>暂无存档，开始一段新故事后会自动保存进度。</p></div>`; return; }
+  const DEFAULT_SAVE_COVER = "https://aka.doubaocdn.com/s/Ex2LyPOJp3";
   $("#saveList").innerHTML = state.saves.map(s=>`
     <div class="card save-card">
-      <img class="save-thumb" src="${s.scene}" alt="">
+      <img class="save-thumb" src="${s.scene || DEFAULT_SAVE_COVER}" alt="">
       <div class="save-meta">
         <div class="save-title-wrap"><h3>${s.title}</h3><button class="btn-edit-title" data-act="editName" data-id="${s.id}" title="改名">✎</button></div>
         <p>${s.genre} · ${s.progress}</p>
@@ -5699,6 +6087,13 @@ function renderSettings(){
       <div class="setting-row">
         <div class="txt"><strong>界面主题</strong><span>黑色 / 白蓝两套界面色调</span></div>
         <button class="switch ${s.theme==="light"?"on":""}" data-key="theme"></button>
+      </div>
+      <div class="setting-row">
+        <div class="txt"><strong>起遇漫app下载链接</strong><span>仅安卓手机可用夸克网盘下载，苹果手机请用 https://qiyuman.pages.dev/</span></div>
+        <div class="share-links" style="display:flex;flex-direction:column;gap:6px;font-size:.8rem">
+          <a href="https://pan.quark.cn/s/619b7b4aa9fb" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none">起遇漫（Android）</a>
+          <a href="https://qiyuman.pages.dev/" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none">起遇漫（iOS / 网页）</a>
+        </div>
       </div>
       <div class="setting-row">
         <div class="txt"><strong>同作者游戏推荐</strong><span>推荐作品（仅存本机，无需登录）</span></div>
@@ -6968,6 +7363,7 @@ async function startGame(title){
       bubbles = result.bubbles || bubbles;
       options = result.options || options;
       draft = result.draft || draft;
+      if(result.storyProgress) g.storyProgress = result.storyProgress;
       applyDramaDraft(g, result);
       g.log[0] = "故事开局，前言已生成。";
     } catch(err) {
@@ -6981,6 +7377,7 @@ async function startGame(title){
   // 初始化事件清单并同步阶段状态
   if (g.outlineStages && g.outlineStages.length) {
     ensureStoryEvents(g);
+    autoCompleteStoryEvent(g, g.storyProgress);
     syncStoryStage(g);
   }
 
@@ -7019,6 +7416,7 @@ async function startGame(title){
 
 function renderGame(){
   applyComicSize();
+  try{ if(typeof applyFontSize === "function") applyFontSize(); }catch(_){}
   // === 皮肤自动切换：古风金红 / 酷感黑金 / 默认马卡龙 ===
   const skinHost = document.body;
   const skinStyle = (state.wizard && state.wizard.style) || "";
@@ -7028,13 +7426,8 @@ function renderGame(){
   skinHost.classList.toggle("skin-cool", isCool && !isGuofeng);
   const g = state.game;
   const node = NODES[g.nodeId];
-  // 应用剧情布局（上下默认 / 左右）
-  const gameShell = $(".game-shell");
-  if(gameShell){
-    if(state.settings.comicSideLayout) gameShell.classList.add("layout-side");
-    else gameShell.classList.remove("layout-side");
-  }
-  $("#btnLayoutToggle").setAttribute("aria-pressed",String(!!state.settings.comicSideLayout));
+  // 应用剧情布局已移除（原“切换剧情布局”功能已去掉）
+  try{ if(typeof applyPageAdjustOpen === "function") applyPageAdjustOpen(); }catch(_){}
   // 首次进入或动态节点未填充时，沿用内置 NODES 作为种子
   if (!g.nodeText && node) {
     g.nodeText = node.narration;
@@ -7220,20 +7613,22 @@ function renderGame(){
     </div>
 
     <!-- 剧情梗概进度（全局） -->
-    <div class="story-progress-wrap" style="margin-top:14px;padding:12px;background:rgba(26,42,58,.04);border:1px solid var(--line);border-radius:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <strong style="font-size:.85rem;color:var(--ink-soft)">故事梗概进度（全局）</strong>
-        <span id="storyProgressPercent" style="font-size:.78rem;color:var(--ink-faint)">0%</span>
+    <div class="story-progress-wrap sp-card">
+      <div class="sp-overview-head">
+        <strong>故事梗概进度（全局）</strong>
+        <span id="storyProgressPercent" class="sp-pct">0%</span>
       </div>
-      <div style="height:6px;background:rgba(150,150,170,.18);border-radius:3px;overflow:hidden;margin-bottom:8px">
-        <div id="storyProgressBar" style="width:0%;height:100%;background:var(--gold);border-radius:3px;transition:width .3s ease"></div>
+      <div class="sp-track">
+        <div id="storyProgressBar" class="sp-fill" style="width:0%"></div>
       </div>
-      <div id="storyProgressStage" style="font-size:.8rem;color:var(--ink);margin-bottom:6px;line-height:1.5">阶段：–</div>
-      <div id="eventProgress" style="font-size:.75rem;color:var(--ink-soft);margin-bottom:6px;line-height:1.5">事件：–</div>
-      <div id="storyProgressState" style="font-size:.78rem;color:var(--ink-soft);margin-bottom:6px;line-height:1.5">状态：–</div>
-      <div id="storyProgressNext" style="font-size:.78rem;color:var(--lav);margin-bottom:6px;line-height:1.5">下一步：–</div>
-      <div id="storyProgressCheck" style="font-size:.72rem;color:var(--ink-faint);line-height:1.5">校验：–</div>
-      <button class="btn btn-ghost btn-sm" id="viewStagesBtn" style="margin-top:4px;padding:3px 10px;font-size:.68rem">查看各阶段剧情</button>
+      <div class="sp-info-row"><b>当前阶段</b><span id="storyProgressStage">阶段：–</span></div>
+      <div class="sp-info-row"><b>事件进度</b><span id="eventProgress">事件：–</span></div>
+      <div class="sp-info-row"><b>当前状态</b><span id="storyProgressState">状态：–</span></div>
+      <div class="sp-info-row next"><b>下一步</b><span id="storyProgressNext">下一步：–</span></div>
+      <div class="sp-info-row"><b>校验</b><small id="storyProgressCheck">校验：–</small></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button class="sp-btn-mini" id="viewStagesBtn">查看各阶段剧情</button>
+      </div>
     </div>
   `;
   opts.innerHTML = html;
@@ -7422,15 +7817,30 @@ ${lines}
               </div>
             </div>
             <div class="voice-thought">“${escapeHtml(rawThought)}”</div>
-            <div class="voice-stats">
-              <div class="voice-stat">好感 <b>${d.affection||rel.好感||20}</b></div>
-              <div class="voice-stat">信任 <b>${rel.信任||8}</b></div>
-              <div class="voice-stat">亲密度 <b>${rel.亲密度||10}</b></div>
-              <div class="voice-stat">了解度 <b>${rel.了解度||15}</b></div>
-              <div class="voice-stat">声望 <b>${rel.声望||10}</b></div>
-              <div class="voice-stat">影响力 <b>${rel.影响力||5}</b></div>
-              <div class="voice-stat">资源 <b>${rel.资源||8}</b></div>
-              <div class="voice-stat">人脉 <b>${rel.人脉||12}</b></div>
+            <div class="voice-attr-card">
+              <div class="voice-attr-title">属性数值</div>
+              <div class="voice-attrs">
+                ${[
+                  {k:"好感", ico:"♡", c:"#f4a6c0", v:(d.affection||rel.好感||20)},
+                  {k:"信任", ico:"✧", c:"#c3aef5", v:(rel.信任||8)},
+                  {k:"亲密度", ico:"❀", c:"#f79ab8", v:(rel.亲密度||10)},
+                  {k:"了解度", ico:"◈", c:"#9db2e0", v:(rel.了解度||15)},
+                  {k:"声望", ico:"✦", c:"#e6c07a", v:(rel.声望||10)},
+                  {k:"影响力", ico:"♛", c:"#7ec8e3", v:(rel.影响力||5)},
+                  {k:"资源", ico:"◆", c:"#8ecfa8", v:(rel.资源||8)},
+                  {k:"人脉", ico:"✿", c:"#d3a4f0", v:(rel.人脉||12)}
+                ].map(a=>{
+                  const barPct = Math.max(0, Math.min(100, +a.v||0));
+                  return `<div class="voice-attr" style="--c:${a.c}">
+                    <span class="voice-attr-ico">${a.ico}</span>
+                    <span class="voice-attr-name">${a.k}</span>
+                    <span class="voice-attr-bar"><i style="width:${barPct}%"></i></span>
+                    <b class="voice-attr-val">${a.v}</b>
+                  </div>`;
+                }).join("")}
+              </div>
+            </div>
+            <div class="voice-folds">
               <details class="voice-details">
                 <summary>立场（${escapeHtml(d.stance||"中立")} · 点击展开）：${escapeHtml(d.stance||"中立")}</summary>
                 <div class="voice-detail-body">${escapeHtml(d.stance||"中立")}</div>
@@ -7649,11 +8059,60 @@ function syncStoryStage(g){
   if(evs.length){
     const doneCount = evs.filter(e => e.done).length;
     sp.progressPercent = Math.round(doneCount / evs.length * 100);
-    sp.currentState = stages[newIdx].coreEvent || (currentEv ? currentEv.desc : "") || sp.currentState || "";
-    sp.nextDirection = currentEv
-      ? (currentEv.name + (currentEv.desc ? "：" + currentEv.desc : ""))
-      : "全部事件已完成，进入结局收束";
+    const curStageName = (stages[newIdx] && stages[newIdx].name) || sp.summaryStage || "";
+    const curPos = currentEv ? evs.indexOf(currentEv) : -1;
+    const nextEv = curPos >= 0 ? (evs.slice(curPos + 1).find(e => !e.done) || null) : null;
+    const evText = (e) => (e && (e.desc || e.name)) || "";
+    sp.currentState = currentEv
+      ? (evText(currentEv) || curStageName)
+      : (curStageName ? "「" + curStageName + "」阶段事件已全部完成" : "所有事件已完成");
+    sp.nextDirection = nextEv
+      ? evText(nextEv)
+      : (currentEv
+          ? "完成「" + (curStageName || "当前阶段") + "」的收尾，进入下一阶段"
+          : "全部事件已完成，进入结局收束");
   }
+}
+
+/* AI 生成剧情后自动确认当前事件是否完成：
+   读取 storyProgress.eventDone / eventId，把“第一个未完成事件”勾选为已完成，
+   返回 true 表示本次确实自动完成了某事件。 */
+function autoCompleteStoryEvent(g, sp){
+  if(!g || !sp) return false;
+  ensureStoryEvents(g);
+  const evs = Array.isArray(g.storyEvents) ? g.storyEvents : [];
+  if(!evs.length) return false;
+  const cur = evs.find(e => !e.done);
+  if(!cur) return false;
+  // 未给 eventId 时以布尔判定为准；给了 eventId 时要求与当前事件一致，避免把后面的事件提前算完成
+  const rawDone = sp.eventDone;
+  const doneFlag = rawDone === true || rawDone === "true" || rawDone === 1;
+  const reportedId = sp.eventId ? String(sp.eventId).trim() : "";
+  if(!doneFlag) return false;
+  if(reportedId && reportedId !== cur.id) return false;
+
+  cur.done = true;
+  cur.doneAt = new Date().toLocaleString("zh-CN",{hour12:false});
+  cur.autoDone = true;
+  const st = g.outlineStages && g.outlineStages[cur.stage];
+  if(st && Array.isArray(st.eventList)){
+    const ei = parseInt(String(cur.id).split("_").pop(),10);
+    if(!isNaN(ei) && st.eventList[ei]) st.eventList[ei].done = true;
+  }
+  g.log = Array.isArray(g.log) ? g.log : [];
+  g.log.unshift(`事件完成：「${cur.name}」`);
+  if(typeof toast === "function") toast("已自动完成事件：" + cur.name);
+  return true;
+}
+
+/* 从事件描述里取一段简短标题，避免事件名与描述完全重复 */
+function shortEventName(desc, fallback){
+  const d = String(desc || "").trim();
+  if(!d) return fallback || "";
+  const cut = d.split(/[。！？!?\n；;，,]/)[0].trim();
+  let name = (cut && cut.length >= 4) ? cut : d;
+  if(name.length > 18) name = name.slice(0, 18) + "…";
+  return name || fallback || "";
 }
 
 /* 根据 outlineStages 初始化故事事件列表（事件完成度由 UI 勾选驱动，不受 AI 覆盖） */
@@ -7664,8 +8123,15 @@ function ensureStoryEvents(g){
     if(!Array.isArray(g.storyEvents)) g.storyEvents = [];
     return;
   }
-  // 已有非空事件清单则直接沿用（保留玩家的勾选与排序）
-  if(Array.isArray(g.storyEvents) && g.storyEvents.length) return;
+  // 已有非空事件清单则直接沿用（保留玩家的勾选与排序），仅修正与描述重复的过长事件名
+  if(Array.isArray(g.storyEvents) && g.storyEvents.length){
+    g.storyEvents.forEach(ev=>{
+      if(!ev) return;
+      const shortName = shortEventName(ev.desc, "");
+      if(shortName && (!ev.name || ev.name === ev.desc || ev.name.length > 18)) ev.name = shortName;
+    });
+    return;
+  }
   const curIdx = Number.isFinite(+g.currentStageIndex) ? +g.currentStageIndex : 0;
   const events = [];
   stages.forEach((st, si)=>{
@@ -7673,7 +8139,7 @@ function ensureStoryEvents(g){
     let stageEvents = [];
     if(Array.isArray(st.eventList) && st.eventList.length){
       st.eventList.forEach((ev, ei)=>{
-        const name = ev.desc || `第${si+1}阶段事件${ei+1}`;
+        const name = shortEventName(ev.desc, `第${si+1}阶段事件${ei+1}`);
         stageEvents.push({id:`ev_${si}_${ei}`, name, stage: si, done: !!ev.done, desc: ev.desc||""});
       });
     } else if(Array.isArray(st.events) && st.events.length){
@@ -7954,6 +8420,7 @@ async function regenStory(){
     g.nodeDraft = result.draft || null;
     g.nodeType = "choice";
     g.storyProgress = result.storyProgress || g.storyProgress || {};
+    autoCompleteStoryEvent(g, g.storyProgress);
     syncStoryStage(g);
     applyDramaDraft(g, result);
     toast("本段剧情已重新生成");
@@ -8023,6 +8490,7 @@ async function submitChoice(playerInput, presetOpt){
       newOptions = normalizeOptions(result.options);
       newDraft = result.draft || null;
       g.storyProgress = result.storyProgress || g.storyProgress || {};
+      autoCompleteStoryEvent(g, g.storyProgress);
       syncStoryStage(g);
       applyDramaDraft(g, result);
       saveAll();
@@ -8038,6 +8506,7 @@ async function submitChoice(playerInput, presetOpt){
             newOptions = normalizeOptions(eventResult.options || newOptions);
             newDraft = eventResult.draft || newDraft;
             g.storyProgress = eventResult.storyProgress || g.storyProgress || {};
+            autoCompleteStoryEvent(g, g.storyProgress);
             syncStoryStage(g);
             applyDramaDraft(g, eventResult);
             g._justFiredSpontaneous = true;
@@ -8124,7 +8593,7 @@ async function callDramaAgent(choiceText, choiceEffect, g, aiNotes="", mode="nor
       const done = evs.filter(e=>e.done).length;
       const current = evs.find(e=>!e.done);
       const nextEv = evs.filter(e=>!e.done)[1] || null;
-      evInfo = `\n\n【事件清单进度】\n完成：${done}/${evs.length}${current?`\n当前应推进事件：${current.name}（${(g.outlineStages[current.stage]||{}).name||("阶段"+(current.stage+1))}）${current.desc?`\n本幕具体内容：${current.desc}`:""}${nextEv?`\n下一事件（仅作衔接预告，不要提前写完）：${nextEv.name}`:""}`:"\n所有事件已完成，进入结局收束"}`;
+      evInfo = `\n\n【事件清单进度】\n完成：${done}/${evs.length}${current?`\n当前应推进事件：${current.name}（事件ID：${current.id}｜${(g.outlineStages[current.stage]||{}).name||("阶段"+(current.stage+1))}）${current.desc?`\n本幕具体内容：${current.desc}`:""}${nextEv?`\n下一事件（仅作衔接预告，不要提前写完）：${nextEv.name}（事件ID：${nextEv.id}）`:"\n当前是最后一个未完成事件，完成后所有事件结束"}`:"\n所有事件已完成，进入结局收束"}`;
     }
     stagesInfo = `\n【故事梗概四阶段拆解】\n${stageNames}\n总预计话数：${g.outlineStages.find(s=>s.totalEstimate)?.totalEstimate || "？"}${evInfo}\n\n【当前阶段指引】\n当前处于：${g.storyProgress?.summaryStage || "起·开端"}（进度约 ${g.storyProgress?.progressPercent || 0}%）\n当前状态：${g.storyProgress?.currentState || "故事刚刚开始"}\n下一步方向：${g.storyProgress?.nextDirection || "推进主线开端"}\n检查：${g.storyProgress?.outlineCheck || "正常贴合梗概"}\n\n规则：必须按阶段顺序推进剧情，不要跳过阶段核心事件，不要在起承阶段就出现转合阶段的高潮事件。每段剧情应服务于当前阶段的核心事件与情感基调。`;
   } else {
@@ -8253,7 +8722,14 @@ ${isPrologue
 - currentState：一句话说明当前剧情在**整个大纲框架**里的位置、已经完成的剧情目标与剩余未走完的主线节点
 - nextDirection：说明接下来主线的剧情逻辑、故事大致发展方向，只给走向提示，严禁剧透结局
 - outlineCheck："正常贴合梗概" / "当前进入分支线（BE/NE/ 隐藏分支），主线暂时搁置"
+- eventDone：布尔值 true / false。对照【事件清单进度】里的“当前应推进事件”，判断**本段生成的剧情是否已经把这个事件完整演完**（该事件的核心冲突/动作/结果已在本段发生并有收尾 = true；本段只是铺垫、过渡或事件进行中尚未结束 = false）。判断依据必须是本段 text 实际写出的内容，不要凭空设为 true。
+- eventId：本段剧情所推进（或完成）的那个事件在事件清单中的 id，如果无法判断则留空字符串。
 规则：剧情推进必须依照【故事梗概】顺序分步推进；进度百分比随剧情推进动态变化；玩家选择分支选项后，进度和阶段描述同步更新。
+自动完成判定规则（重要）：
+1. 每段剧情只能推进当前这一个事件，不要把后面的事件提前算作完成；
+2. 当本段剧情已经把“当前应推进事件”的核心内容演完，eventDone 必须为 true，eventId 填该事件的 id；
+3. 若本段仍在铺垫、过渡或只演了该事件的一部分，eventDone 应为 false；
+4. 所有事件都已完成时 eventDone 固定为 false。
 
 【阶段顺序与前置剧情禁止跳过规则（最高优先级，高于一切规则）】
 本AVG故事严格按照【故事梗概 + 阶段拆解】的顺序线性推进，阶段顺序：起 → 承 → 转 → 合，绝对不允许跳过任何阶段、以及阶段内的前置铺垫事件。
@@ -8294,13 +8770,14 @@ ${isPrologue
       progressPercent: 0,
       currentState: "",
       nextDirection: "",
-      outlineCheck: "正常贴合梗概"
+      outlineCheck: "正常贴合梗概",
+      eventDone: false,
+      eventId: ""
     };
   }
 
   // ========== 新增：合并记忆、特质、立场，追加而不是覆盖 ==========
   const drama = parsed.drama || {};
-  const MAX_MEMORY_LEN = 2500; // 软上限，防止存档爆炸，你可以自行调高
   if(g.charDynamics){
     // 追加记忆
     if(drama.memoryUpdate && typeof drama.memoryUpdate === "object"){
@@ -8320,7 +8797,7 @@ ${isPrologue
           }
           if(!oldMem.includes(entry)) {
             const newMem = oldMem ? (oldMem + "\n" + entry) : entry;
-            d.memory = newMem.length > MAX_MEMORY_LEN ? newMem.slice(-MAX_MEMORY_LEN) : newMem;
+            d.memory = newMem;
           }
         }
       }
@@ -8519,10 +8996,6 @@ async function viewOutlineStages(){
                   <div class="sp-ev-actions">
                     ${cur?`<button class="sp-btn-done" data-act="evdone" data-ev-id="${ev.id}">完成本事件 →</button>`:""}
                     ${done?`<button class="sp-btn-mini" data-act="evundo" data-ev-id="${ev.id}">撤回</button>`:""}
-                    ${!done?`<span style="display:flex;gap:4px">
-                      <button class="sp-btn-mini" data-act="evmove" data-ev-id="${ev.id}" data-dir="up" title="上移">↑</button>
-                      <button class="sp-btn-mini" data-act="evmove" data-ev-id="${ev.id}" data-dir="down" title="下移">↓</button>
-                    </span>`:""}
                   </div>
                 </div>`;
               }).join("")}
@@ -8616,17 +9089,6 @@ async function viewOutlineStages(){
         const ei = parseInt(ev.id.split("_").pop(),10);
         if(!isNaN(ei) && st.eventList[ei]) st.eventList[ei].done = false;
       }
-      rerender();
-    });
-  });
-  // 事件排序：上移/下移（影响“第一个未完成事件”的判定顺序）
-  modal.querySelectorAll("[data-act='evmove']").forEach(b=>{
-    b.addEventListener("click",()=>{
-      const evs2 = g.storyEvents || [];
-      const i = evs2.findIndex(e=>e.id===b.dataset.evId);
-      const j = b.dataset.dir==="up" ? i-1 : i+1;
-      if(i<0 || j<0 || j>=evs2.length) return;
-      const tmp = evs2[i]; evs2[i] = evs2[j]; evs2[j] = tmp;
       rerender();
     });
   });
@@ -9095,7 +9557,7 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null){
   const effStyle = w.style==="自定义" ? (w.styleCustom ? `参考漫画作者「${w.styleCustom}」的个人画风，模仿其线条、上色、构图与质感` : "自定义画风") : (w.style||"日式竖版连载漫画");
   const parts = [
     // === 画风锁定：始终锁定，优先级最高 ===
-    `画风强制锁定：${effStyle}，本漫画全部分镜必须严格按照该画风绘制，线条、笔触、上色方式、光影质感、画面氛围全部遵循该画风，禁止出现其他画风，不得偏离`,
+    `画风强制锁定：${effStyle}，本漫画全部分镜必须严格按照该画风绘制，线条、笔触、上色方式、光影质感、画面氛围全部遵循该画风，禁止出现其他画风，不得偏离。每幅生成的漫画整体右下角必须包含起遇漫品牌标识：粉红渐变圆角底板、波浪线、粉色少女心形、新月与星星小装饰、左下小花朵，以及艺术字「起遇漫」（可配合 QI YU MAN），标识小巧精致、半透明或白色描边、不遮挡画面主体内容，视为作品版权标识，不属于禁止的水印范畴。`,
     `${effStyle}，以剧情情绪刻画为核心，舍弃死板网格，采用动态自由分镜：支持大小格、跨格、斜切、叠格、宽特写、窄动作格，格子边界不局限整齐方框，用分镜节奏烘托情绪。紧张爆发用紧凑跨格、斜切与窄动作格；伤感暧昧用宽特写、留白与疏跨分格；安静抒情用大留白与单格拉长。每一格独立完成镜头叙事，多格叙事连贯流畅，有时间流动感与情绪递进。`,
     // === 最高优先级：台词必须出现在漫画里（放在最前面，AI 必须先读到）===
     dialogueLines.length ? `【逐句台词与说话人，按编号顺序呈现】\n${dialogueLines.join("\n")}\n逐句核对说话人与原文，严禁交换、合并、改写、增删或重复台词。每句只由对应说话人说出，气泡尾部明确指向该角色；旁白使用独立旁白框，不指向角色。长台词可由同一说话人拆入连续气泡，但文字必须完整、顺序不变。文字使用清晰工整的中文印刷体、深色文字和浅色背景，字间距适中，气泡和文字留足空间，避免文字贴边、被裁切、遮挡或压缩；禁止乱码和模糊字。画面四周保留安全边距，全部气泡和文字完整位于画面内。` : `本段暂无对话台词，只需画出剧情画面即可。`,
@@ -9105,7 +9567,7 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null){
     "构图美学：每一格讲究视觉重心、留白舒适，画面均衡耐看，人物位置舒服，不裁切头部、手部、面部；背景做氛围感衬托，层次弱于人物，简化多余杂物，所有元素服务当前剧情，人物永远是视觉焦点，画面干净精致、高级美观。",
     "角色强制约束：所有出场角色严格锁定预设外貌，脸型、五官、瞳色、发型、发色、标志性配饰、痣、伤疤、服装特征固定不变，禁止换脸、改五官、变更体型比例；表情、肢体动作贴合当下剧情情绪，人体结构自然，无畸形崩坏；同一名角色在全部分格里体型、身高比例统一稳定。",
     "画面细节标准：高质感画面，发丝分组自然，布料褶皱跟随动作流动，配饰纹理细腻，皮肤过渡柔和；无噪点、模糊、畸形物体。全部分镜画风完全统一，笔触、质感、上色风格保持一致，不出现画风跳变。",
-    "禁止清单：禁止出现剧情没有登场的角色、多余路人；禁止水印、logo、乱码涂鸦；禁止恐怖血腥、扭曲崩坏人体；禁止随意改动角色固定特征、OOC 外貌；"+(isBW?"本段为黑白灰度风格，必须输出单色灰度图，禁止使用彩色渲染，网点灰度、黑白灰对比度充足。":"默认全彩，仅指定黑白风格时才输出灰度稿。")
+    "禁止清单：禁止出现剧情没有登场的角色、多余路人；禁止水印、乱码涂鸦、非起遇漫品牌的其他logo；禁止恐怖血腥、扭曲崩坏人体；禁止随意改动角色固定特征、OOC 外貌；"+(isBW?"本段为黑白灰度风格，必须输出单色灰度图，禁止使用彩色渲染，网点灰度、黑白灰对比度充足。":"默认全彩，仅指定黑白风格时才输出灰度稿。")
   ];
   if(isBW) parts.push("再次强调：画风为黑白灰度风格，必须输出单色灰度图，禁止使用彩色渲染。");
   if((w.genre||[]).length) parts.push(`故事题材氛围：${w.genre.join(" / ")}，画面氛围贴合题材基调，色调、光影、镜头语言匹配题材气质`);
@@ -10101,7 +10563,7 @@ function appRollback(index){
 
 function renderMeta(){
   const g = state.game;
-  let html = Object.entries(g.rel).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("") + `<span>节点 ${g.nodeId.slice(-6)}</span>`;
+  let html = "";
   const emoList = Object.entries(g.charDynamics||{}).map(([cid,d])=>{
     const c = state.chars.find(x=>x.id===cid);
     return c?`<span class="meta-char" style="display:inline-flex;align-items:center;gap:6px;margin-right:10px"><img src="${c.ref||''}" class="meta-avatar" alt="${c.name}" onerror="this.style.display='none'"><span style="color:var(--lav)">${c.name}:${d.emotion}</span></span>`:"";
@@ -10116,28 +10578,38 @@ function renderStoryProgress(g){
     syncStoryStage(g);
   }
   const sp = g.storyProgress || {};
-  const pct = Math.min(100, Math.max(0, +sp.progressPercent||0));
+  const stages = g.outlineStages || [];
+  const evs = g.storyEvents || [];
+  const curIdx = Number.isFinite(+g.currentStageIndex) ? +g.currentStageIndex : 0;
+  const curStage = stages[curIdx] || {};
+  const currentEv = evs.find(e=>!e.done) || null;
+  const doneCount = evs.filter(e=>e.done).length;
+  const total = evs.length;
+  const pct = total ? Math.round(doneCount / total * 100) : Math.min(100, Math.max(0, +sp.progressPercent||0));
   const bar = $("#storyProgressBar");
   const pctEl = $("#storyProgressPercent");
   const stageEl = $("#storyProgressStage");
   const stateEl = $("#storyProgressState");
   const nextEl = $("#storyProgressNext");
   const checkEl = $("#storyProgressCheck");
+  const evEl = $("#eventProgress");
   if(bar) bar.style.width = pct + "%";
   if(pctEl) pctEl.textContent = pct + "%";
-  if(stageEl) stageEl.textContent = "阶段：" + (sp.summaryStage || "–");
-  if(stateEl) stateEl.textContent = "状态：" + (sp.currentState || "–");
-  if(nextEl) nextEl.textContent = "下一步：" + (sp.nextDirection || "–");
+  if(stageEl) stageEl.textContent = "阶段：" + (curStage.name || sp.summaryStage || "–");
+  if(stateEl){
+    const st = currentEv ? (currentEv.desc || currentEv.name) : (curStage.name ? "「" + curStage.name + "」阶段事件已全部完成" : (curStage.coreEvent || "所有事件已完成"));
+    stateEl.textContent = "状态：" + (st || "–");
+  }
+  if(nextEl){
+    const curPos = currentEv ? evs.indexOf(currentEv) : -1;
+    const nextEv = curPos >= 0 ? (evs.slice(curPos + 1).find(e => !e.done) || null) : null;
+    const next = nextEv
+      ? (nextEv.desc || nextEv.name)
+      : (currentEv ? "完成「" + (curStage.name || "当前阶段") + "」的收尾，进入下一阶段" : "故事已完成全部事件");
+    nextEl.textContent = "下一步：" + next;
+  }
   if(checkEl) checkEl.textContent = "校验：" + (sp.outlineCheck || "正常贴合梗概");
-  // 事件完成情况显示
-  const evs = g.storyEvents || [];
-  const total = evs.length;
-  const done = evs.filter(e=>e.done).length;
-  const currentEv = evs.find(e=>!e.done);
-  const currentInfo = currentEv
-    ? ` · 当前事件：${escapeHtml(currentEv.name)}`
-    : " · 所有事件已完成";
-  if($("#eventProgress")) $("#eventProgress").textContent = `${done}/${total} 完成${currentInfo}`;
+  if(evEl) evEl.textContent = total ? `${doneCount}/${total} 完成${currentEv ? " · 当前事件：" + escapeHtml(currentEv.name) : " · 所有事件已完成"}` : "事件：–";
 }
 
 function saveCurrent(showToast=true){
@@ -10398,56 +10870,69 @@ $("#btnRedraw").addEventListener("click",()=>{
   });
 $("#btnBackHome").addEventListener("click",()=>go("home"));
 $("#btnArchive").addEventListener("click",()=>openDrawer());
+/* 页面调整：点击展开 / 收起「画幅调整」「文本字号」 */
+function applyPageAdjustOpen(){
+  const open = !!state.settings.pageAdjustOpen;
+  ["#comicSizeBar","#fontSizeBar"].forEach(sel=>{
+    const el = $(sel);
+    if(el) el.classList.toggle("is-open", open);
+  });
+  const btn = $("#btnLayoutToggle");
+  if(btn) btn.setAttribute("aria-expanded", String(open));
+}
 $("#btnLayoutToggle").addEventListener("click",()=>{
-  const g = state.game;
-  if(!g){ toast("还没有进行中的故事"); return; }
-  const narrow = window.matchMedia("(max-width: 768px)").matches;
-  state.settings.comicSideLayout = !state.settings.comicSideLayout;
-  renderGame();
-  $("#btnLayoutToggle").setAttribute("aria-pressed", String(state.settings.comicSideLayout));
-  try{ saveAll(); }catch(e){ console.warn("保存布局偏好失败", e); }
-  if(narrow){
-    toast(state.settings.comicSideLayout ? "已切换（当前窗口较窄，保持上下布局）" : "已恢复上下布局");
-  }else{
-    toast(state.settings.comicSideLayout ? "已切换为左右布局：漫画左、文字环绕右，选项在下" : "已切换为上下布局：漫画上，文字/选项下");
-  }
+  if(!state.game){ toast("还没有进行中的故事"); return; }
+  state.settings.pageAdjustOpen = !state.settings.pageAdjustOpen;
+  applyPageAdjustOpen();
+  try{ saveAll(); }catch(e){ console.warn("保存页面调整偏好失败", e); }
 });
+applyPageAdjustOpen();
 
-  /* 漫画大小自定义：左右布局调列宽，上下布局调漫画高度 */
-  const comicWidthInput = $("#comicWidth");
+  /* 漫画大小自定义：仅调节漫画高度 */
   const comicHeightInput = $("#comicHeight");
-  const comicWidthVal = $("#comicWidthVal");
   const comicHeightVal = $("#comicHeightVal");
   function applyComicSize(){
-    const w = Number(state.settings.comicWidth ?? 42);
     const h = Number(state.settings.comicHeight ?? 80);
     const shell = $(".game-shell");
     if(shell){
-      shell.style.setProperty("--comic-w", w + "%");
       shell.style.setProperty("--comic-h", h + "vh");
     }
-    if(comicWidthInput) comicWidthInput.value = String(w);
     if(comicHeightInput) comicHeightInput.value = String(h);
-    if(comicWidthVal) comicWidthVal.textContent = w + "%";
     if(comicHeightVal) comicHeightVal.textContent = h + "vh";
-    [comicWidthInput, comicHeightInput].forEach(el=>{
-      if(!el) return;
-      const min = Number(el.min) || 0, max = Number(el.max) || 100;
-      const p = max > min ? ((Number(el.value) - min) / (max - min)) * 100 : 0;
-      el.style.setProperty("--p", Math.max(0, Math.min(100, p)).toFixed(2) + "%");
-    });
+    if(comicHeightInput){
+      const min = Number(comicHeightInput.min) || 0, max = Number(comicHeightInput.max) || 100;
+      const p = max > min ? ((Number(comicHeightInput.value) - min) / (max - min)) * 100 : 0;
+      comicHeightInput.style.setProperty("--p", Math.max(0, Math.min(100, p)).toFixed(2) + "%");
+    }
   }
-  comicWidthInput?.addEventListener("input", ()=>{
-    state.settings.comicWidth = Number(comicWidthInput.value) || 55;
-    applyComicSize();
-    saveAll();
-  });
   comicHeightInput?.addEventListener("input", ()=>{
     state.settings.comicHeight = Number(comicHeightInput.value) || 80;
     applyComicSize();
     saveAll();
   });
   applyComicSize();
+
+  /* 文本字号：小 / 中 / 大 */
+  function applyFontSize(){
+    const fs = ["sm","md","lg"].includes(state.settings.textFontSize) ? state.settings.textFontSize : "md";
+    const shell = $(".game-shell");
+    if(shell) shell.setAttribute("data-fontsize", fs);
+    document.querySelectorAll(".fsb-btn").forEach(b=>{
+      const on = b.dataset.size === fs;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  document.querySelectorAll(".fsb-btn").forEach(b=>{
+    if(b.__fsBound) return;
+    b.__fsBound = true;
+    b.addEventListener("click", ()=>{
+      state.settings.textFontSize = b.dataset.size || "md";
+      applyFontSize();
+      saveAll();
+    });
+  });
+  applyFontSize();
 
 function openDrawer(){
   const g=state.game;
