@@ -5178,7 +5178,8 @@ function renderSaves(){
         <div class="save-title-wrap"><h3>${s.title}</h3><button class="btn-edit-title" data-act="editName" data-id="${s.id}" title="改名">✎</button></div>
         <p>${s.genre} · ${s.progress}</p>
         <div class="save-stats">
-          <span>故事梗概：${escapeHtml(s.outline||"(未填写)")}</span>
+          <span class="save-summary-text">故事梗概：${s.outline&&s.outline.length>100?s.outline.slice(0,100)+"…":escapeHtml(s.outline||"(未填写)")}</span>
+          ${s.outline&&s.outline.length>100?`<button class="btn btn-ghost btn-sm" data-act="saveSummaryToggle" data-save-id="${s.id}">查看更多</button>`:""}
           <span>本局出场人物：${(s.chars||[]).map(c=>c.name).join("、")||"–"}</span>
           <span>更新于 ${s.time}</span>
         </div>
@@ -6000,6 +6001,18 @@ async function handleCommunityStoryAction(event){
 $("#saveList").addEventListener("click",(e)=>{
   const thumb = e.target.closest(".save-thumb");
   if(thumb) openSaveZoom(thumb.getAttribute("src")||thumb.src);
+  const toggle = e.target.closest("[data-act='saveSummaryToggle']");
+  if(toggle){
+    const id = toggle.dataset.saveId;
+    const save = state.saves.find(x=>x.id===id);
+    if(save){
+      const card = toggle.closest(".card.save-card");
+      if(card){
+        const span = card.querySelector("span.save-summary-text");
+        if(span) span.innerHTML = "故事梗概：" + escapeHtml(save.outline || "(未填写)");
+      }
+    }
+  }
 });
 function openSaveZoom(src){
   const modal=$("#saveZoomModal"); const img=$("#saveZoomImg");
