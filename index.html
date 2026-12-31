@@ -1444,19 +1444,19 @@ body.theme-dark-pink .custom-input-wrap .field{
 .custom-input-wrap #submitChoiceBtn:disabled{opacity:.48;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 
 /* 操作按钮区 */
-.game-action-row{
-  margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:stretch;
-  padding:12px 10px;border-radius:14px;
-  background:linear-gradient(180deg,rgba(255,252,253,.88),rgba(255,247,250,.6));
+.game-action-row.action-panel{
+  margin-top:14px;display:flex;flex-direction:column;gap:12px;
+  padding:16px 16px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,252,253,.92),rgba(255,247,250,.72));
   border:1px solid rgba(196,150,172,.34);
   box-shadow:
     inset 0 0 0 1px rgba(255,255,255,.7),
     inset 0 0 26px rgba(212,175,55,.06),
-    0 4px 14px rgba(186,120,150,.10);
+    0 6px 20px rgba(186,120,150,.10);
   position:relative;overflow:hidden;
 }
 /* 流动光带 */
-.game-action-row::before{
+.game-action-row.action-panel::before{
   content:"";position:absolute;inset:-30% -20%;
   background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,0) 30%,rgba(236,217,138,.22) 46%,rgba(255,255,255,.5) 50%,rgba(236,217,138,.2) 54%,transparent 70%);
   transform:translateX(-120%);
@@ -1465,8 +1465,8 @@ body.theme-dark-pink .custom-input-wrap .field{
 }
 @keyframes flowShine{100%{transform:translateX(320%)}}
 /* 内层描边 + 四角花饰 */
-.game-action-row::after{
-  content:"";position:absolute;inset:4px;border-radius:10px;
+.game-action-row.action-panel::after{
+  content:"";position:absolute;inset:4px;border-radius:12px;
   border:1px dashed rgba(212,86,116,.18);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
   background:
@@ -1477,30 +1477,87 @@ body.theme-dark-pink .custom-input-wrap .field{
   background-repeat:no-repeat;
   pointer-events:none;z-index:0;
 }
-[data-theme="dark"] .game-action-row,
-body.theme-dark-pink .game-action-row{
-  background:linear-gradient(180deg,rgba(38,28,42,.62),rgba(30,22,34,.45));
-  border-color:rgba(255,255,255,.10);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04), 0 4px 16px rgba(0,0,0,.22);
+/* 黑夜主题：深邃夜空 + 星星 + 月光 */
+[data-theme="dark"] .game-action-row.action-panel,
+body.theme-dark-pink .game-action-row.action-panel{
+  background:
+    radial-gradient(ellipse 120% 120% at 80% 10%, rgba(80,60,120,.18) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 80% at 20% 90%, rgba(60,40,100,.15) 0%, transparent 50%),
+    linear-gradient(180deg,rgba(18,12,28,.95),rgba(28,20,42,.85));
+  border-color:rgba(255,255,255,.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.03),
+    inset 0 0 60px rgba(60,40,100,.12),
+    0 8px 28px rgba(0,0,0,.35);
 }
-[data-theme="dark"] .game-action-row::after,
-body.theme-dark-pink .game-action-row::after{
-  border-color:rgba(255,255,255,.07);
+[data-theme="dark"] .game-action-row.action-panel::after,
+body.theme-dark-pink .game-action-row.action-panel::after{
+  border-color:rgba(180,140,220,.12);
   box-shadow:none;
 }
-.game-action-row > *{position:relative;z-index:1}
+/* 星星背景 - 黑夜主题 */
+[data-theme="dark"] .game-action-row.action-panel::before,
+body.theme-dark-pink .game-action-row.action-panel::before{
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.7), transparent),
+    radial-gradient(1.5px 1.5px at 85% 25%, rgba(220,230,255,.6), transparent),
+    radial-gradient(1px 1px at 45% 12%, rgba(255,255,255,.5), transparent),
+    radial-gradient(2px 2px at 70% 8%, rgba(200,220,255,.5), transparent),
+    radial-gradient(1.5px 1.5px at 25% 70%, rgba(255,255,255,.4), transparent),
+    radial-gradient(1px 1px at 90% 60%, rgba(180,200,255,.4), transparent),
+    radial-gradient(2px 2px at 55% 45%, rgba(255,255,255,.35), transparent),
+    radial-gradient(1px 1px at 15% 40%, rgba(200,220,255,.35), transparent),
+    radial-gradient(1.5px 1.5px at 65% 85%, rgba(255,255,255,.3), transparent),
+    radial-gradient(1px 1px at 30% 80%, rgba(180,200,255,.3), transparent),
+    linear-gradient(100deg,transparent 0%,rgba(236,217,138,.15) 46%,rgba(255,255,255,.3) 50%,rgba(236,217,138,.12) 54%,transparent 70%);
+  background-size:
+    400% 400%,
+    350% 350%,
+    500% 500%,
+    450% 450%,
+    380% 380%,
+    420% 420%,
+    480% 480%,
+    520% 520%,
+    360% 360%,
+    550% 550%,
+    200% 100%;
+  animation:flowShine 8s linear infinite, starTwinkle 4s ease-in-out infinite alternate;
+  inset:0;
+}
+@keyframes starTwinkle{
+  0%{opacity:.3;filter:blur(0.5px)}
+  100%{opacity:.8;filter:blur(0px)}
+}
+/* 月光装饰 - 右上角发光月牙 */
+[data-theme="dark"] .game-action-row.action-panel,
+body.theme-dark-pink .game-action-row.action-panel{
+  --moon-glow: radial-gradient(ellipse at 92% 8%, rgba(255,245,220,.25) 0%, rgba(255,230,180,.1) 40%, transparent 70%);
+  background-image: var(--moon-glow), var(--moon-glow), var(--moon-glow);
+}
+.game-action-row.action-panel > *{position:relative;z-index:1}
 
-/* 按钮排列顺序（电脑/手机共用） */
-.game-action-row .comic-mode-group{order:1}
-.game-action-row #genComicBtn{order:2}
-.game-action-row #rollbackBtn{order:3}
-.game-action-row #dramaAssistantBtn{order:4}
-.game-action-row #regenStoryBtn{order:5}
-.game-action-row #saveGameBtn{order:6}
-.game-action-row #thoughtsBtn{order:7}
+/* 主操作行：横向排布，核心按钮居中对齐 */
+.action-main{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  flex-wrap:wrap;
+  padding:4px 0;
+}
+.action-main .comic-mode-group{flex:0 0 auto;}
+.action-main #genComicBtn{flex:1 1 220px;max-width:300px;min-height:44px;}
+.action-main #saveGameBtn{flex:0 0 auto;min-width:120px;min-height:44px;}
+
+/* 次操作行：横向排布，次要功能 */
+.action-sub{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  flex-wrap:wrap;
+  padding:4px 0;
+  margin-top:4px;
+}
+.action-sub .btn-ghost{flex:1 1 140px;max-width:180px;min-height:40px;text-align:center;}
 
 /* 统一基准 */
-.game-action-row .btn{
+.game-action-row.action-panel .btn{
   position:relative;
   min-height:40px;padding:7px 15px;
   font-size:.8rem;line-height:1.25;font-weight:500;
@@ -1510,12 +1567,12 @@ body.theme-dark-pink .game-action-row::after{
   flex:0 0 auto;max-width:100%;
   z-index:1;
 }
-.game-action-row .btn:hover:not(:disabled){transform:translateY(-1px)}
-.game-action-row .btn:active:not(:disabled){transform:translateY(0)}
-.game-action-row .btn:disabled{opacity:.48;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.game-action-row.action-panel .btn:hover:not(:disabled){transform:translateY(-1px)}
+.game-action-row.action-panel .btn:active:not(:disabled){transform:translateY(0)}
+.game-action-row.action-panel .btn:disabled{opacity:.48;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 
 /* 主按钮：金色（生成/重绘漫画）带流光 */
-.game-action-row .btn-gold{
+.game-action-row.action-panel .btn-gold{
   border:none;border-radius:12px;
   padding:7px 18px;font-size:.82rem;font-weight:700;letter-spacing:.02em;
   background:linear-gradient(135deg,#f2e3a1 0%, #e2c86c 38%, #cfa93a 100%);
@@ -1526,7 +1583,7 @@ body.theme-dark-pink .game-action-row::after{
     0 5px 16px rgba(212,175,55,.26);
   position:relative;overflow:hidden;
 }
-.game-action-row .btn-gold::after{
+.game-action-row.action-panel .btn-gold::after{
   content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,transparent 0%, rgba(255,255,255,.5) 42%, rgba(255,255,255,.18) 58%, transparent 100%);
   transform:translateX(-130%) skewX(-20deg);
@@ -1537,7 +1594,7 @@ body.theme-dark-pink .game-action-row::after{
   32%{transform:translateX(130%) skewX(-20deg)}
   100%{transform:translateX(130%) skewX(-20deg)}
 }
-.game-action-row .btn-gold:hover:not(:disabled){
+.game-action-row.action-panel .btn-gold:hover:not(:disabled){
   transform:translateY(-1px);filter:brightness(1.04);
   box-shadow:
     inset 0 0 0 1px rgba(255,255,255,.7),
@@ -1545,55 +1602,70 @@ body.theme-dark-pink .game-action-row::after{
 }
 
 /* 次要主色：保存/提交 */
-.game-action-row .btn-primary,
+.game-action-row.action-panel .btn-primary,
 .custom-input-wrap .btn-primary{
   border:none;border-radius:11px;font-weight:700;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.22), 0 4px 12px rgba(184,86,116,.18);
 }
-.game-action-row .btn-primary:hover:not(:disabled),
+.game-action-row.action-panel .btn-primary:hover:not(:disabled),
 .custom-input-wrap .btn-primary:hover:not(:disabled){
   transform:translateY(-1px);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.32), 0 8px 18px rgba(184,86,116,.24);
 }
 
-/* 幽灵按钮：次要功能 */
-.game-action-row .btn-ghost{
+/* 幽灵按钮：次要功能 - 默认浅色主题 */
+.game-action-row.action-panel .btn-ghost{
   position:relative;overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,248,251,.28));
   border:1px solid rgba(172,140,158,.36);
   color:var(--ink-soft);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 2px rgba(212,175,55,.05), 0 1px 3px rgba(140,90,120,.05);
 }
-.game-action-row .btn-ghost::before{
+.game-action-row.action-panel .btn-ghost::before{
   content:"";position:absolute;top:5px;right:6px;width:3px;height:3px;border-radius:50%;
   background:rgba(212,86,116,.42);opacity:.5;
   transition:opacity .18s ease,transform .18s ease;pointer-events:none;
 }
-.game-action-row .btn-ghost::after{
+.game-action-row.action-panel .btn-ghost::after{
   content:"";position:absolute;top:0;left:0;width:55%;height:100%;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
   transform:translateX(-130%) skewX(-18deg);pointer-events:none;
 }
-.game-action-row .btn-ghost:hover:not(:disabled)::after{animation:sheenSweep .85s ease}
-.game-action-row .btn-ghost:hover:not(:disabled)::before{opacity:1;transform:scale(1.4)}
-.game-action-row .btn-ghost:hover:not(:disabled){
+.game-action-row.action-panel .btn-ghost:hover:not(:disabled)::after{animation:sheenSweep .85s ease}
+.game-action-row.action-panel .btn-ghost:hover:not(:disabled)::before{opacity:1;transform:scale(1.4)}
+.game-action-row.action-panel .btn-ghost:hover:not(:disabled){
   background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,241,247,.6));
   border-color:rgba(196,106,169,.48);
   color:var(--rose-deep);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px rgba(184,86,116,.12);
 }
-[data-theme="dark"] .game-action-row .btn-ghost,
-body.theme-dark-pink .game-action-row .btn-ghost{
-  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
-  border-color:rgba(255,255,255,.16);
-  color:rgba(245,235,240,.82);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+
+/* 幽灵按钮 - 黑夜主题 */
+[data-theme="dark"] .game-action-row.action-panel .btn-ghost,
+body.theme-dark-pink .game-action-row.action-panel .btn-ghost{
+  background:
+    linear-gradient(180deg,rgba(80,60,120,.18),rgba(40,30,70,.12)),
+    radial-gradient(circle at 50% 0%, rgba(180,140,220,.08) 0%, transparent 60%);
+  border-color:rgba(180,140,220,.2);
+  color:rgba(245,235,240,.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 2px 8px rgba(0,0,0,.15);
 }
-[data-theme="dark"] .game-action-row .btn-ghost:hover:not(:disabled),
-body.theme-dark-pink .game-action-row .btn-ghost:hover:not(:disabled){
-  background:rgba(255,255,255,.08);
-  border-color:rgba(255,255,255,.28);
+[data-theme="dark"] .game-action-row.action-panel .btn-ghost::before,
+body.theme-dark-pink .game-action-row.action-panel .btn-ghost::before{
+  background:rgba(180,140,220,.5);opacity:.4;
+}
+[data-theme="dark"] .game-action-row.action-panel .btn-ghost:hover:not(:disabled),
+body.theme-dark-pink .game-action-row.action-panel .btn-ghost:hover:not(:disabled){
+  background:
+    linear-gradient(180deg,rgba(120,90,160,.25),rgba(60,45,100,.18)),
+    radial-gradient(circle at 50% 0%, rgba(220,180,255,.12) 0%, transparent 60%);
+  border-color:rgba(200,160,240,.35);
   color:#fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.1),
+    0 4px 16px rgba(120,80,160,.25);
 }
 
 /* 切换组：手动/自动 连体胶囊 */
@@ -1606,9 +1678,11 @@ body.theme-dark-pink .game-action-row .btn-ghost:hover:not(:disabled){
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 2px 6px rgba(140,90,120,.06);
 }
 [data-theme="dark"] .comic-mode-group, body.theme-dark-pink .comic-mode-group{
-  background:rgba(30,22,34,.6);
-  border-color:rgba(255,255,255,.12);
-  box-shadow:none;
+  background:
+    linear-gradient(180deg,rgba(50,35,80,.55),rgba(35,25,60,.45)),
+    radial-gradient(circle at 50% 0%, rgba(140,100,180,.08) 0%, transparent 60%);
+  border-color:rgba(160,120,200,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
 }
 .comic-mode-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -1643,6 +1717,8 @@ body.theme-dark-pink .game-action-row .btn-ghost:hover:not(:disabled){
   border-style:solid;background:rgba(212,175,55,.06);border-color:rgba(212,175,55,.7);color:#8a6510;
 }
 [data-theme="dark"] #regenStoryBtn:hover:not(:disabled), body.theme-dark-pink #regenStoryBtn:hover:not(:disabled){
+  background:rgba(212,175,55,.1);color:#ffe9a6;
+}
   background:rgba(212,175,55,.1);color:#ffe9a6;
 }
 
@@ -2542,76 +2618,164 @@ body.theme-white-blue .game-text .narration .char-name{background:rgba(180,156,2
 .option-btn .opt-corner.bottom-left{bottom:8px;left:8px}
 .option-btn .opt-corner.dot.top-left{left:8px;top:8px}
 .option-btn .opt-corner.dot.bottom-right{right:8px;bottom:8px}
-.game-action-row{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:stretch;padding:12px 10px;border-radius:16px;background:var(--ui-card-bg);border:1px solid var(--ui-card-border);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
-.game-action-row::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 0%,rgba(236,217,138,.12) 50%,transparent 100%);background-size:200% 100%;animation:actionFlow 4s linear infinite;pointer-events:none;z-index:0}
+.game-action-row.action-panel{
+  margin-top:14px;display:flex;flex-direction:column;gap:12px;
+  padding:16px 16px;border-radius:16px;
+  background:var(--ui-card-bg);border:1px solid var(--ui-card-border);
+  box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);
+  position:relative;overflow:hidden;
+}
+.game-action-row.action-panel::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 0%,var(--ui-glow-soft) 50%,transparent 100%);
+  background-size:200% 100%;animation:actionFlow 4s linear infinite;
+  pointer-events:none;z-index:0;
+}
 @keyframes actionFlow{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.game-action-row::after{content:"";position:absolute;inset:4px;border-radius:12px;border:1px dashed rgba(180,156,255,.15);pointer-events:none;z-index:0}
-.game-action-row > *{position:relative;z-index:1}
-.game-action-row .btn{min-height:38px;padding:7px 15px;font-size:.8rem;line-height:1.25;font-weight:500;border-radius:12px;white-space:nowrap;justify-content:center;text-align:center;transition:all .18s ease;flex:0 0 auto;max-width:100%}
-.game-action-row .btn:hover:not(:disabled){transform:translateY(-1px)}
-.game-action-row .btn:active:not(:disabled){transform:translateY(0)}
-.game-action-row .btn:disabled{opacity:.48;cursor:not-allowed;transform:none!important}
-.game-action-row .btn-gold{border:none;border-radius:12px;padding:7px 18px;font-size:.82rem;font-weight:700;background:linear-gradient(135deg,#f2e3a1 0%,#e2c86c 45%,#cfa93a 100%);color:#3a2b08;box-shadow:0 4px 14px rgba(212,175,55,.25),inset 0 0 0 1px rgba(255,255,255,.4);position:relative;overflow:hidden}
-.game-action-row .btn-gold::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.4) 50%,transparent 100%);transform:translateX(-120%);animation:sheenSweep 2.2s ease-in-out infinite;pointer-events:none}
-@keyframes sheenSweep{0%{transform:translateX(-120%)}50%{transform:translateX(120%)}100%{transform:translateX(120%)}}
-.game-action-row .btn-primary{border:none;border-radius:12px;font-weight:700;background:linear-gradient(135deg,#6f7fd6,#5b8fd6);color:#fff;box-shadow:0 4px 12px rgba(91,143,214,.25),inset 0 0 0 1px rgba(255,255,255,.3)}
-.game-action-row .btn-ghost{background:transparent;border:1px solid var(--ui-card-border);color:var(--ui-text-muted);border-radius:12px}
-.game-action-row .btn-ghost:hover:not(:disabled){border-color:rgba(212,175,55,.5);color:var(--ui-text-main);background:rgba(212,175,55,.06)}
-.custom-input-wrap{display:flex;gap:6px;align-items:flex-end}
-.custom-input-wrap .field{flex:1;border-radius:12px;border:1px solid var(--ui-card-border);background:var(--ui-card-bg);padding:8px 10px;font-size:.8rem;color:var(--ui-text-main);transition:all .2s}
-.custom-input-wrap .field:focus{outline:none;border-color:rgba(212,175,55,.5);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
-.ai-notes-wrap{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--ui-card-bg);border:1px solid var(--ui-card-border);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
-.ai-notes-wrap textarea.field{width:100%;resize:vertical;min-height:80px;border-radius:12px;border:1px solid var(--ui-card-border);background:rgba(180,156,255,.05);padding:10px 12px;font-size:.82rem;color:var(--ui-text-main);transition:all .2s}
-.story-progress-wrap{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--ui-card-bg);border:1px solid var(--ui-card-border);box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
-#storyProgressBar{height:100%;border-radius:3px;background:linear-gradient(90deg,#d9a45f,#f0c98a)!important;box-shadow:0 0 8px rgba(212,175,55,.35);transition:width .3s ease}
+.game-action-row.action-panel::after{
+  content:"";position:absolute;inset:4px;border-radius:12px;
+  border:1px dashed var(--ui-dash);pointer-events:none;z-index:0;
+}
+.game-action-row.action-panel > *{position:relative;z-index:1}
 
-/* ===== 游戏交互区皮肤：默认马卡龙 / 古风金红 / 酷感黑金 ===== */
-:root{
-  --ui-accent:#f2b8e6;--ui-accent-2:#c8b6ff;--ui-accent-3:#a8d5f2;
-  --ui-glow-soft:rgba(242,184,230,.18);
-  --ui-bub-a:rgba(168,213,242,.16);--ui-bub-a-bd:rgba(168,213,242,.26);
-  --ui-bub-b:rgba(242,184,230,.15);--ui-bub-b-bd:rgba(242,184,230,.26);
-  --ui-chip:rgba(200,182,232,.14);--ui-dash:rgba(200,182,232,.22);
+/* 主操作行 */
+.action-main{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  flex-wrap:wrap;padding:4px 0;
 }
-body.skin-guofeng{
-  --ui-accent:#e8b04b;--ui-accent-2:#d0492f;--ui-accent-3:#e8c47e;
-  --ui-glow-soft:rgba(232,176,75,.2);
-  --ui-bub-a:rgba(232,196,126,.16);--ui-bub-a-bd:rgba(232,176,75,.34);
-  --ui-bub-b:rgba(208,73,47,.13);--ui-bub-b-bd:rgba(208,73,47,.32);
-  --ui-chip:rgba(208,73,47,.12);--ui-dash:rgba(208,73,47,.22);
+.action-main .comic-mode-group{flex:0 0 auto;}
+.action-main #genComicBtn{flex:1 1 220px;max-width:300px;min-height:44px;}
+.action-main #saveGameBtn{flex:0 0 auto;min-width:120px;min-height:44px;}
+
+/* 次操作行 */
+.action-sub{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  flex-wrap:wrap;padding:4px 0;margin-top:4px;
 }
-body.skin-cool{
-  --ui-accent:#c9a227;--ui-accent-2:#8a7a3a;--ui-accent-3:#d8c07a;
-  --ui-glow-soft:rgba(201,162,39,.2);
-  --ui-bub-a:rgba(201,162,39,.13);--ui-bub-a-bd:rgba(201,162,39,.3);
-  --ui-bub-b:rgba(140,110,40,.14);--ui-bub-b-bd:rgba(140,110,40,.3);
-  --ui-chip:rgba(201,162,39,.14);--ui-dash:rgba(201,162,39,.24);
-  --ui-card-bg:rgba(16,17,22,.72);--ui-card-border:rgba(201,162,39,.26);
+.action-sub .btn-ghost{flex:1 1 140px;max-width:180px;min-height:40px;text-align:center;}
+
+/* 统一基准 */
+.game-action-row.action-panel .btn{
+  min-height:38px;padding:7px 15px;font-size:.8rem;line-height:1.25;font-weight:500;
+  border-radius:12px;white-space:nowrap;justify-content:center;text-align:center;
+  transition:all .18s ease;flex:0 0 auto;max-width:100%;
 }
-[data-theme="light"] body.skin-cool,
-body.theme-white-blue.skin-cool{
-  --ui-card-bg:rgba(255,252,247,.9);--ui-card-border:rgba(201,162,39,.32);
+.game-action-row.action-panel .btn:hover:not(:disabled){transform:translateY(-1px)}
+.game-action-row.action-panel .btn:active:not(:disabled){transform:translateY(0)}
+.game-action-row.action-panel .btn:disabled{opacity:.48;cursor:not-allowed;transform:none!important}
+
+/* 金按钮（默认金，酷感换暗金） */
+.game-action-row.action-panel .btn-gold{
+  border:none;border-radius:12px;padding:7px 18px;font-size:.82rem;font-weight:700;
+  background:linear-gradient(135deg,#f2e3a1 0%,#e2c86c 45%,#cfa93a 100%);
+  color:#3a2b08;
+  box-shadow:0 4px 14px rgba(212,175,55,.25),inset 0 0 0 1px rgba(255,255,255,.4);
+  position:relative;overflow:hidden;
 }
-/* 丝带（左侧渐变条）与星星装饰 */
-.game-text::before{content:"";position:absolute;top:0;left:0;right:auto;bottom:0;width:3px;background:linear-gradient(180deg,var(--ui-accent),var(--ui-accent-2));opacity:.55;border-radius:3px 0 0 3px;pointer-events:none;z-index:0}
-.game-text::after{content:"✦";position:absolute;top:10px;right:12px;font-size:.7rem;color:var(--ui-accent);opacity:.45;pointer-events:none}
-/* 气泡：浅蓝 / 粉紫 马卡龙，随皮肤变色 */
-.bubble.left{background:linear-gradient(180deg,var(--ui-bub-a),transparent);border:1px solid var(--ui-bub-a-bd);border-bottom-left-radius:4px}
-.bubble.right{background:linear-gradient(180deg,var(--ui-bub-b),transparent);border:1px solid var(--ui-bub-b-bd);border-bottom-right-radius:4px}
-/* 选项按钮：悬停发光 + 角标点缀 */
-.option-btn:hover{border-color:var(--ui-accent);box-shadow:0 6px 20px var(--ui-glow-soft);transform:translateY(-1px)}
-.option-btn .opt-effect{background:var(--ui-chip)}
-.option-btn .opt-corner.dot{background:var(--ui-accent);opacity:.5}
-/* 操作区：流光 + 细花边虚线内框 */
-.game-action-row::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 0%,var(--ui-glow-soft) 50%,transparent 100%);background-size:200% 100%;animation:actionFlow 4s linear infinite;pointer-events:none;z-index:0}
-.game-action-row::after{content:"";position:absolute;inset:4px;border-radius:12px;border:1px dashed var(--ui-dash);pointer-events:none;z-index:0}
-/* 金按钮（默认金，酷感换暗金）/ 主按钮（马卡龙粉紫，随皮肤变色） */
-.game-action-row .btn-gold:hover:not(:disabled){box-shadow:0 6px 18px var(--ui-glow-soft),inset 0 0 0 1px rgba(255,255,255,.7)}
-.game-action-row .btn-primary{background:linear-gradient(135deg,var(--ui-accent),var(--ui-accent-2));box-shadow:0 4px 12px var(--ui-glow-soft),inset 0 0 0 1px rgba(255,255,255,.3)}
-body.skin-guofeng .game-action-row .btn-primary{background:linear-gradient(135deg,#d0492f,#b0301a)}
-body.skin-cool .game-action-row .btn-gold{background:linear-gradient(135deg,#d8c07a 0%,#c9a227 45%,#8a6d1a 100%);color:#1c1608}
-body.skin-cool .game-action-row .btn-primary{background:linear-gradient(135deg,#3a3f4a,#23262e);color:#f0ead6}
-.game-action-row .btn-ghost:hover:not(:disabled){border-color:var(--ui-accent);color:var(--ui-text-main);background:var(--ui-glow-soft)}
+.game-action-row.action-panel .btn-gold::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.4) 50%,transparent 100%);
+  transform:translateX(-120%);animation:sheenSweep 2.2s ease-in-out infinite;pointer-events:none;
+}
+@keyframes sheenSweep{0%{transform:translateX(-120%)}50%{transform:translateX(120%)}100%{transform:translateX(120%)}}
+.game-action-row.action-panel .btn-gold:hover:not(:disabled){
+  box-shadow:0 6px 18px var(--ui-glow-soft),inset 0 0 0 1px rgba(255,255,255,.7);
+}
+
+/* 主按钮（马卡龙粉紫，随皮肤变色） */
+.game-action-row.action-panel .btn-primary{
+  border:none;border-radius:12px;font-weight:700;
+  background:linear-gradient(135deg,var(--ui-accent),var(--ui-accent-2));
+  box-shadow:0 4px 12px var(--ui-glow-soft),inset 0 0 0 1px rgba(255,255,255,.3);
+  color:#fff;
+}
+
+/* 幽灵按钮 */
+.game-action-row.action-panel .btn-ghost{
+  background:transparent;border:1px solid var(--ui-card-border);color:var(--ui-text-muted);border-radius:12px;
+}
+.game-action-row.action-panel .btn-ghost:hover:not(:disabled){
+  border-color:rgba(212,175,55,.5);color:var(--ui-text-main);background:rgba(212,175,55,.06);
+}
+
+/* ===== 黑夜主题扩展：星空背景 + 月光 ===== */
+[data-theme="dark"] .game-action-row.action-panel,
+body.theme-dark-pink .game-action-row.action-panel{
+  background:
+    radial-gradient(ellipse 120% 120% at 80% 10%, rgba(80,60,120,.18) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 80% at 20% 90%, rgba(60,40,100,.15) 0%, transparent 50%),
+    var(--ui-card-bg);
+  border-color:rgba(255,255,255,.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.03),
+    inset 0 0 60px rgba(60,40,100,.12),
+    0 8px 28px rgba(0,0,0,.35);
+}
+[data-theme="dark"] .game-action-row.action-panel::before,
+body.theme-dark-pink .game-action-row.action-panel::before{
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.7), transparent),
+    radial-gradient(1.5px 1.5px at 85% 25%, rgba(220,230,255,.6), transparent),
+    radial-gradient(1px 1px at 45% 12%, rgba(255,255,255,.5), transparent),
+    radial-gradient(2px 2px at 70% 8%, rgba(200,220,255,.5), transparent),
+    radial-gradient(1.5px 1.5px at 25% 70%, rgba(255,255,255,.4), transparent),
+    radial-gradient(1px 1px at 90% 60%, rgba(180,200,255,.4), transparent),
+    radial-gradient(2px 2px at 55% 45%, rgba(255,255,255,.35), transparent),
+    radial-gradient(1px 1px at 15% 40%, rgba(200,220,255,.35), transparent),
+    radial-gradient(1.5px 1.5px at 65% 85%, rgba(255,255,255,.3), transparent),
+    radial-gradient(1px 1px at 30% 80%, rgba(180,200,255,.3), transparent),
+    linear-gradient(100deg,transparent 0%,var(--ui-glow-soft) 50%,transparent 100%);
+  background-size:
+    400% 400%,350% 350%,500% 500%,450% 450%,380% 380%,
+    420% 420%,480% 480%,520% 520%,360% 360%,550% 550%,200% 100%;
+  animation:flowShine 8s linear infinite, starTwinkle 4s ease-in-out infinite alternate;
+  inset:0;
+}
+[data-theme="dark"] .game-action-row.action-panel::after,
+body.theme-dark-pink .game-action-row.action-panel::after{
+  border-color:rgba(180,140,220,.12);box-shadow:none;
+}
+
+/* 白色/浅色主题扩展：柔光云雾 */
+[data-theme="light"] .game-action-row.action-panel,
+body.theme-white-blue .game-action-row.action-panel{
+  background:
+    radial-gradient(ellipse 100% 100% at 90% 5%, rgba(255,220,240,.15) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 80% at 10% 95%, rgba(200,230,255,.12) 0%, transparent 50%),
+    var(--ui-card-bg);
+  border-color:rgba(196,150,172,.28);
+}
+[data-theme="light"] .game-action-row.action-panel::before,
+body.theme-white-blue .game-action-row.action-panel::before{
+  background-image:
+    radial-gradient(3px 3px at 15% 20%, rgba(255,200,230,.25), transparent),
+    radial-gradient(2px 2px at 80% 15%, rgba(200,230,255,.2), transparent),
+    radial-gradient(2px 2px at 40% 8%, rgba(255,210,235,.18), transparent),
+    radial-gradient(1.5px 1.5px at 75% 10%, rgba(200,225,255,.18), transparent),
+    radial-gradient(2px 2px at 30% 65%, rgba(255,200,230,.15), transparent),
+    radial-gradient(1.5px 1.5px at 85% 55%, rgba(200,225,255,.15), transparent),
+    linear-gradient(100deg,transparent 0%,var(--ui-glow-soft) 50%,transparent 100%);
+  background-size:
+    300% 300%,350% 350%,400% 400%,450% 450%,380% 380%,420% 420%,200% 100%;
+  animation:flowShine 10s linear infinite, starTwinkle 6s ease-in-out infinite alternate;
+  inset:0;
+  opacity:.6;
+}
+
+/* 响应式：极窄屏下纵向堆叠 */
+@media (max-width:480px){
+  .action-main{flex-direction:column;align-items:stretch;gap:8px;}
+  .action-main #genComicBtn{width:100%;max-width:none;}
+  .action-main #saveGameBtn{width:100%;max-width:none;}
+  .action-sub{flex-direction:column;align-items:stretch;gap:8px;}
+  .action-sub .btn-ghost{width:100%;max-width:none;}
+}
+
+/* 皮肤变量覆盖 - 保持原有 */
+body.skin-guofeng .game-action-row.action-panel .btn-primary{background:linear-gradient(135deg,#d0492f,#b0301a)}
+body.skin-cool .game-action-row.action-panel .btn-gold{background:linear-gradient(135deg,#d8c07a 0%,#c9a227 45%,#8a6d1a 100%);color:#1c1608}
+body.skin-cool .game-action-row.action-panel .btn-primary{background:linear-gradient(135deg,#3a3f4a,#23262e);color:#f0ead6}
+.game-action-row.action-panel .btn-ghost:hover:not(:disabled){border-color:var(--ui-accent);color:var(--ui-text-main);background:var(--ui-glow-soft)}
 /* 出图模式切换按钮 */
 .comic-mode-btn.is-active{background:linear-gradient(135deg,var(--ui-accent),var(--ui-accent-2))}
 .comic-mode-btn:hover{background:var(--ui-glow-soft)}
@@ -7582,23 +7746,30 @@ function renderGame(){
       <input type="text" id="customChoiceInput" class="field" ${g.generating||drawing?"disabled":""} placeholder="自定义接下来的行动或台词（例如：假意安抚、悄悄藏起证据、当众拆穿他）">
       <button class="btn btn-primary" id="submitChoiceBtn" ${g.generating||drawing?"disabled":""}>提交选择</button>
     </div>
-    <div class="game-action-row">
-      <div role="group" aria-label="漫画生成模式" class="comic-mode-group">
-        <button class="comic-mode-btn ${state.settings.comicAutoGenerate!==true?"is-active":""}" id="comicManualMode" aria-pressed="${state.settings.comicAutoGenerate!==true}" ${g.generating||drawing?"disabled":""}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 12h5M8 15h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          手动出图
-        </button>
-        <button class="comic-mode-btn ${state.settings.comicAutoGenerate===true?"is-active":""}" id="comicAutoMode" aria-pressed="${state.settings.comicAutoGenerate===true}" ${g.generating||drawing?"disabled":""}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          自动出图
-        </button>
+    <div class="game-action-row action-panel">
+      <!-- 主操作行：出图模式 + 核心按钮 -->
+      <div class="action-main">
+        <div role="group" aria-label="漫画生成模式" class="comic-mode-group">
+          <button class="comic-mode-btn ${state.settings.comicAutoGenerate!==true?"is-active":""}" id="comicManualMode" aria-pressed="${state.settings.comicAutoGenerate!==true}" ${g.generating||drawing?"disabled":""}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 12h5M8 15h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            手动出图
+          </button>
+          <button class="comic-mode-btn ${state.settings.comicAutoGenerate===true?"is-active":""}" id="comicAutoMode" aria-pressed="${state.settings.comicAutoGenerate===true}" ${g.generating||drawing?"disabled":""}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            自动出图
+          </button>
+        </div>
+        <button class="btn btn-gold" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页漫画":"生成本段漫画"}</button>
+        <button class="btn btn-primary" id="saveGameBtn">保存存档</button>
       </div>
-      <button class="btn btn-gold" id="genComicBtn" ${g.generating||drawing?"disabled":""}>${drawing?"绘图中…":g.comicGenerated?"重绘本页漫画":"生成本段漫画"}</button>
-      <button class="btn btn-ghost" id="rollbackBtn">剧情回溯</button>
-      <button class="btn btn-ghost" id="regenStoryBtn" title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}">${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
-      <button class="btn btn-ghost" id="dramaAssistantBtn" type="button" aria-label="剧情AI 助手">剧情 AI 助手</button>
-      <button class="btn btn-primary" id="saveGameBtn">保存存档</button>
-      <button class="btn btn-ghost" id="thoughtsBtn">查看角色心声</button>
+
+      <!-- 次操作行：回溯 / 重生成 / 助手 / 心声 -->
+      <div class="action-sub">
+        <button class="btn btn-ghost" id="rollbackBtn">剧情回溯</button>
+        <button class="btn btn-ghost" id="regenStoryBtn" title="${g.generating&&!drawing?"检测到生成状态，点击强制重置并重新调用 AI 生成下一段（不会回溯存档）":"丢弃当前剧情并重新调用 AI 生成下一段（不会回溯存档）"}">${g.generating&&!drawing?"强制重新生成剧情":"重新生成剧情"}</button>
+        <button class="btn btn-ghost" id="dramaAssistantBtn" type="button" aria-label="剧情AI 助手">剧情 AI 助手</button>
+        <button class="btn btn-ghost" id="thoughtsBtn">查看角色心声</button>
+      </div>
     </div>
     <div class="ai-notes-wrap">
       <div class="ai-notes-head">
