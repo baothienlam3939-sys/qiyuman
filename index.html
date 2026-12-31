@@ -1650,45 +1650,99 @@ body.theme-dark-pink .game-action-row .btn-ghost:hover:not(:disabled){
 .option-btn .opt-effect{font-size:.68rem}
 .option-btn .opt-label{font-size:.82rem}
 
-/* AI备注区（便利贴样式） */
-.ai-notes-wrap{
-  margin-top:16px;padding:14px 16px;
-  background:#fff9db;
-  border:1px solid rgba(212,175,55,.5);
-  border-radius:14px;
-  box-shadow:0 6px 16px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6);
+/* ============== 便利贴 sticky-note 组件（AI 备注区） ============== */
+.ai-notes-wrap.sticky-note{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin-top:18px;
+  padding:26px 20px 18px;
   position:relative;
-  transform:rotate(-0.4deg);
+  transform:rotate(-1.2deg);
+  transform-origin:center top;
+  border-radius:3px;
+  border:none;
+  background:#fff9c4;
+  color:#4b3c00;
+  box-shadow:6px 8px 14px rgba(0,0,0,.14), inset 0 0 0 1px rgba(255,255,255,.35);
+  transition:transform .22s ease, box-shadow .22s ease;
+  font-family:"KaiTi","STKaiti",cursive,var(--sans);
+  font-size:.94rem;
+  line-height:1.75;
+  overflow:visible;
 }
-.ai-notes-wrap::before{
-  content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
-  width:56px;height:16px;border-radius:2px;
-  background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(0,0,0,.1);pointer-events:none;
+/* 顶部透明胶带 */
+.ai-notes-wrap.sticky-note::before{
+  content:"";
+  position:absolute;
+  top:-10px;
+  left:50%;
+  transform:translateX(-50%) rotate(-1.5deg);
+  width:96px;
+  height:24px;
+  background:rgba(255,255,255,.42);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+  opacity:.85;
+  border-radius:2px;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);
+  pointer-events:none;
 }
-[data-theme="dark"] .ai-notes-wrap, body.theme-dark-pink .ai-notes-wrap{
-  background:rgba(70,56,22,.55);
-  border-color:rgba(212,175,55,.4);
-  box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);
+/* 纸张横线纹理 */
+.ai-notes-wrap.sticky-note::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(180deg,transparent 0,transparent 26px,rgba(0,0,0,.045) 26px,rgba(0,0,0,.045) 27px);
+  border-radius:3px;
+  pointer-events:none;
+  opacity:.7;
 }
-.ai-notes-wrap .ai-notes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-.ai-notes-title{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink);font-weight:700}
+.ai-notes-wrap.sticky-note:hover{
+  transform:rotate(0deg) scale(1.008);
+  box-shadow:8px 12px 22px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.35);
+}
+/* 四套配色变体 */
+.ai-notes-wrap.sticky-note.yellow{background:#fff9c4;color:#4b3c00}
+.ai-notes-wrap.sticky-note.pink{background:#ffe3ec;color:#8a2f4f}
+.ai-notes-wrap.sticky-note.blue{background:#dcefff;color:#2b5775}
+.ai-notes-wrap.sticky-note.lavender{background:#ece2ff;color:#5b3f8a}
+/* 深色模式 / 酷感皮肤：降低亮度 */
+[data-theme="dark"] .ai-notes-wrap.sticky-note,
+body.theme-dark-pink .ai-notes-wrap.sticky-note,
+body.skin-cool .ai-notes-wrap.sticky-note{
+  background:#5a4d22;
+  color:#f3e9c0;
+  box-shadow:6px 8px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+[data-theme="dark"] .ai-notes-wrap.sticky-note::after,
+body.theme-dark-pink .ai-notes-wrap.sticky-note::after,
+body.skin-cool .ai-notes-wrap.sticky-note::after{
+  background:repeating-linear-gradient(180deg,transparent 0,transparent 26px,rgba(255,255,255,.05) 26px,rgba(255,255,255,.05) 27px);
+}
+.ai-notes-wrap .ai-notes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap;position:relative;z-index:1}
+.ai-notes-title{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:700;font-family:var(--serif);color:inherit}
 .ai-notes-title::before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--gold-soft),var(--gold));box-shadow:0 0 0 3px rgba(212,175,55,.1);flex:none}
-.ai-notes-sub{font-size:.72rem;color:var(--ink-faint);line-height:1.5}
-.ai-notes-wrap textarea.field{
-  width:100%;resize:vertical;min-height:82px;padding:11px 13px;
-  border-radius:11px;font-size:.82rem;line-height:1.75;
-  background:rgba(255,255,255,.72);border:1px solid var(--line);
-  transition:border-color .2s, box-shadow .2s;
+.ai-notes-sub{font-size:.72rem;color:inherit;opacity:.65;line-height:1.5}
+.ai-notes-wrap.sticky-note textarea.field{
+  position:relative;z-index:1;width:100%;resize:vertical;min-height:82px;padding:10px 12px;
+  border-radius:6px;font-size:.86rem;line-height:1.75;
+  font-family:inherit;color:inherit;
+  background:rgba(255,255,255,.4);border:1px dashed rgba(120,100,20,.35);
+  transition:border-color .2s, box-shadow .2s, background .2s;
 }
-[data-theme="dark"] .ai-notes-wrap textarea.field, body.theme-dark-pink .ai-notes-wrap textarea.field{background:rgba(20,14,24,.35)}
-.ai-notes-wrap textarea.field:focus{border-color:rgba(212,175,55,.5);box-shadow:0 0 0 3px rgba(212,175,55,.08);outline:none}
-.ai-notes-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.ai-notes-wrap.sticky-note textarea.field::placeholder{color:inherit;opacity:.5}
+.ai-notes-wrap.sticky-note textarea.field:focus{background:rgba(255,255,255,.6);border-color:rgba(180,140,20,.55);box-shadow:0 0 0 3px rgba(212,175,55,.12);outline:none}
+[data-theme="dark"] .ai-notes-wrap.sticky-note textarea.field,
+body.theme-dark-pink .ai-notes-wrap.sticky-note textarea.field,
+body.skin-cool .ai-notes-wrap.sticky-note textarea.field{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.ai-notes-actions{position:relative;z-index:1;display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .ai-notes-actions .btn{
   min-height:34px;padding:5px 12px;font-size:.74rem;border-radius:10px;
   min-width:84px;
 }
-.ai-notes-actions .btn-ghost{background:transparent;border:1px solid rgba(140,120,130,.35);color:var(--ink-soft)}
-.ai-notes-actions .btn-ghost:hover:not(:disabled){background:rgba(212,86,116,.06);border-color:rgba(184,86,116,.35);color:var(--ink)}
+.ai-notes-actions .btn-ghost{background:rgba(255,255,255,.35);border:1px solid rgba(120,100,20,.3);color:inherit}
+.ai-notes-actions .btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.55);border-color:rgba(120,100,20,.5);color:inherit}
 .ai-notes-actions .btn-primary{border:none;font-weight:700}
 
 /* 响应式适配 */
@@ -7620,7 +7674,7 @@ function renderGame(){
       <button class="btn btn-ghost" id="rollbackBtn">剧情回溯</button>
       <button class="btn btn-primary" id="saveGameBtn">保存存档</button>
     </div>
-    <div class="ai-notes-wrap">
+    <div class="ai-notes-wrap sticky-note yellow">
       <div class="ai-notes-head">
         <div class="ai-notes-title">AI 分析 · 梗概备注</div>
         <span class="ai-notes-sub">持续叮嘱 AI：节奏、结局走向、禁忌剧情点</span>
