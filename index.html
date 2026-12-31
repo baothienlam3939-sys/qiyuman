@@ -5178,7 +5178,8 @@ function renderSaves(){
         <div class="save-title-wrap"><h3>${s.title}</h3><button class="btn-edit-title" data-act="editName" data-id="${s.id}" title="改名">✎</button></div>
         <p>${s.genre} · ${s.progress}</p>
         <div class="save-stats">
-          ${Object.entries(s.stats).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("")}
+          <span>故事梗概：${escapeHtml(s.outline||"(未填写)")}</span>
+          <span>本局出场人物：${(s.chars||[]).map(c=>c.name).join("、")||"–"}</span>
           <span>更新于 ${s.time}</span>
         </div>
       </div>
