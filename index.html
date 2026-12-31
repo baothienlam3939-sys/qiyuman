@@ -1688,15 +1688,17 @@ body.theme-dark-pink .game-action-row .btn-ghost:hover:not(:disabled){
   box-shadow:0 1px 3px rgba(0,0,0,.08);
   pointer-events:none;
 }
-/* 纸张横线纹理 */
+/* 纸张波点纹理 */
 .ai-notes-wrap.sticky-note::after{
   content:"";
   position:absolute;
   inset:0;
-  background:repeating-linear-gradient(180deg,transparent 0,transparent 26px,rgba(0,0,0,.045) 26px,rgba(0,0,0,.045) 27px);
+  background-image:radial-gradient(rgba(0,0,0,.10) 1.4px,transparent 1.6px);
+  background-size:16px 16px;
+  background-position:0 0;
   border-radius:3px;
   pointer-events:none;
-  opacity:.7;
+  opacity:.75;
 }
 .ai-notes-wrap.sticky-note:hover{
   transform:rotate(0deg) scale(1.008);
@@ -1718,7 +1720,8 @@ body.skin-cool .ai-notes-wrap.sticky-note{
 [data-theme="dark"] .ai-notes-wrap.sticky-note::after,
 body.theme-dark-pink .ai-notes-wrap.sticky-note::after,
 body.skin-cool .ai-notes-wrap.sticky-note::after{
-  background:repeating-linear-gradient(180deg,transparent 0,transparent 26px,rgba(255,255,255,.05) 26px,rgba(255,255,255,.05) 27px);
+  background-image:radial-gradient(rgba(255,255,255,.10) 1.4px,transparent 1.6px);
+  background-size:16px 16px;
 }
 .ai-notes-wrap .ai-notes-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap;position:relative;z-index:1}
 .ai-notes-title{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:700;font-family:var(--serif);color:inherit}
