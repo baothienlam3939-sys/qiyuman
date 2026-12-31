@@ -498,7 +498,6 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
 .save-meta h3{font-family:var(--serif);font-size:1.1rem;margin-bottom:6px}
 .save-meta p{font-size:.85rem;color:var(--ink-soft)}
   .save-stats{display:flex;gap:16px;margin-top:8px;font-size:.78rem;color:var(--ink-faint)}
-[data-act='saveSummaryToggle']{padding:1px 8px;font-size:.7rem;line-height:1.4;white-space:nowrap}
 .save-title-wrap{display:flex;align-items:center;gap:6px}
 .btn-edit-title{background:none;border:none;color:var(--ink-faint);font-size:1rem;cursor:pointer;padding:2px 6px;line-height:1}
 .btn-edit-title:hover{color:var(--gold)}
@@ -1494,11 +1493,11 @@ body.theme-dark-pink .game-action-row::after{
 /* 按钮排列顺序（电脑/手机共用） */
 .game-action-row .comic-mode-group{order:1}
 .game-action-row #genComicBtn{order:2}
-.game-action-row #rollbackBtn{order:3}
+.game-action-row #regenStoryBtn{order:3}
 .game-action-row #dramaAssistantBtn{order:4}
-.game-action-row #regenStoryBtn{order:5}
-.game-action-row #saveGameBtn{order:6}
-.game-action-row #thoughtsBtn{order:7}
+.game-action-row #thoughtsBtn{order:5}
+.game-action-row #rollbackBtn{order:6}
+.game-action-row #saveGameBtn{order:7}
 
 /* 统一基准 */
 .game-action-row .btn{
@@ -1729,11 +1728,11 @@ body.theme-dark-pink .game-action-row .btn-ghost:hover:not(:disabled){
   .comic-mode-btn svg{width:14px;height:14px}
 
   .game-action-row #genComicBtn{grid-column:1 / -1;order:2;min-height:46px;font-size:.8rem}
-  .game-action-row #rollbackBtn{grid-column:1 / 2;order:3}
-  .game-action-row #dramaAssistantBtn{grid-column:2 / 3;order:4}
-  .game-action-row #regenStoryBtn{grid-column:1 / -1;order:5}
-  .game-action-row #saveGameBtn{grid-column:1 / 2;order:6}
-  .game-action-row #thoughtsBtn{grid-column:2 / 3;order:7}
+  .game-action-row #regenStoryBtn{grid-column:1 / -1;order:3}
+  .game-action-row #dramaAssistantBtn{grid-column:1 / 2;order:4}
+  .game-action-row #thoughtsBtn{grid-column:2 / 3;order:5}
+  .game-action-row #rollbackBtn{grid-column:1 / 2;order:6}
+  .game-action-row #saveGameBtn{grid-column:2 / 3;order:7}
 
 
   .ai-notes-wrap{padding:12px;border-radius:12px}
@@ -2756,11 +2755,11 @@ body.theme-white-blue .bubble .say .char-name{
   .comic-mode-btn{min-width:0;min-height:44px;justify-content:center;padding:7px 6px;font-size:.72rem;gap:5px;border-radius:9px}
   .comic-mode-btn svg{width:13px;height:13px}
   .game-action-row #genComicBtn{grid-column:1 / -1;order:2;min-height:46px;font-size:.8rem}
-  .game-action-row #rollbackBtn{grid-column:1 / 2;order:3}
-  .game-action-row #dramaAssistantBtn{grid-column:2 / 3;order:4}
-  .game-action-row #regenStoryBtn{grid-column:1 / -1;order:5}
-  .game-action-row #saveGameBtn{grid-column:1 / 2;order:6}
-  .game-action-row #thoughtsBtn{grid-column:2 / 3;order:7}
+  .game-action-row #regenStoryBtn{grid-column:1 / -1;order:3}
+  .game-action-row #dramaAssistantBtn{grid-column:1 / 2;order:4}
+  .game-action-row #thoughtsBtn{grid-column:2 / 3;order:5}
+  .game-action-row #rollbackBtn{grid-column:1 / 2;order:6}
+  .game-action-row #saveGameBtn{grid-column:2 / 3;order:7}
   .ai-notes-wrap{padding:12px;border-radius:14px}
   .ai-notes-wrap textarea.field{min-height:70px;font-size:.78rem}
   .story-progress-wrap{padding:12px;border-radius:14px}
@@ -5180,7 +5179,6 @@ function renderSaves(){
         <p>${s.genre} · ${s.progress}</p>
         <div class="save-stats">
           <span class="save-summary-text">故事梗概：${s.outline&&s.outline.length>100?escapeHtml(s.outline.slice(0,100)+"…"):escapeHtml(s.outline||"(未填写)")}</span>
-          ${s.outline&&s.outline.length>100?`<button class="btn btn-ghost btn-sm" data-act="saveSummaryToggle" data-save-id="${s.id}">查看更多</button>`:""}
           <span>本局出场人物：${(s.chars||[]).map(c=>c.name).join("、")||"–"}</span>
           <span>更新于 ${s.time}</span>
         </div>
@@ -6002,24 +6000,20 @@ async function handleCommunityStoryAction(event){
 $("#saveList").addEventListener("click",(e)=>{
   const thumb = e.target.closest(".save-thumb");
   if(thumb) openSaveZoom(thumb.getAttribute("src")||thumb.src);
-  const toggle = e.target.closest("[data-act='saveSummaryToggle']");
-  if(toggle){
-    const id = toggle.dataset.saveId;
-    const save = state.saves.find(x=>x.id===id);
-    if(save){
-      const card = toggle.closest(".card.save-card");
-      if(card){
-        const span = card.querySelector("span.save-summary-text");
-        if(span){
-          const full = escapeHtml(save.outline || "(未填写)");
-          const truncated = (save.outline||"(未填写)").length>100 ? (save.outline||"(未填写)").slice(0,100)+"…" : (save.outline||"(未填写)");
-          if(span.innerHTML.indexOf(truncated)!==-1){
-            span.innerHTML = "故事梗概：" + full;
-            toggle.textContent = "收起";
-          } else {
-            span.innerHTML = "故事梗概：" + escapeHtml(truncated);
-            toggle.textContent = "查看更多";
-          }
+  const sumSpan = e.target.closest("span.save-summary-text");
+  if(sumSpan){
+    const card = sumSpan.closest(".card.save-card");
+    if(card){
+      const id = card.querySelector("[data-act='editName']").dataset.id;
+      const save = state.saves.find(x=>x.id===id);
+      if(save){
+        const out = save.outline || "(未填写)";
+        const full = "故事梗概：" + escapeHtml(out);
+        const truncated = "故事梗概：" + escapeHtml(out.length>100 ? out.slice(0,100)+"…" : out);
+        if(sumSpan.innerHTML.indexOf(full)!==-1){
+          sumSpan.innerHTML = truncated;
+        } else {
+          sumSpan.innerHTML = full;
         }
       }
     }
