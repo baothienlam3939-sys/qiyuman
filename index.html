@@ -2079,6 +2079,16 @@ body.skin-cool .ai-notes-wrap.sticky-note textarea.field{background:rgba(255,255
 .avatar-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--surface-glass);backdrop-filter:blur(2px);z-index:2}
 .gold-spinner{width:36px;height:36px;border-radius:50%;border:3px solid rgba(212,175,55,.25);border-top-color:var(--gold-bright);border-right-color:var(--gold);animation:goldSpin .8s linear infinite}
 
+/* 进入故事：生成前言全屏加载 */
+.start-loading-overlay{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,248,250,.93);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:startOverlayIn .25s ease}
+.start-loading-overlay .gold-spinner{width:56px;height:56px;border-width:4px;box-shadow:0 0 30px rgba(212,175,55,.35)}
+.start-loading-title{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:var(--ink);letter-spacing:.06em;text-align:center;padding:0 20px}
+.start-loading-sub{font-size:.8rem;color:var(--ink-soft);letter-spacing:.04em;text-align:center;padding:0 20px}
+[data-theme="dark"] .start-loading-overlay,body.theme-dark-pink .start-loading-overlay,body.skin-cool .start-loading-overlay{background:rgba(18,14,22,.93)}
+@keyframes startOverlayIn{from{opacity:0}to{opacity:1}}
+#startGameBtn.is-loading{pointer-events:none;opacity:.88}
+.btn-inline-spinner{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:goldSpin .7s linear infinite}
+
 /* AI 生成加载条与重新调用按钮 */
 .story-loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 18px;margin:4px 0 12px;background:rgba(26,42,58,.04);border:1px solid var(--line);border-radius:16px;text-align:center}
 .story-loading strong{font-size:.86rem;color:var(--ink-soft);line-height:1.6}
@@ -7367,14 +7377,35 @@ function bindWizard(){
   });
   // 步骤4
   const back3=$("#backStep3"); if(back3) back3.addEventListener("click",()=>{w.step=3;renderWizard();});
-  const start=$("#startGameBtn"); if(start) start.addEventListener("click",()=>{
-    // 同步角色到全局角色库
-    let imported=0;
-    w.chars.forEach(c=>{ if(!state.chars.find(x=>x.id===c.id)){ state.chars.push(c); imported++; } });
-    saveAll();
-    if(imported>0) toast(`已将 ${imported} 个角色导入角色库`);
-    const title = w.title||w.background.slice(0,12)||"未命名故事";
-    startGame(title);
+  const start=$("#startGameBtn"); if(start) start.addEventListener("click", async ()=>{
+    if(start.dataset.busy==="1") return;
+    start.dataset.busy="1";
+    start.disabled=true;
+    start.classList.add("is-loading");
+    const originalLabel = start.innerHTML;
+    start.innerHTML = `<span class="btn-inline-spinner" aria-hidden="true"></span>正在生成前言…`;
+    const overlay = document.createElement("div");
+    overlay.className = "start-loading-overlay";
+    overlay.innerHTML = `<span class="gold-spinner"></span><div class="start-loading-title">正在生成前言剧情与第一页漫画…</div><div class="start-loading-sub">AI 正在拆解故事梗概、设定角色关系，请稍候</div>`;
+    document.body.appendChild(overlay);
+    try{
+      // 同步角色到全局角色库
+      let imported=0;
+      w.chars.forEach(c=>{ if(!state.chars.find(x=>x.id===c.id)){ state.chars.push(c); imported++; } });
+      saveAll();
+      if(imported>0) toast(`已将 ${imported} 个角色导入角色库`);
+      const title = w.title||w.background.slice(0,12)||"未命名故事";
+      await startGame(title);
+    }catch(err){
+      console.error(err);
+      toast("进入故事失败："+(err&&err.message?err.message:"未知错误"));
+    }finally{
+      overlay.remove();
+      start.dataset.busy="";
+      start.disabled=false;
+      start.classList.remove("is-loading");
+      start.innerHTML = originalLabel;
+    }
   });
 }
 
