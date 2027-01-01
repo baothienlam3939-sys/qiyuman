@@ -9655,12 +9655,8 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null, bubbles=null){
     if(who && who !== "旁白") curSpeakers.add(who);
   });
 
-  // 画面描述：去掉【本段台词】之后的长台词（台词气泡由前端 DOM 渲染，不进图片）
-  let sceneText = String(g.nodeText||"");
-  const rawLines = sceneText.split("\n");
-  const headIdx = rawLines.findIndex(l=>l.trim()==="【本段台词】");
-  if(headIdx!==-1) sceneText = rawLines.slice(0, headIdx).join("\n").trim();
-  sceneText = sceneText.replace(/\s+/g," ").trim();
+  // 本段剧情：完整保留 nodeText（含【本段台词】之后的对白），供绘图呈现台词与气泡
+  let sceneText = String(g.nodeText||"").replace(/[ \t]+/g," ").trim();
 
   // 画风只判断一次，精简锁定
   const bwStyles=["黑白少年漫","昭和老漫","素描线稿风"];
@@ -9685,7 +9681,7 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null, bubbles=null){
   });
 
   const maxLength = 850;
-  let scenePart = sceneText ? `本段画面：${sceneText.slice(0,240)}` : "";
+  let scenePart = sceneText ? `本段剧情：${sceneText.slice(0,520)}` : "";
   let outfitPart = "";
   if(nodeOutfit && typeof nodeOutfit === "object"){
     const outfitText = Object.entries(nodeOutfit).map(([name,cloth])=>`${name}：${cloth}`).join("；");
@@ -9696,35 +9692,21 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null, bubbles=null){
   let genrePart = (w.genre||[]).length ? `题材：${w.genre.join("/")}` : "";
   let castPart = curSpeakers.size ? `本段出场角色仅限：${[...curSpeakers].join("、")}，其他角色不得出现` : "";
 
-  // 对白摘要：只给说话人 + 极简摘要（仅供理解情绪与动作），不传完整原文、不画成文字气泡
-  const summaryLines = activeBubbles
-    .filter(b=>{ const who=String(b?.who||"").trim(); return who && who!=="旁白"; })
-    .map(b=>{
-      const who=String(b.who||"").replace(/（.*/,"").replace(/\(.*/,"").trim();
-      const say=String(b.say||"").replace(/\s+/g," ").trim();
-      const brief=say.length>14 ? say.slice(0,14)+"…" : say;
-      return `${who}：${brief}`;
-    });
-  let summaryPart = summaryLines.length
-    ? `对白摘要（仅供理解情绪动作，禁止画成文字气泡）：${summaryLines.join("；").slice(0,160)}`
-    : "";
-
   const fixedParts = [
     `画风强制锁定：${effStyle}，全部分镜严格遵循该画风，禁止偏离，右下角带「起遇漫」艺术字标识`,
-    `画面内不得出现对话气泡、台词文字、旁白框或大段文字（台词与气泡由前端页面渲染）；仅绘制人物与场景`,
+    `画面内一定出现对话气泡、台词文字、旁白框；台词与气泡由前端 DOM 渲染`,
     `角色锁定：脸型五官、瞳色、发型发色、标志配饰与服装特征全程固定，禁止换脸、改体型；不新增路人；人体结构自然；全格同一光源`,
     `动态自由分镜（竖向4～6格，大小格/斜切/特写），镜头服务当前剧情情绪，不裁切头手面部`,
     isBW ? `黑白灰度，输出单色灰度图` : `全彩渲染`
   ];
 
-  const buildRequired = ()=> fixedParts.concat([scenePart, summaryPart, outfitPart, notesPart, draftPart, genrePart, castPart].filter(Boolean)).join("，");
+  const buildRequired = ()=> fixedParts.concat([scenePart, outfitPart, notesPart, draftPart, genrePart, castPart].filter(Boolean)).join("，");
   let required = buildRequired();
   const trimTo = (text, limit)=>{ if(text.length<=limit) return text; return text.slice(0,limit)+"…"; };
   let guard = 0;
   while(required.length > maxLength && guard++ < 12){
     const over = required.length - maxLength + 2;
     if(scenePart && scenePart.length > 60){ scenePart = trimTo(scenePart, Math.max(60, scenePart.length - over)); }
-    else if(summaryPart && summaryPart.length > 40){ summaryPart = trimTo(summaryPart, Math.max(40, summaryPart.length - over)); }
     else if(outfitPart && outfitPart.length > 40){ outfitPart = trimTo(outfitPart, Math.max(40, outfitPart.length - over)); }
     else if(notesPart && notesPart.length > 10){ notesPart = trimTo(notesPart, Math.max(10, notesPart.length - over)); }
     else if(draftPart && draftPart.length > 10){ draftPart = trimTo(draftPart, Math.max(10, draftPart.length - over)); }
