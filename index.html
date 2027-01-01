@@ -9696,6 +9696,19 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null, bubbles=null){
   let genrePart = (w.genre||[]).length ? `题材：${w.genre.join("/")}` : "";
   let castPart = curSpeakers.size ? `本段出场角色仅限：${[...curSpeakers].join("、")}，其他角色不得出现` : "";
 
+  // 对白摘要：只给说话人 + 极简摘要（仅供理解情绪与动作），不传完整原文、不画成文字气泡
+  const summaryLines = activeBubbles
+    .filter(b=>{ const who=String(b?.who||"").trim(); return who && who!=="旁白"; })
+    .map(b=>{
+      const who=String(b.who||"").replace(/（.*/,"").replace(/\(.*/,"").trim();
+      const say=String(b.say||"").replace(/\s+/g," ").trim();
+      const brief=say.length>14 ? say.slice(0,14)+"…" : say;
+      return `${who}：${brief}`;
+    });
+  let summaryPart = summaryLines.length
+    ? `对白摘要（仅供理解情绪动作，禁止画成文字气泡）：${summaryLines.join("；").slice(0,160)}`
+    : "";
+
   const fixedParts = [
     `画风强制锁定：${effStyle}，全部分镜严格遵循该画风，禁止偏离，右下角带「起遇漫」艺术字标识`,
     `画面内不得出现对话气泡、台词文字、旁白框或大段文字（台词与气泡由前端页面渲染）；仅绘制人物与场景`,
@@ -9704,13 +9717,14 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null, bubbles=null){
     isBW ? `黑白灰度，输出单色灰度图` : `全彩渲染`
   ];
 
-  const buildRequired = ()=> fixedParts.concat([scenePart, outfitPart, notesPart, draftPart, genrePart, castPart].filter(Boolean)).join("，");
+  const buildRequired = ()=> fixedParts.concat([scenePart, summaryPart, outfitPart, notesPart, draftPart, genrePart, castPart].filter(Boolean)).join("，");
   let required = buildRequired();
   const trimTo = (text, limit)=>{ if(text.length<=limit) return text; return text.slice(0,limit)+"…"; };
   let guard = 0;
-  while(required.length > maxLength && guard++ < 10){
+  while(required.length > maxLength && guard++ < 12){
     const over = required.length - maxLength + 2;
     if(scenePart && scenePart.length > 60){ scenePart = trimTo(scenePart, Math.max(60, scenePart.length - over)); }
+    else if(summaryPart && summaryPart.length > 40){ summaryPart = trimTo(summaryPart, Math.max(40, summaryPart.length - over)); }
     else if(outfitPart && outfitPart.length > 40){ outfitPart = trimTo(outfitPart, Math.max(40, outfitPart.length - over)); }
     else if(notesPart && notesPart.length > 10){ notesPart = trimTo(notesPart, Math.max(10, notesPart.length - over)); }
     else if(draftPart && draftPart.length > 10){ draftPart = trimTo(draftPart, Math.max(10, draftPart.length - over)); }
