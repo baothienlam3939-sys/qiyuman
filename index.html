@@ -497,7 +497,18 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
 }
 .save-meta h3{font-family:var(--serif);font-size:1.1rem;margin-bottom:6px}
 .save-meta p{font-size:.85rem;color:var(--ink-soft)}
-  .save-stats{display:flex;gap:16px;margin-top:8px;font-size:.78rem;color:var(--ink-faint)}
+.save-stats{display:flex;gap:16px;margin-top:8px;font-size:.78rem;color:var(--ink-faint);flex-wrap:wrap;align-items:baseline}
+/* 人物名单折叠：默认收起显示摘要，点击展开完整名单，平滑动画 */
+.save-chars-toggle{cursor:pointer;display:inline-flex;align-items:baseline;gap:4px;max-width:100%;min-width:0}
+.save-chars-grid{display:inline-grid;grid-template-rows:1fr 0fr;transition:grid-template-rows .35s ease;max-width:100%;min-width:0}
+.save-chars-toggle[aria-expanded="true"] .save-chars-grid{grid-template-rows:0fr 1fr}
+.save-chars-summary,.save-chars-list{grid-column:1;overflow:hidden;min-height:0;white-space:normal;overflow-wrap:anywhere}
+.save-chars-summary{opacity:1;transition:opacity .25s}
+.save-chars-list{opacity:0;transition:opacity .25s}
+.save-chars-toggle[aria-expanded="true"] .save-chars-summary{opacity:0}
+.save-chars-toggle[aria-expanded="true"] .save-chars-list{opacity:1}
+.save-chars-toggle-arrow{display:inline-block;font-size:.9rem;font-weight:700;color:var(--gold);transition:transform .3s ease;line-height:1}
+.save-chars-toggle[aria-expanded="true"] .save-chars-toggle-arrow{transform:rotate(45deg)}
 .save-title-wrap{display:flex;align-items:center;gap:6px}
 .btn-edit-title{background:none;border:none;color:var(--ink-faint);font-size:1rem;cursor:pointer;padding:2px 6px;line-height:1}
 .btn-edit-title:hover{color:var(--gold)}
@@ -1898,6 +1909,9 @@ body.skin-cool .ai-notes-wrap.sticky-note textarea.field{background:rgba(255,255
   .entry-grid{grid-template-columns:1fr}
   .save-card{grid-template-columns:1fr;gap:12px}
   .save-thumb{width:100%;height:140px}
+  .save-stats{flex-direction:column;gap:6px;align-items:flex-start}
+  .save-chars-toggle{max-width:100%}
+  .save-chars-list{white-space:normal}
   .char-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
   .char-tools #charSearch{grid-column:1/-1}
   .char-search-group{grid-column:1/-1}
@@ -5237,7 +5251,13 @@ function renderSaves(){
         <p>${s.genre} · ${s.progress}</p>
         <div class="save-stats">
           <span class="save-summary-text">故事：${s.outline&&s.outline.length>100?escapeHtml(s.outline.slice(0,100)+"…"):escapeHtml(s.outline||"(未填写)")}</span>
-          <span>人物：${(s.chars||[]).map(c=>c.name).join("、")||"–"}</span>
+          <span class="save-chars-toggle" data-act="toggleChars" data-id="${s.id}" aria-expanded="false">${(()=>{
+            const names=(s.chars||[]).map(c=>c.name).filter(Boolean);
+            if(!names.length) return "人物：–";
+            const full=names.join("、");
+            const summary=names.length>3 ? `${names.slice(0,3).join("、")}等${names.length}人` : full;
+            return `人物<span class="save-chars-grid"><span class="save-chars-summary">${escapeHtml(summary)}</span><span class="save-chars-list">${escapeHtml(full)}</span></span><span class="save-chars-toggle-arrow" aria-hidden="true">＋</span>`;
+          })()}</span>
           <span>更新于 ${s.time}</span>
         </div>
       </div>
@@ -6054,7 +6074,7 @@ async function handleCommunityStoryAction(event){
   }
 }
 
-/* 存档封面点击放大查看（事件代理，#saveList 长期存在） */
+/* 存档封面点击放大查看 + 人物名单折叠（事件代理，#saveList 长期存在） */
 $("#saveList").addEventListener("click",(e)=>{
   const thumb = e.target.closest(".save-thumb");
   if(thumb) openSaveZoom(thumb.getAttribute("src")||thumb.src);
@@ -6068,13 +6088,15 @@ $("#saveList").addEventListener("click",(e)=>{
         const out = save.outline || "(未填写)";
         const full = "故事梗概：" + escapeHtml(out);
         const truncated = "故事梗概：" + escapeHtml(out.length>100 ? out.slice(0,100)+"…" : out);
-        if(sumSpan.innerHTML.indexOf(full)!==-1){
-          sumSpan.innerHTML = truncated;
-        } else {
-          sumSpan.innerHTML = full;
-        }
+        const isExpanded = sumSpan.innerHTML.indexOf(full)!==-1;
+        sumSpan.innerHTML = isExpanded ? truncated : full;
       }
     }
+  }
+  const charsToggle = e.target.closest(".save-chars-toggle");
+  if(charsToggle){
+    const expanded = charsToggle.getAttribute("aria-expanded")==="true";
+    charsToggle.setAttribute("aria-expanded", String(!expanded));
   }
 });
 function openSaveZoom(src){
@@ -9585,7 +9607,7 @@ async function generateComic(){
     if(missingLooks.length){
       toast("以下角色外貌特征尚未填写，漫画人物可能与立绘头像不符：" + missingLooks.join("、") + "，请先在「编辑角色」中填写外貌特征后再生成漫画");
     }
-    const prompt = buildComicPrompt(g, g.aiNotes, g.nodeOutfit);
+    const prompt = buildComicPrompt(g, g.aiNotes, g.nodeOutfit, g.nodeBubbles);
     const url = await callImageAPI(prompt, "1024x1024");
     if(state.game !== g || g.nodeId !== nodeId || g.nodeText !== nodeText) return;
     if(url){
@@ -9622,12 +9644,14 @@ async function generateComic(){
   }
 }
 
-function buildComicPrompt(g, aiNotes="", nodeOutfit=null){
+function buildComicPrompt(g, aiNotes="", nodeOutfit=null, bubbles=null){
   const w = state.wizard;
-  const dialogueLines=(Array.isArray(g.nodeBubbles)?g.nodeBubbles:[]).map((bubble,index)=>{
-    const speaker=String(bubble?.who||"旁白");
-    const line=String(bubble?.say||"");
-    return `第${index+1}句 | ${speaker==="旁白"?"旁白框":"说话人："+speaker} | 原文：${line}`;
+  // 优先使用调用方传入的本段气泡；未传则回退到节点气泡
+  const activeBubbles = Array.isArray(bubbles) ? bubbles : (Array.isArray(g.nodeBubbles) ? g.nodeBubbles : []);
+  const dialogueLines = activeBubbles.map((bubble, index) => {
+    const speaker = String(bubble?.who || "旁白");
+    const line = String(bubble?.say || "");
+    return `第${index + 1}句 | ${speaker === "旁白" ? "旁白框" : "说话人：" + speaker} | 原文：${line}`;
   });
   const bwStyles=["黑白少年漫","昭和老漫","素描线稿风"];
   const isBW = bwStyles.includes(w.style||"");
@@ -9637,33 +9661,41 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null){
     `画风强制锁定：${effStyle}，本漫画全部分镜必须严格按照该画风绘制，线条、笔触、上色方式、光影质感、画面氛围全部遵循该画风，禁止出现其他画风，不得偏离，生成的漫画右下角必须带有起遇漫三个艺术字`,
     `${effStyle}，以剧情情绪刻画为核心，舍弃死板网格，采用动态自由分镜：支持大小格、跨格、斜切、叠格、宽特写、窄动作格，格子边界不局限整齐方框，用分镜节奏烘托情绪。紧张爆发用紧凑跨格、斜切与窄动作格；伤感暧昧用宽特写、留白与疏跨分格；安静抒情用大留白与单格拉长。每一格独立完成镜头叙事，多格叙事连贯流畅，有时间流动感与情绪递进。`,
     // === 最高优先级：台词必须出现在漫画里（放在最前面，AI 必须先读到）===
-    dialogueLines.length ? `【逐句台词与说话人，按编号顺序呈现】\n${dialogueLines.join("\n")}\n逐句核对说话人与原文，严禁交换、合并、改写、增删或重复台词。每句只由对应说话人说出，气泡尾部明确指向该角色；旁白使用独立旁白框，不指向角色。长台词可由同一说话人拆入连续气泡，但文字必须完整、顺序不变。文字使用清晰工整的中文印刷体、深色文字和浅色背景，字间距适中，气泡和文字留足空间，避免文字贴边、被裁切、遮挡或压缩；禁止乱码和模糊字。画面四周保留安全边距，全部气泡和文字完整位于画面内。` : `本段暂无对话台词，只需画出剧情画面即可。`,
-    "镜头语言跟随剧情情绪：远景交代环境氛围与事件背景、中景承载人物互动与对话、近景捕捉神态微表情、特写聚焦眼神与情绪细节，镜头跟着剧情走，避免重复单调构图。",
-    `画面质感严格遵循上述锁定画风（${effStyle}），质量、笔触、上色方式均以该画风为准，不做其他质感处理；画面层次精致，色彩协调高级，饱和度柔和耐看，光影氛围感优先，光影统一，全部格子共用同一光源方向，用光影烘托人物心境、场景氛围，不做平涂。`,
-    "对话气泡规范：气泡跟随说话角色摆放，尖角精准指向发言者，气泡圆润干净，预留足够文字空间，不遮挡角色面部、眼神、关键动作；气泡大小适配台词长度，不挤压画面主体。情绪特效（速度线、汗珠、冲击符号）只在情绪爆发、动作冲突的格子适度使用，用来放大剧情张力，不堆砌杂乱特效。",
-    "构图美学：每一格讲究视觉重心、留白舒适，画面均衡耐看，人物位置舒服，不裁切头部、手部、面部；背景做氛围感衬托，层次弱于人物，简化多余杂物，所有元素服务当前剧情，人物永远是视觉焦点，画面干净精致、高级美观。",
-    "角色强制约束：所有出场角色严格锁定预设外貌，脸型、五官、瞳色、发型、发色、标志性配饰、痣、伤疤、服装特征固定不变，禁止换脸、改五官、变更体型比例；表情、肢体动作贴合当下剧情情绪，人体结构自然，无畸形崩坏；同一名角色在全部分格里体型、身高比例统一稳定。",
-    "画面细节标准：高质感画面，发丝分组自然，布料褶皱跟随动作流动，配饰纹理细腻，皮肤过渡柔和；无噪点、模糊、畸形物体。全部分镜画风完全统一，笔触、质感、上色风格保持一致，不出现画风跳变。",
-    "禁止清单：禁止出现剧情没有登场的角色、多余路人；禁止水印、logo、乱码涂鸦；禁止恐怖血腥、扭曲崩坏人体；禁止随意改动角色固定特征、OOC 外貌；"+(isBW?"本段为黑白灰度风格，必须输出单色灰度图，禁止使用彩色渲染，网点灰度、黑白灰对比度充足。":"默认全彩，仅指定黑白风格时才输出灰度稿。")
+    dialogueLines.length ? `【逐句台词与说话人，按编号顺序呈现】\n${dialogueLines.join("\n")}\n逐句核对说话人与原文，严禁交换、合并、改写、增删或重复台词。长台词可由同一说话人拆入连续气泡，但文字必须完整、顺序不变。` : `本段暂无对话台词，只需画出剧情画面即可。`,
+    "镜头语言跟随剧情情绪：远景交代环境、中景承载互动、近景捕捉神态、特写聚焦情绪细节，避免重复单调构图。",
+    `画面质感严格遵循上述画风，全部格子共用同一光源，不做平涂。`,
+    "对话气泡规范：气泡跟随说话角色摆放，尖角指向发言者，预留文字空间，不遮挡面部、眼神、关键动作；气泡大小适配台词长度。情绪特效只在情绪爆发、动作冲突的格子适度使用。",
+    "构图美学：视觉重心稳、留白舒适，不裁切头手面部；背景层次弱于人物，简化杂物，人物为焦点。",
+    "角色强制约束：出场角色脸型、五官、瞳色、发型、发色、标志配饰、服装特征固定，禁止换脸、改五官、变更体型比例；表情肢体贴合情绪，人体结构自然，同一角色全格体型统一。",
+    "画面细节：发丝分组自然，布料褶皱跟随动作，配饰纹理细腻，皮肤过渡柔和，无噪点模糊。全部分镜画风统一。",
+    "禁止：未登场角色、多余路人、水印、乱码涂鸦、恐怖血腥、崩坏人体、改动角色固定特征。"+(isBW?"黑白灰度，输出单色灰度图。":"全彩渲染。")
   ];
   if(isBW) parts.push("再次强调：画风为黑白灰度风格，必须输出单色灰度图，禁止使用彩色渲染。");
   if((w.genre||[]).length) parts.push(`故事题材氛围：${w.genre.join(" / ")}，画面氛围贴合题材基调，色调、光影、镜头语言匹配题材气质`);
   if(g.nodeDraft) parts.push(`分镜脚本叙事指引：${g.nodeDraft}，严格按照这个分镜脚本安排每一格的动作、表情、镜头内容，不能脱离脚本自由发挥`);
 
-  // 解析当前节点实际登场的角色名（从对话气泡 who 字段提取，排除“旁白”）
+  // 解析当前节点实际登场的角色名（从本段气泡 who 字段提取，排除“旁白”）
   const curSpeakers = new Set();
-  (g.nodeBubbles||[]).forEach(b=>{
-    const who = (b.who||"").replace(/（.*/,"").replace(/\(.*/,"").trim();
+  activeBubbles.forEach(b=>{
+    const who = String(b?.who||"").replace(/（.*/,"").replace(/\(.*/,"").trim();
     if(who && who !== "旁白") curSpeakers.add(who);
   });
 
+  // 角色过滤：只传本段实际出场的角色；不传全量角色，避免无效信息稀释注意力
   const characterParts=[];
   (state.wizard.chars||[]).forEach(c=>{
+    if(!curSpeakers.has(c.name)) return;
     const d = g.charDynamics[c.id] || {};
-    const isCur = curSpeakers.has(c.name);
-    const identity=`角色【${c.name||"未命名"}】${c.locked?"（已锁定）":""}${isCur?"（本段说话）":""}，身份：${c.role||"角色"}，性别：${c.gender||"未指定"}`;
-    const details=[c.mark?`标志：${c.mark}`:"",Array.isArray(c.outfits)&&c.outfits.length?`穿搭：${c.outfits.join("、")}`:"",c.appearance?`外貌：${c.appearance}`:"",c.imageDesc?`人物背景：${c.imageDesc}`:"",c.personaDesc?`性格：${c.personaDesc}`:"",c.tone?`口吻：${c.tone}`:"",c.motive?`动机：${c.motive}`:"",`情绪：${d.emotion||"平静"}`].filter(Boolean).join("，");
-    characterParts.push({identity,details,isCur});
+    const identity=`角色【${c.name||"未命名"}】${c.locked?"（已锁定）":""}（本段说话），身份：${c.role||"角色"}，性别：${c.gender||"未指定"}`;
+    // 只保留绘图必须字段：标志 + 服装 + 外貌；动机/口吻/性格等剧情字段不传给绘图模型
+    const details=[
+      c.mark?`标志：${c.mark}`:"",
+      Array.isArray(c.outfits)&&c.outfits.length?`穿搭：${c.outfits.join("、")}`:"",
+      c.appearance?`外貌：${c.appearance}`:"",
+      c.imageDesc?`人物背景：${c.imageDesc}`:"",
+      `情绪：${d.emotion||"平静"}`
+    ].filter(Boolean).join("，");
+    characterParts.push({identity,details,isCur:true});
   });
 
   parts.push(`本段剧情内容：${g.nodeText||""}，所有分镜画面内容围绕这段剧情展开，镜头叙事服务这段剧情，人物互动、表情、动作都要贴合剧情文本，不能生成和剧情无关的画面。`);
@@ -9677,17 +9709,22 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null){
   if(aiNotes) parts.push(`玩家持续叮嘱：${aiNotes}，全程作为最高优先级约束，画面内容、角色表情、镜头走向、结局分支都必须符合玩家上述叮嘱，不要踩雷。`);
   parts.push(`最终输出要求：竖向多格漫画分镜（4～6 格），画面质感完全遵循锁定的画风「${effStyle}」，${isBW?"黑白灰度渲染":"全彩色彩渲染"}，线条干净，角色稳定不崩坏，分格清晰，叙事连贯，符合商业漫画单行本标准，适合直接作为互动AVG漫画帧使用。所有登场角色必须与各自已生成立绘头像和基础外貌完全一致，不得出现与头像不符的面容或特征。`);
 
-  const maxLength=9800;
+  const maxLength=850;
   const required=parts.join("，");
   if(required.length>maxLength){
     throw new Error("台词、剧情和备注等核心内容超过绘图接口长度限制，请缩短本段台词、剧情或备注后重试");
   }
-  const ordered=characterParts.sort((first,second)=>Number(second.isCur)-Number(first.isCur));
+  // 出场主角色多分字数，次要角色少分；超出非关键描述直接丢弃
+  const ordered=characterParts.slice();
   const selected=[];
   let remaining=maxLength-required.length;
+  const totalSpeakers=Math.max(ordered.length,1);
   for(let index=0;index<ordered.length;index++){
     const entry=ordered[index];
-    const share=Math.floor(remaining/(ordered.length-index));
+    // 首个出场角色（主角色）配额更高，其余均分剩余
+    const share = index===0
+      ? Math.floor(remaining*0.45)
+      : Math.floor(remaining*0.55/(totalSpeakers-1||1));
     const prefix="，"+entry.identity+"，";
     if(share<=prefix.length) continue;
     let detail=entry.details.slice(0,share-prefix.length);
@@ -9695,6 +9732,7 @@ function buildComicPrompt(g, aiNotes="", nodeOutfit=null){
     const segment=prefix+detail;
     selected.push(segment);
     remaining-=segment.length;
+    if(remaining<=0) break;
   }
   return required+selected.join("");
 }
