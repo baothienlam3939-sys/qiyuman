@@ -9646,95 +9646,99 @@ async function generateComic(){
 
 function buildComicPrompt(g, aiNotes="", nodeOutfit=null, bubbles=null){
   const w = state.wizard;
-  // 优先使用调用方传入的本段气泡；未传则回退到节点气泡
   const activeBubbles = Array.isArray(bubbles) ? bubbles : (Array.isArray(g.nodeBubbles) ? g.nodeBubbles : []);
-  const dialogueLines = activeBubbles.map((bubble, index) => {
-    const speaker = String(bubble?.who || "旁白");
-    const line = String(bubble?.say || "");
-    return `第${index + 1}句 | ${speaker === "旁白" ? "旁白框" : "说话人：" + speaker} | 原文：${line}`;
-  });
-  const bwStyles=["黑白少年漫","昭和老漫","素描线稿风"];
-  const isBW = bwStyles.includes(w.style||"");
-  const effStyle = w.style==="自定义" ? (w.styleCustom ? `参考漫画作者「${w.styleCustom}」的个人画风，模仿其线条、上色、构图与质感` : "自定义画风") : (w.style||"日式竖版连载漫画");
-  const parts = [
-    // === 画风锁定：始终锁定，优先级最高 ===
-    `画风强制锁定：${effStyle}，本漫画全部分镜必须严格按照该画风绘制，线条、笔触、上色方式、光影质感、画面氛围全部遵循该画风，禁止出现其他画风，不得偏离，生成的漫画右下角必须带有起遇漫三个艺术字`,
-    `${effStyle}，以剧情情绪刻画为核心，舍弃死板网格，采用动态自由分镜：支持大小格、跨格、斜切、叠格、宽特写、窄动作格，格子边界不局限整齐方框，用分镜节奏烘托情绪。紧张爆发用紧凑跨格、斜切与窄动作格；伤感暧昧用宽特写、留白与疏跨分格；安静抒情用大留白与单格拉长。每一格独立完成镜头叙事，多格叙事连贯流畅，有时间流动感与情绪递进。`,
-    // === 最高优先级：台词必须出现在漫画里（放在最前面，AI 必须先读到）===
-    dialogueLines.length ? `【逐句台词与说话人，按编号顺序呈现】\n${dialogueLines.join("\n")}\n逐句核对说话人与原文，严禁交换、合并、改写、增删或重复台词。长台词可由同一说话人拆入连续气泡，但文字必须完整、顺序不变。` : `本段暂无对话台词，只需画出剧情画面即可。`,
-    "镜头语言跟随剧情情绪：远景交代环境、中景承载互动、近景捕捉神态、特写聚焦情绪细节，避免重复单调构图。",
-    `画面质感严格遵循上述画风，全部格子共用同一光源，不做平涂。`,
-    "对话气泡规范：气泡跟随说话角色摆放，尖角指向发言者，预留文字空间，不遮挡面部、眼神、关键动作；气泡大小适配台词长度。情绪特效只在情绪爆发、动作冲突的格子适度使用。",
-    "构图美学：视觉重心稳、留白舒适，不裁切头手面部；背景层次弱于人物，简化杂物，人物为焦点。",
-    "角色强制约束：出场角色脸型、五官、瞳色、发型、发色、标志配饰、服装特征固定，禁止换脸、改五官、变更体型比例；表情肢体贴合情绪，人体结构自然，同一角色全格体型统一。",
-    "画面细节：发丝分组自然，布料褶皱跟随动作，配饰纹理细腻，皮肤过渡柔和，无噪点模糊。全部分镜画风统一。",
-    "禁止：未登场角色、多余路人、水印、乱码涂鸦、恐怖血腥、崩坏人体、改动角色固定特征。"+(isBW?"黑白灰度，输出单色灰度图。":"全彩渲染。")
-  ];
-  if(isBW) parts.push("再次强调：画风为黑白灰度风格，必须输出单色灰度图，禁止使用彩色渲染。");
-  if((w.genre||[]).length) parts.push(`故事题材氛围：${w.genre.join(" / ")}，画面氛围贴合题材基调，色调、光影、镜头语言匹配题材气质`);
-  if(g.nodeDraft) parts.push(`分镜脚本叙事指引：${g.nodeDraft}，严格按照这个分镜脚本安排每一格的动作、表情、镜头内容，不能脱离脚本自由发挥`);
 
-  // 解析当前节点实际登场的角色名（从本段气泡 who 字段提取，排除“旁白”）
+  // 只传本段实际出场角色（气泡说话人，排除“旁白”）
   const curSpeakers = new Set();
   activeBubbles.forEach(b=>{
     const who = String(b?.who||"").replace(/（.*/,"").replace(/\(.*/,"").trim();
     if(who && who !== "旁白") curSpeakers.add(who);
   });
 
-  // 角色过滤：只传本段实际出场的角色；不传全量角色，避免无效信息稀释注意力
+  // 画面描述：去掉【本段台词】之后的长台词（台词气泡由前端 DOM 渲染，不进图片）
+  let sceneText = String(g.nodeText||"");
+  const rawLines = sceneText.split("\n");
+  const headIdx = rawLines.findIndex(l=>l.trim()==="【本段台词】");
+  if(headIdx!==-1) sceneText = rawLines.slice(0, headIdx).join("\n").trim();
+  sceneText = sceneText.replace(/\s+/g," ").trim();
+
+  // 画风只判断一次，精简锁定
+  const bwStyles=["黑白少年漫","昭和老漫","素描线稿风"];
+  const isBW = bwStyles.includes(w.style||"");
+  const effStyle = w.style==="自定义"
+    ? (w.styleCustom ? `参考漫画作者「${w.styleCustom}」的个人画风` : "自定义画风")
+    : (w.style||"日式竖版连载漫画");
+
+  // 角色字段裁剪：只保留绘图必须字段
   const characterParts=[];
   (state.wizard.chars||[]).forEach(c=>{
     if(!curSpeakers.has(c.name)) return;
     const d = g.charDynamics[c.id] || {};
-    const identity=`角色【${c.name||"未命名"}】${c.locked?"（已锁定）":""}（本段说话），身份：${c.role||"角色"}，性别：${c.gender||"未指定"}`;
-    // 只保留绘图必须字段：标志 + 服装 + 外貌；动机/口吻/性格等剧情字段不传给绘图模型
+    const identity=`角色【${c.name||"未命名"}】，身份：${c.role||"角色"}，${c.gender||"未指定"}`;
     const details=[
       c.mark?`标志：${c.mark}`:"",
       Array.isArray(c.outfits)&&c.outfits.length?`穿搭：${c.outfits.join("、")}`:"",
       c.appearance?`外貌：${c.appearance}`:"",
-      c.imageDesc?`人物背景：${c.imageDesc}`:"",
       `情绪：${d.emotion||"平静"}`
     ].filter(Boolean).join("，");
-    characterParts.push({identity,details,isCur:true});
+    characterParts.push({identity,details});
   });
 
-  parts.push(`本段剧情内容：${g.nodeText||""}，所有分镜画面内容围绕这段剧情展开，镜头叙事服务这段剧情，人物互动、表情、动作都要贴合剧情文本，不能生成和剧情无关的画面。`);
-  // === 最高优先级：把剧本 callDramaAgent 生成的 outfit 服装强制绘入漫画 ===
+  const maxLength = 850;
+  let scenePart = sceneText ? `本段画面：${sceneText.slice(0,240)}` : "";
+  let outfitPart = "";
   if(nodeOutfit && typeof nodeOutfit === "object"){
-    const outfitLines = Object.entries(nodeOutfit).map(([name, cloth])=>`・${name}：${cloth}`).join("\n");
-    parts.push(`【本段服装强制约束——剧本 outfit 强制绘入】本段漫画中各角色必须严格按以下服装绘制，不可凭空换成其他衣服，绝对不能把打工服画成校服、把校服画成约会服。必须绘制的服装如下：\n${outfitLines}\n这是最高优先级，必须贴合剧情场景与角色身份，所有登场角色的衣服都必须与上述 outfit 描述一致，绝对不能画错衣服。`);
-  } else {
-    parts.push(`本段未提供剧本指定的服装 outfit，请根据剧情文本中的角色穿着描述自行合理判断，但不得随意更换已登场角色的衣服。`);
+    const outfitText = Object.entries(nodeOutfit).map(([name,cloth])=>`${name}：${cloth}`).join("；");
+    outfitPart = `服装锁定：${outfitText.slice(0,150)}（不可换衣）`;
   }
-  if(aiNotes) parts.push(`玩家持续叮嘱：${aiNotes}，全程作为最高优先级约束，画面内容、角色表情、镜头走向、结局分支都必须符合玩家上述叮嘱，不要踩雷。`);
-  parts.push(`最终输出要求：竖向多格漫画分镜（4～6 格），画面质感完全遵循锁定的画风「${effStyle}」，${isBW?"黑白灰度渲染":"全彩色彩渲染"}，线条干净，角色稳定不崩坏，分格清晰，叙事连贯，符合商业漫画单行本标准，适合直接作为互动AVG漫画帧使用。所有登场角色必须与各自已生成立绘头像和基础外貌完全一致，不得出现与头像不符的面容或特征。`);
+  let notesPart = aiNotes ? `叮嘱：${String(aiNotes).replace(/\s+/g," ").trim().slice(0,80)}` : "";
+  let draftPart = g.nodeDraft ? `分镜指引：${String(g.nodeDraft).replace(/\s+/g," ").trim().slice(0,80)}` : "";
+  let genrePart = (w.genre||[]).length ? `题材：${w.genre.join("/")}` : "";
+  let castPart = curSpeakers.size ? `本段出场角色仅限：${[...curSpeakers].join("、")}，其他角色不得出现` : "";
 
-  const maxLength=850;
-  const required=parts.join("，");
-  if(required.length>maxLength){
-    throw new Error("台词、剧情和备注等核心内容超过绘图接口长度限制，请缩短本段台词、剧情或备注后重试");
+  const fixedParts = [
+    `画风强制锁定：${effStyle}，全部分镜严格遵循该画风，禁止偏离，右下角带「起遇漫」艺术字标识`,
+    `画面内不得出现对话气泡、台词文字、旁白框或大段文字（台词与气泡由前端页面渲染）；仅绘制人物与场景`,
+    `角色锁定：脸型五官、瞳色、发型发色、标志配饰与服装特征全程固定，禁止换脸、改体型；不新增路人；人体结构自然；全格同一光源`,
+    `动态自由分镜（竖向4～6格，大小格/斜切/特写），镜头服务当前剧情情绪，不裁切头手面部`,
+    isBW ? `黑白灰度，输出单色灰度图` : `全彩渲染`
+  ];
+
+  const buildRequired = ()=> fixedParts.concat([scenePart, outfitPart, notesPart, draftPart, genrePart, castPart].filter(Boolean)).join("，");
+  let required = buildRequired();
+  const trimTo = (text, limit)=>{ if(text.length<=limit) return text; return text.slice(0,limit)+"…"; };
+  let guard = 0;
+  while(required.length > maxLength && guard++ < 10){
+    const over = required.length - maxLength + 2;
+    if(scenePart && scenePart.length > 60){ scenePart = trimTo(scenePart, Math.max(60, scenePart.length - over)); }
+    else if(outfitPart && outfitPart.length > 40){ outfitPart = trimTo(outfitPart, Math.max(40, outfitPart.length - over)); }
+    else if(notesPart && notesPart.length > 10){ notesPart = trimTo(notesPart, Math.max(10, notesPart.length - over)); }
+    else if(draftPart && draftPart.length > 10){ draftPart = trimTo(draftPart, Math.max(10, draftPart.length - over)); }
+    else if(genrePart && genrePart.length > 10){ genrePart = trimTo(genrePart, Math.max(10, genrePart.length - over)); }
+    else if(castPart && castPart.length > 10){ castPart = trimTo(castPart, Math.max(10, castPart.length - over)); }
+    else break;
+    required = buildRequired();
   }
-  // 出场主角色多分字数，次要角色少分；超出非关键描述直接丢弃
-  const ordered=characterParts.slice();
-  const selected=[];
-  let remaining=maxLength-required.length;
-  const totalSpeakers=Math.max(ordered.length,1);
-  for(let index=0;index<ordered.length;index++){
-    const entry=ordered[index];
-    // 首个出场角色（主角色）配额更高，其余均分剩余
-    const share = index===0
+
+  // 角色配额：出场主角色多分，次要角色均分；非关键描述超出直接丢弃
+  let remaining = Math.max(0, maxLength - required.length);
+  const selected = [];
+  const n = characterParts.length;
+  for(let i=0;i<n;i++){
+    const entry = characterParts[i];
+    const share = i===0
       ? Math.floor(remaining*0.45)
-      : Math.floor(remaining*0.55/(totalSpeakers-1||1));
-    const prefix="，"+entry.identity+"，";
-    if(share<=prefix.length) continue;
-    let detail=entry.details.slice(0,share-prefix.length);
-    if(/[\uD800-\uDBFF]$/.test(detail)) detail=detail.slice(0,-1);
-    const segment=prefix+detail;
+      : Math.floor(remaining*0.55/(n-1||1));
+    const head = `，${entry.identity}，`;
+    if(share <= head.length) continue;
+    let detail = entry.details.slice(0, share - head.length);
+    if(/[\uD800-\uDBFF]$/.test(detail)) detail = detail.slice(0,-1);
+    const segment = head + detail;
     selected.push(segment);
-    remaining-=segment.length;
-    if(remaining<=0) break;
+    remaining -= segment.length;
+    if(remaining <= 0) break;
   }
-  return required+selected.join("");
+  return required + selected.join("");
 }
 
 function showRollbackModal(){
