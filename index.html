@@ -639,6 +639,21 @@ body.theme-white-blue .hero-sub{color:#3D5A70}
   .draft-confirm-actions .btn-restore{background:linear-gradient(135deg,var(--rose),var(--gold));border:1px solid var(--gold);color:#fff}
   .draft-confirm-actions .btn-restore:hover{filter:brightness(1.1);box-shadow:0 0 20px rgba(212,175,55,.35)}
 
+  /* 草稿命名弹窗（替代原生 prompt） */
+  .draft-prompt-modal{position:fixed;inset:0;background:var(--overlay);z-index:2000;display:none;align-items:center;justify-content:center;padding:24px}
+  .draft-prompt-modal.open{display:flex}
+  .draft-prompt-panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:24px;width:440px;max-width:92vw;box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:14px;animation:lockIn .25s ease}
+  .draft-prompt-panel h3{font-family:var(--serif);margin:0;color:var(--ink);font-size:1.2rem}
+  .draft-prompt-panel p{font-size:.85rem;color:var(--ink-soft);margin:0;line-height:1.6}
+  .draft-prompt-panel input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.95rem;outline:none}
+  .draft-prompt-panel input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+  .draft-prompt-actions{display:flex;gap:10px;margin-top:4px}
+  .draft-prompt-actions button{flex:1;padding:12px;border-radius:12px;font-size:.92rem;font-weight:500;border:1px solid transparent;cursor:pointer}
+  .draft-prompt-actions .btn-cancel{background:var(--card);border-color:var(--line);color:var(--ink-soft)}
+  .draft-prompt-actions .btn-cancel:hover{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .draft-prompt-actions .btn-ok{background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:var(--rose-deep);font-weight:600}
+  .draft-prompt-actions .btn-ok:hover{filter:brightness(1.05);box-shadow:0 0 20px rgba(212,175,55,.35)}
+
   /* 角色未锁定确认模态 */
   .lock-confirm-modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:80;display:none;align-items:center;justify-content:center;padding:24px}
   .lock-confirm-modal.open{display:flex}
@@ -4364,6 +4379,34 @@ async function handleCloudAuthChange(user){
 }
 window.addEventListener("sb:auth-changed",event=>handleCloudAuthChange(event.detail?.user||null));
 window.sbGetCurrentUser?.().then(({user})=>{cloudAuthInitialized=true;return handleCloudAuthChange(user);}).catch(error=>console.warn("[云端存档] 认证状态读取失败：",error));
+function askDraftPrompt(title, defaultValue){
+  return new Promise(resolve=>{
+    const modal = document.createElement("div");
+    modal.className = "draft-prompt-modal";
+    modal.innerHTML = `<div class="draft-prompt-panel">
+      <h3>${escapeHtml(title)}</h3>
+      <p>为草稿设置一个名称（可留空，默认使用故事标题）</p>
+      <input id="draftPromptInput" type="text" value="${escapeHtml(defaultValue||"")}" maxlength="80" />
+      <div class="draft-prompt-actions">
+        <button type="button" class="btn-cancel" data-act="cancel">取消</button>
+        <button type="button" class="btn-ok" data-act="ok">保存</button>
+      </div>
+    </div>`;
+    document.body.appendChild(modal);
+    const finish = val=>{ modal.classList.remove("open"); setTimeout(()=>{ if(document.body.contains(modal)) modal.remove(); },200); resolve(val); };
+    modal.querySelector('[data-act="cancel"]').addEventListener("click",()=>finish(null));
+    modal.querySelector('[data-act="ok"]').addEventListener("click",()=>{ const inp=modal.querySelector("input"); finish(inp.value.trim()); });
+    modal.addEventListener("click",e=>{ if(e.target===modal) finish(null); });
+    const inp=modal.querySelector("input");
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){ e.preventDefault(); finish(inp.value.trim()); }
+      else if(e.key==="Escape"){ e.preventDefault(); finish(null); }
+    });
+    requestAnimationFrame(()=>modal.classList.add("open"));
+    setTimeout(()=>inp.focus(),50);
+    inp.select();
+  });
+}
 function saveWizardDraft(title){
   const drafts = store.read("mzj_wizard_drafts", []);
   const now = new Date().toLocaleString("zh-CN",{hour12:false});
@@ -6521,10 +6564,10 @@ function renderWizard(){
   if(w.step===4) panel.innerHTML = step4();
   bindWizard();
   saveWizardDraft();
-  const sd=$("#saveWizardDraft"); if(sd && !sd._draftBound){ sd._draftBound=true; sd.addEventListener("click",()=>{
-    const title = prompt("请为草稿命名", state.wizard.title || state.wizard.background.slice(0,12) || "未命名草稿");
+  const sd=$("#saveWizardDraft"); if(sd && !sd._draftBound){ sd._draftBound=true; sd.addEventListener("click",async()=>{
+    const title = await askDraftPrompt("保存为草稿", state.wizard.title || state.wizard.background.slice(0,12) || "未命名草稿");
     if(title===null) return;
-    saveWizardDraft(title.trim());
+    saveWizardDraft(title);
     renderHome();
   }); }
 }
